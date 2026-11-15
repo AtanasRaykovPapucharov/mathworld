@@ -1,0 +1,358 @@
+// Генератори на изпитания. Заровете (d1, d2 ∈ 1..6) определят числата —
+// всяко хвърляне дава ново, но равностойно изпитание.
+// Всеки генератор връща:
+//   { type: 'number' | 'choice', params, answer, tol?, choices?, solution }
+// solution е математически запис (без думи) — еднакъв за двата езика.
+
+const M = '−' // истински знак минус
+const fmt = n => (n < 0 ? M + Math.abs(n) : String(n))
+const par = n => (n < 0 ? `(${fmt(n)})` : String(n))
+const signed = n => (n < 0 ? `${M}${Math.abs(n)}` : `+${n}`)
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a))
+const lcm = (a, b) => (a * b) / gcd(a, b)
+
+export function linearStr (k, b) {
+  let s = 'y = '
+  if (k === 0) return s + fmt(b)
+  s += k === 1 ? 'x' : k === -1 ? `${M}x` : `${fmt(k)}x`
+  if (b > 0) s += ` + ${b}`
+  if (b < 0) s += ` ${M} ${Math.abs(b)}`
+  return s
+}
+
+export function factorize (n) {
+  const f = []
+  let m = n
+  for (let p = 2; p * p <= m; p++) while (m % p === 0) { f.push(p); m /= p }
+  if (m > 1) f.push(m)
+  return f
+}
+
+export const CHALLENGES = {
+  harbor (d1, d2) {
+    const a = d1 - 4
+    const b = (d2 % 2 === 0 ? 1 : -1) * (d2 + 2)
+    const ans = a + b
+    return { type: 'number', params: { a: fmt(a), b: signed(b) }, answer: ans, solution: `${fmt(a)} + ${par(b)} = ${fmt(ans)}` }
+  },
+
+  bakery (d1, d2) {
+    const b = d1 + 1; const d = d2 + 1
+    const a = 1 + ((d1 + d2) % (b - 1))
+    const c = 1 + ((d1 * 3 + d2) % (d - 1))
+    const L = lcm(b, d)
+    const left = a * (L / b); const right = c * (L / d)
+    const answer = left > right ? 0 : left < right ? 1 : 2
+    return {
+      type: 'choice',
+      params: { a, b, c, d },
+      choices: [{ text: `${a}/${b}` }, { text: `${c}/${d}` }, { key: 'ui.equal' }],
+      answer,
+      solution: `${a}/${b} = ${left}/${L},  ${c}/${d} = ${right}/${L}`
+    }
+  },
+
+  sieve (d1, d2) {
+    const primes = [11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]
+    const fakes = [21, 27, 33, 39, 49, 51, 57, 63, 69, 77, 81, 87, 91, 93]
+    const p = primes[(d1 * 7 + d2 * 3) % primes.length]
+    const picks = []
+    let i = d1 * d2
+    while (picks.length < 3) { const f = fakes[i % fakes.length]; if (!picks.includes(f)) picks.push(f); i += 5 }
+    const pos = (d1 + d2) % 4
+    const nums = [...picks]; nums.splice(pos, 0, p)
+    return {
+      type: 'choice',
+      params: {},
+      choices: nums.map(n => ({ text: String(n) })),
+      answer: pos,
+      solution: picks.map(n => `${n} = ${factorize(n).join('·')}`).join(';  ')
+    }
+  },
+
+  scales (d1, d2) {
+    const a = (d1 % 3) + 2; const x = d2; const b = ((d1 + d2) % 7) + 1; const c = a * x + b
+    return { type: 'number', params: { a, b, c }, answer: x, solution: `${a}x + ${b} = ${c}  →  ${a}x = ${c - b}  →  x = ${x}` }
+  },
+
+  machine (d1, d2) {
+    const k = [-2, -1, 1, 2, 3, -3][d1 - 1]; const b = d2 - 3; const x = ((d1 + d2) % 5) - 1
+    const y = k * x + b
+    return { type: 'number', params: { f: linearStr(k, b), x: fmt(x) }, answer: y, solution: `y = ${par(k)}·${par(x)} + ${par(b)} = ${fmt(y)}` }
+  },
+
+  garden (d1, d2) {
+    const a = d1; const b = d2; const s = (a + b) ** 2
+    return { type: 'number', params: { a, b }, answer: 2 * a * b, solution: `(${a}+${b})² − ${a}² − ${b}² = ${s} − ${a * a} − ${b * b} = ${2 * a * b} = 2·${a}·${b}` }
+  },
+
+  meadow (d1, d2) {
+    const a = 25 + d1 * 10; const b = 15 + d2 * 10; const g = 180 - a - b
+    return { type: 'number', params: { a, b }, answer: g, solution: `180° − ${a}° − ${b}° = ${g}°` }
+  },
+
+  thales (d1, d2) {
+    const a = 20 + d1 * 5 + (d2 - 1)
+    return { type: 'number', params: { a }, answer: 90 - a, solution: `∠ACB = 90°  →  180° − 90° − ${a}° = ${90 - a}°` }
+  },
+
+  pythagoras (d1, d2) {
+    const t = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [7, 24, 25]][d1 - 1]
+    const [a, b] = d2 % 2 ? [t[0], t[1]] : [t[1], t[0]]
+    return { type: 'number', params: { a, b }, answer: t[2], solution: `c = √(${a}² + ${b}²) = √${a * a + b * b} = ${t[2]}` }
+  },
+
+  lake (d1, d2, nf = n => String(n)) {
+    const d = d1
+    const C = Math.PI * d
+    return { type: 'number', params: { d }, answer: C, tol: 0.06, solution: `C = π · ${d} ≈ ${nf(C, 2)}` }
+  }
+,
+
+  // ───────── Числа (нови) ─────────
+  abacus (d1, d2) {
+    const h = d1; const t = 10 + d2; const u = d1 + d2
+    const ans = 100 * h + 10 * t + u
+    return { type: 'number', params: { h, t, u }, answer: ans, solution: `${h}·100 + ${t}·10 + ${u} = ${100 * h} + ${10 * t} + ${u} = ${ans}` }
+  },
+  orchard (d1, d2) {
+    const a = d1 + 3; const b = d2 + 3
+    return { type: 'number', params: { a, b }, answer: a * b, solution: `${a} × ${b} = ${b} × ${a} = ${a * b}` }
+  },
+  candy (d1, d2) {
+    const k = d1 + 1; const q = d2 + 2; const r = (d1 * d2) % k; const n = k * q + r
+    return { type: 'number', params: { n, k }, answer: r, solution: `${n} = ${k} · ${q} + ${r}` }
+  },
+  gears (d1) {
+    const [a, b] = [[6, 8], [4, 6], [8, 12], [6, 9], [10, 15], [12, 8]][d1 - 1]
+    const L = lcm(a, b)
+    return { type: 'number', params: { a, b }, answer: L, solution: `${L} = ${a} · ${L / a} = ${b} · ${L / b}` }
+  },
+  market (d1, d2) {
+    const p = [10, 20, 25, 50, 75, 5][d1 - 1]; const n = 20 * (d2 + 1)
+    return { type: 'number', params: { p, n }, answer: (p * n) / 100, solution: `${p}% · ${n} = ${p}/100 · ${n} = ${(p * n) / 100}` }
+  },
+  recipe (d1, d2) {
+    const u = d1; const c = 3 * u; const x = d2 + 1
+    return { type: 'number', params: { c, x }, answer: u * x, solution: `${c} : 3 = ${u};  ${u} · ${x} = ${u * x}` }
+  },
+  folding (d1, d2) {
+    const n = d1 + d2
+    return { type: 'number', params: { n }, answer: 2 ** n, solution: `2^${n} = ${2 ** n}` }
+  },
+
+  // ───────── Алгебра (нови) ─────────
+  crossroads (d1, d2) {
+    const x = d1 + 1; const y = d2; const s = x + y; const d = x - y
+    return { type: 'number', params: { s, d: fmt(d) }, answer: x, solution: `(x + y) + (x − y) = ${s} + ${par(d)}  →  2x = ${s + d}  →  x = ${x}` }
+  },
+  fountain (d1, d2) {
+    const v = d1 - 3; const b = -2 * v; const c = d2
+    const f = `y = x² ${b < 0 ? M + ' ' + Math.abs(b) + 'x' : b > 0 ? '+ ' + b + 'x' : ''} + ${c}`.replace('  ', ' ')
+    return { type: 'number', params: { f }, answer: v, solution: `x = −b / 2a = ${par(-b)} / 2 = ${fmt(v)}` }
+  },
+  stairs (d1) {
+    const n = [10, 20, 50, 100, 30, 40][d1 - 1]
+    return { type: 'number', params: { n }, answer: (n * (n + 1)) / 2, solution: `${n} · (1 + ${n}) / 2 = ${(n * (n + 1)) / 2}` }
+  },
+
+  // ───────── Геометрия (нови) ─────────
+  fields (d1, d2) {
+    const b = 2 * (d1 + 1); const h = d2 + 1
+    return { type: 'number', params: { b, h }, answer: (b * h) / 2, solution: `S = ${b} · ${h} / 2 = ${(b * h) / 2}` }
+  },
+  mirror (d1, d2) {
+    const x = d1 - 2; const y = d2; const k = ((d1 + d2) % 4) + 1
+    return { type: 'number', params: { x: fmt(x), y, k }, answer: 2 * k - x, solution: `x′ = 2 · ${k} − ${par(x)} = ${fmt(2 * k - x)}` }
+  },
+  boxes (d1, d2) {
+    const a = d1; const b = d2; const c = ((d1 + d2) % 4) + 2
+    return { type: 'number', params: { a, b, c }, answer: a * b * c, solution: `V = ${a} · ${b} · ${c} = ${a * b * c}` }
+  },
+  pizza (d1, d2, nf = n => String(n)) {
+    const r = d1
+    return { type: 'number', params: { r }, answer: Math.PI * r * r, tol: 0.6, solution: `S = π · ${r}² ≈ ${nf(Math.PI * r * r, 1)}` }
+  },
+  pyramid (d1, d2) {
+    const s = [1, 2, 4, 1, 2, 4][d1 - 1]; const S = s * (d2 + 4)
+    return { type: 'number', params: { s, S }, answer: (2 * S) / s, solution: `H = 2 · ${S} / ${s} = ${(2 * S) / s}` }
+  },
+  lighthouse (d1, d2, nf = n => String(n)) {
+    const a = [30, 90, 150, 0, 210, 270][d1 - 1]
+    const v = Math.round(Math.sin((a * Math.PI) / 180) * 1000) / 1000
+    return { type: 'number', params: { a }, answer: v, tol: 0.01, solution: `sin ${a}° = ${nf(v, 2)}` }
+  },
+
+  // ───────── Данни и шанс ─────────
+  average (d1, d2) {
+    const m = d1 + 3
+    const offs = [[-2, 1, 0, -1, 2], [-3, 3, 1, -1, 0], [-1, -1, 2, 0, 0], [-2, -2, 1, 1, 2], [4, -1, -1, -1, -1], [-3, 0, 1, 1, 1]][d2 - 1]
+    const list = offs.map(o => m + o)
+    return { type: 'number', params: { list: list.join(', ') }, answer: m, solution: `(${list.join(' + ')}) / 5 = ${5 * m} / 5 = ${m}` }
+  },
+  dice (d1, d2) {
+    const s = [7, 6, 8, 5, 9, 4][d1 - 1]
+    const ways = 6 - Math.abs(7 - s)
+    return { type: 'number', params: { s }, answer: ways, solution: `P = ${ways}/36` }
+  },
+  galton (d1, d2) {
+    const n = (d1 % 3) + 4; const k = d2 % (n + 1)
+    let c = 1; for (let i = 1; i <= k; i++) c = (c * (n - i + 1)) / i
+    return { type: 'number', params: { n, k }, answer: c, solution: `C(${n}, ${k}) = ${c}` }
+  },
+
+  // ───────── Физика ─────────
+  lever (d1, d2) {
+    const m1 = d1 + 1; const d1v = d2 % 3 + 2; const P = m1 * d1v
+    const divs = [1, 2, 3, 4, 6, 8, 12].filter(m => P % m === 0 && m !== m1 && P / m <= 6)
+    const m2 = divs.length ? divs[(d1 + d2) % divs.length] : m1
+    return { type: 'number', params: { m1, d1: d1v, m2 }, answer: P / m2, solution: `${m1} · ${d1v} = ${m2} · d₂  →  d₂ = ${P} / ${m2} = ${P / m2}` }
+  },
+  archimedes (d1) {
+    const V = d1
+    return { type: 'number', params: { V }, answer: 10 * V, solution: `Fₐ = 1000 · 10 · ${V}/1000 = ${10 * V} N` }
+  },
+  galileo (d1) {
+    const t = (d1 % 4) + 1
+    return { type: 'number', params: { t }, answer: 5 * t * t, solution: `h = 10 · ${t}² / 2 = ${5 * t * t} m` }
+  },
+  newton (d1, d2) {
+    const a = d1; const m = d2
+    return { type: 'number', params: { a, m }, answer: a * m, solution: `F = m · a = ${m} · ${a} = ${a * m} N` }
+  },
+  coaster (d1, d2, nf = n => String(n)) {
+    const v = [10, 20, 30, 6, 4, 8][d1 - 1]; const h = (v * v) / 20
+    return { type: 'number', params: { h: nf(h, 2) }, answer: v, solution: `v = √(2gh) = √(20 · ${nf(h, 2)}) = ${v} m/s` }
+  },
+  goldberg (d1, d2) {
+    const m = d1; const h = d2
+    return { type: 'number', params: { m, h }, answer: 10 * m * h, solution: `Eₚ = m·g·h = ${m} · 10 · ${h} = ${10 * m * h} J` }
+  },
+  pendulum (d1) {
+    const k = [4, 9, 16, 25, 36, 49][d1 - 1]
+    return { type: 'number', params: { k }, answer: Math.sqrt(k), solution: `T ~ √L  →  √${k} = ${Math.sqrt(k)}` }
+  },
+  ohm (d1, d2) {
+    const R = [2, 3, 4, 5, 6, 10][d1 - 1]; const I = d2; const U = R * I
+    return { type: 'number', params: { U, R }, answer: I, solution: `I = U / R = ${U} / ${R} = ${I} A` }
+  },
+  prism (d1, d2, nf = n => String(n)) {
+    const sa = [0.3, 0.45, 0.6, 0.75, 0.9, 0.15][d1 - 1]; const sb = Math.round((sa / 1.5) * 100) / 100
+    return { type: 'number', params: { s: nf(sa, 2) }, answer: sb, tol: 0.011, solution: `sin β = ${nf(sa, 2)} / ${nf(1.5, 1)} = ${nf(sb, 2)}` }
+  },
+  cannon (d1, d2, nf = n => String(n)) {
+    const v = [10, 20, 30, 15, 25, 5][d1 - 1]; const R = (v * v) / 10
+    return { type: 'number', params: { v }, answer: R, tol: 0.06, solution: `R = v² · sin 90° / g = ${v}² / 10 = ${nf(R, 1)} m` }
+  },
+
+  // ───────── Химия ─────────
+  states (d1, d2) {
+    const T = [-20, 25, 50, 120, -5, 105][(d1 + d2) % 6]
+    return {
+      type: 'choice', params: { T: fmt(T) },
+      choices: [{ key: 'sims.states.phase.solid' }, { key: 'sims.states.phase.liquid' }, { key: 'sims.states.phase.gas' }],
+      answer: T < 0 ? 0 : T < 100 ? 1 : 2,
+      solution: `${fmt(T)} °C:  ${T < 0 ? '< 0 °C' : T < 100 ? '0 °C … 100 °C' : '> 100 °C'}`
+    }
+  },
+  solutions (d1, d2, nf = n => String(n)) {
+    const sM = 5 * d1; const m = [100, 200, 50, 100, 200, 100][d2 - 1]
+    const w = (sM / m) * 100
+    return { type: 'number', params: { s: sM, m }, answer: w, tol: 0.06, solution: `w = ${sM} / ${m} · 100% = ${nf(w, 1)}%` }
+  },
+  atom (d1, d2) {
+    const p = d1 + d2 + 1; const n = p + (d1 % 2)
+    return { type: 'number', params: { p, n }, answer: p + n, solution: `A = Z + N = ${p} + ${n} = ${p + n}` }
+  },
+  equation (d1) {
+    const R = [
+      ['□H₂ + □O₂ → □H₂O', 'H₂O', 2, '2H₂ + O₂ → 2H₂O'],
+      ['□N₂ + □H₂ → □NH₃', 'H₂', 3, 'N₂ + 3H₂ → 2NH₃'],
+      ['□Na + □Cl₂ → □NaCl', 'Na', 2, '2Na + Cl₂ → 2NaCl'],
+      ['□CH₄ + □O₂ → □CO₂ + □H₂O', 'O₂', 2, 'CH₄ + 2O₂ → CO₂ + 2H₂O'],
+      ['□Fe + □O₂ → □Fe₂O₃', 'O₂', 3, '4Fe + 3O₂ → 2Fe₂O₃'],
+      ['□Al + □O₂ → □Al₂O₃', 'Al', 4, '4Al + 3O₂ → 2Al₂O₃']
+    ][d1 - 1]
+    return { type: 'number', params: { eq: R[0], sp: R[1] }, answer: R[2], solution: R[3] }
+  },
+  table (d1, d2) {
+    const Z = ((d1 * 7 + d2 * 3) % 18) + 1
+    const caps = [2, 8, 8]; const sh = []; let left = Z
+    for (const c of caps) { if (left <= 0) break; sh.push(Math.min(c, left)); left -= c }
+    return { type: 'number', params: { Z }, answer: sh[sh.length - 1], solution: `Z = ${Z}:  ${sh.join(', ')}` }
+  },
+  bonds (d1) {
+    const [el, g, q] = [['Na', 1, 1], ['Mg', 2, 2], ['Al', 3, 3], ['Cl', 7, -1], ['O', 6, -2], ['S', 6, -2]][d1 - 1]
+    const ion = el + (Math.abs(q) > 1 ? '⁰¹²³⁴⁵⁶⁷⁸⁹'[Math.abs(q)] : '') + (q > 0 ? '⁺' : '⁻')
+    return { type: 'number', params: { el, g }, answer: q, solution: q > 0 ? `${el} − ${q}e⁻ → ${ion}` : `${el} + ${-q}e⁻ → ${ion}` }
+  },
+  mole (d1, d2, nf = n => String(n)) {
+    const [f, M] = [['H₂O', 18], ['CO₂', 44], ['O₂', 32], ['CH₄', 16], ['NH₃', 17], ['NaCl', 58.5]][d1 - 1]
+    const n = d2
+    return { type: 'number', params: { f, n }, answer: n * M, tol: 0.06, solution: `m = n · M = ${n} · ${nf(M, 1)} = ${nf(n * M, 1)} g` }
+  },
+  ph (d1, d2) {
+    const a = d1; const b = a + (d2 % 3) + 1
+    return { type: 'number', params: { a, b }, answer: 10 ** (b - a), solution: `10^(${b} − ${a}) = ${10 ** (b - a)}` }
+  },
+  rate (d1) {
+    const dt = [10, 20, 30, 40, 20, 30][d1 - 1]
+    return { type: 'number', params: { dt }, answer: 2 ** (dt / 10), solution: `2^(${dt}/10) = ${2 ** (dt / 10)}` }
+  },
+
+  // ───────── Нови: физика, геометрия, данни, химия ─────────
+  springs (d1, d2) {
+    const k = [100, 200, 50, 400, 250, 150][d1 - 1]; const x = d2 * 2
+    return { type: 'number', params: { k, x }, answer: (k * x) / 100, solution: `F = k · x = ${k} · ${x}/100 = ${(k * x) / 100} N` }
+  },
+  pressure (d1, d2) {
+    const h = d1 * d2
+    return { type: 'number', params: { h }, answer: 10 * h, solution: `p = ρ·g·h = 1000 · 10 · ${h} = ${10000 * h} Pa = ${10 * h} kPa` }
+  },
+  coulomb (d1) {
+    const k = d1 + 1
+    return { type: 'number', params: { k }, answer: k * k, solution: `F ~ 1/r²  →  ${k}² = ${k * k}` }
+  },
+  collisions (d1, d2) {
+    const m1 = d1; const m2 = d2; const v = m1 + m2
+    return { type: 'number', params: { m1, m2, v }, answer: m1, solution: `${m1} · ${v} = (${m1} + ${m2}) · v′  →  v′ = ${m1 * v} / ${m1 + m2} = ${m1} m/s` }
+  },
+  waves (d1, d2, nf = n => String(n)) {
+    const v = [340, 1500, 340, 680, 1020, 340][d1 - 1]; const lam = [0.5, 1, 2, 4, 5, 10][d2 - 1]; const f = v / lam
+    return { type: 'number', params: { v, f }, answer: lam, tol: 0.01, solution: `λ = v / f = ${v} / ${f} = ${nf(lam, 2)} m` }
+  },
+  lens (d1) {
+    const [d, di] = [[40, 40], [60, 30], [30, 60], [100, 25], [25, 100], [120, 24]][d1 - 1]
+    return { type: 'number', params: { f: 20, d }, answer: di, tol: 0.5, solution: `1/d′ = 1/20 − 1/${d}  →  d′ = ${di} cm` }
+  },
+  orbits (d1) {
+    const k = [4, 9, 16, 25, 36, 49][d1 - 1]
+    return { type: 'number', params: { k }, answer: Math.pow(k, 1.5), solution: `T² ~ r³  →  T ~ r^(3/2) = ${k}^(3/2) = ${Math.pow(k, 1.5)}` }
+  },
+  vectors (d1, d2) {
+    const [sx, sy, L] = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 6, 10], [4, 3, 5], [12, 5, 13]][d1 - 1]
+    const ax = d2 - 2; const ay = (d1 + d2) % 4 - 1; const bx = sx - ax; const by = sy - ay
+    return { type: 'number', params: { ax: fmt(ax), ay: fmt(ay), bx: fmt(bx), by: fmt(by) }, answer: L, solution: `a + b = (${sx}; ${sy}),  |a + b| = √(${sx}² + ${sy}²) = ${L}` }
+  },
+  regression (d1, d2) {
+    const a = [2, 3, 1, 4, 2, 5][d1 - 1]; const b = d2 - 3; const x = ((d1 + d2) % 5) + 2
+    return { type: 'number', params: { f: linearStr(a, b), x }, answer: a * x + b, solution: `y = ${a} · ${x} + ${par(b)} = ${a * x + b}` }
+  },
+  gas (d1, d2) {
+    const p = 50 * d2; const k = (d1 % 3) + 2
+    return { type: 'number', params: { p, k }, answer: p * k, solution: `p₁V₁ = p₂V₂  →  p₂ = ${p} · ${k} = ${p * k} kPa` }
+  }
+}
+
+export function makeChallenge (chapterId, d1, d2, nf) {
+  const gen = CHALLENGES[chapterId]
+  return gen ? gen(d1, d2, nf) : null
+}
+
+/** Разчита отговор: приема „−3“, „-3“, „3,14“ и „3.14“. */
+export function parseAnswer (str) {
+  if (str == null) return NaN
+  const s = String(str).trim().replace(/[−–]/g, '-').replace(',', '.').replace(/\s+/g, '')
+  if (s === '' || s === '-') return NaN
+  return Number(s)
+}

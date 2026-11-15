@@ -1,0 +1,52 @@
+import { defineStore } from 'pinia'
+import { ref, computed, watch } from 'vue'
+import { WORLDS, ALL_CHAPTERS } from 'src/data/worlds'
+
+const KEY = 'atlas.progress.v1'
+
+function load () {
+  try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} }
+}
+
+export const useProgress = defineStore('progress', () => {
+  const saved = load()
+  /** done[chapterId] = { stars: 1..3, at: timestamp } */
+  const done = ref(saved.done || {})
+  /** Свободен режим: всички глави са отключени (удобно за учители) */
+  const freeMode = ref(!!saved.freeMode)
+  const prologueSeen = ref(!!saved.prologueSeen)
+
+  watch([done, freeMode, prologueSeen], () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ done: done.value, freeMode: freeMode.value, prologueSeen: prologueSeen.value }))
+    } catch (e) { /* ignore */ }
+  }, { deep: true })
+
+  const crystals = computed(() => Object.keys(done.value).length)
+  const totalCrystals = ALL_CHAPTERS.length
+  const stars = computed(() => Object.values(done.value).reduce((s, d) => s + (d.stars || 0), 0))
+
+  function worldProgress (worldId) {
+    const w = WORLDS.find(x => x.id === worldId)
+    if (!w || !w.chapters.length) return { done: 0, total: 0, ratio: 0 }
+    const n = w.chapters.filter(c => done.value[c.id]).length
+    return { done: n, total: w.chapters.length, ratio: n / w.chapters.length }
+  }
+
+  function isDone (chapterId) { return !!done.value[chapterId] }
+
+  function isUnlocked (worldId, index) {
+    if (freeMode.value || index === 0) return true
+    const w = WORLDS.find(x => x.id === worldId)
+    return !!(w && done.value[w.chapters[index - 1]?.id])
+  }
+
+  function complete (chapterId, newStars) {
+    const prev = done.value[chapterId]
+    if (!prev || prev.stars < newStars) done.value = { ...done.value, [chapterId]: { stars: newStars, at: Date.now() } }
+  }
+
+  function reset () { done.value = {}; prologueSeen.value = false }
+
+  return { done, freeMode, prologueSeen, crystals, totalCrystals, stars, worldProgress, isDone, isUnlocked, complete, reset }
+})

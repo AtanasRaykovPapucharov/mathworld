@@ -1,0 +1,145 @@
+// Структура на Атласа. Текстовете са в src/i18n/<език>/ — тук са само идентификатори, клас и геометрия.
+// Главите във всеки свят са подредени по учебна последователност (grade = ориентировъчен клас).
+// За да добавиш нова глава: запис тук + текстове в i18n + генератор в challenges.js + симулация в sims.js.
+
+const ch = (id, sim, icon, grade) => ({ id, sim, icon, grade })
+
+export const WORLDS = [
+  {
+    id: 'numbers',
+    color: '#f5c451',
+    glow: '#ffe7a3',
+    icon: 'tag',
+    island: { x: 180, y: 430, r: 115, seed: 3 },
+    chapters: [
+      ch('abacus', 'PlaceValueSim', 'grid_view', 1),
+      ch('orchard', 'MultiplicationSim', 'park', 2),
+      ch('candy', 'DivisionSim', 'redeem', 3),
+      ch('bakery', 'FractionSim', 'bakery_dining', 4),
+      ch('sieve', 'SieveSim', 'castle', 5),
+      ch('gears', 'GearsSim', 'settings', 5),
+      ch('market', 'PercentSim', 'percent', 6),
+      ch('harbor', 'NumberLineSim', 'sailing', 6),
+      ch('recipe', 'ProportionSim', 'scale', 6),
+      ch('folding', 'PowersSim', 'layers', 7)
+    ]
+  },
+  {
+    id: 'algebra',
+    color: '#9d8cff',
+    glow: '#d4ccff',
+    icon: 'functions',
+    island: { x: 235, y: 150, r: 105, seed: 11 },
+    chapters: [
+      ch('scales', 'BalanceSim', 'balance', 7),
+      ch('machine', 'LinearFunctionSim', 'precision_manufacturing', 7),
+      ch('garden', 'SquareOfSumSim', 'yard', 7),
+      ch('crossroads', 'SystemSim', 'call_split', 8),
+      ch('fountain', 'ParabolaSim', 'water_drop', 9),
+      ch('stairs', 'SequenceSim', 'stairs', 10)
+    ]
+  },
+  {
+    id: 'geometry',
+    color: '#3dd6c6',
+    glow: '#b5fff6',
+    icon: 'change_history',
+    island: { x: 815, y: 430, r: 115, seed: 7 },
+    chapters: [
+      ch('fields', 'AreaSim', 'crop_square', 5),
+      ch('mirror', 'TransformSim', 'flip', 6),
+      ch('boxes', 'VolumeSim', 'deployed_code', 6),
+      ch('lake', 'PiWheelSim', 'waves', 6),
+      ch('pizza', 'CircleAreaSim', 'local_pizza', 6),
+      ch('meadow', 'TriangleAnglesSim', 'change_history', 7),
+      ch('thales', 'ThalesSim', 'account_balance', 8),
+      ch('pythagoras', 'PythagorasSim', 'architecture', 8),
+      ch('pyramid', 'SimilaritySim', 'wb_sunny', 9),
+      ch('vectors', 'VectorSim', 'north_east', 9),
+      ch('lighthouse', 'TrigSim', 'light_mode', 10)
+    ]
+  },
+  {
+    id: 'chance',
+    color: '#ff8fa0',
+    glow: '#ffd1d9',
+    icon: 'casino',
+    island: { x: 500, y: 532, r: 80, seed: 23 },
+    chapters: [
+      ch('average', 'StatsSim', 'bar_chart', 5),
+      ch('dice', 'DiceProbSim', 'casino', 6),
+      ch('galton', 'GaltonSim', 'scatter_plot', 10),
+      ch('regression', 'RegressionSim', 'trending_up', 11)
+    ]
+  },
+  {
+    id: 'chemistry',
+    color: '#ffb86b',
+    glow: '#ffe0bf',
+    icon: 'science',
+    island: { x: 765, y: 150, r: 95, seed: 31 },
+    chapters: [
+      ch('states', 'StatesSim', 'ac_unit', 6),
+      ch('solutions', 'SolutionSim', 'water_drop', 7),
+      ch('atom', 'AtomSim', 'blur_circular', 7),
+      ch('equation', 'EquationSim', 'balance', 7),
+      ch('table', 'PeriodicSim', 'grid_on', 8),
+      ch('bonds', 'BondSim', 'hub', 8),
+      ch('mole', 'MoleSim', 'scale', 8),
+      ch('ph', 'PHSim', 'colorize', 9),
+      ch('gas', 'GasSim', 'bubble_chart', 9),
+      ch('rate', 'RateSim', 'speed', 9)
+    ]
+  },
+  {
+    id: 'physics',
+    color: '#62b6ff',
+    glow: '#cfe8ff',
+    icon: 'bolt',
+    island: { x: 500, y: 285, r: 112, seed: 19 },
+    chapters: [
+      ch('lever', 'LeverSim', 'balance', 6),
+      ch('archimedes', 'BuoyancySim', 'pool', 7),
+      ch('pressure', 'PressureSim', 'compress', 7),
+      ch('springs', 'SpringSim', 'linear_scale', 7),
+      ch('galileo', 'FreeFallSim', 'south', 7),
+      ch('newton', 'NewtonSim', 'local_shipping', 7),
+      ch('coaster', 'EnergySim', 'roller_skating', 8),
+      ch('goldberg', 'MachineSim', 'extension', 8),
+      ch('pendulum', 'PendulumSim', 'av_timer', 8),
+      ch('ohm', 'OhmSim', 'electric_bolt', 8),
+      ch('coulomb', 'CoulombSim', 'bolt', 8),
+      ch('collisions', 'CollisionSim', 'compare_arrows', 9),
+      ch('waves', 'WaveSim', 'graphic_eq', 9),
+      ch('prism', 'RefractionSim', 'flare', 9),
+      ch('lens', 'LensSim', 'center_focus_strong', 9),
+      ch('cannon', 'ProjectileSim', 'rocket_launch', 9),
+      ch('orbits', 'OrbitSim', 'public', 10)
+    ]
+  }
+]
+
+/** Позиции на възлите по картата на свят — змиевидна пътека, по 4 на ред (в проценти). */
+export const PER_ROW = 4
+export function nodeLayout (n) {
+  const rows = Math.ceil(n / PER_ROW)
+  return Array.from({ length: n }, (_, i) => {
+    const r = Math.floor(i / PER_ROW); const c = i % PER_ROW
+    const col = r % 2 ? PER_ROW - 1 - c : c
+    const wobble = ((i * 37) % 11) - 5
+    return { x: 13 + col * (74 / (PER_ROW - 1)), y: ((r + 0.5) / rows) * 100 + wobble * 0.6 / rows, row: r }
+  })
+}
+
+WORLDS.forEach(w => { const L = nodeLayout(w.chapters.length); w.chapters.forEach((c, i) => { c.node = L[i] }) })
+
+export const PLAYABLE_WORLDS = WORLDS.filter(w => !w.locked)
+export const ALL_CHAPTERS = PLAYABLE_WORLDS.flatMap(w => w.chapters.map((c, i) => ({ ...c, worldId: w.id, index: i })))
+
+export function getWorld (id) { return WORLDS.find(w => w.id === id) }
+export function getChapter (worldId, chapterId) {
+  const w = getWorld(worldId)
+  if (!w) return null
+  const index = w.chapters.findIndex(c => c.id === chapterId)
+  return index < 0 ? null : { ...w.chapters[index], index, world: w }
+}
