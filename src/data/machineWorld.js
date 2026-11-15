@@ -29,13 +29,17 @@ export function buildWorld (level, tools) {
   const ball = Bodies.circle(level.ball.x, level.ball.y, level.ball.r, { restitution: 0.35, friction: 0.005, frictionAir: 0.0005, density: 0.004 })
   add(ball, 'ball')
   let goal = ball
+  const goals = [ball]
   ;(level.dyn || []).forEach(d => {
     if (d.kind === 'domino') add(Bodies.rectangle(d.x, d.y, d.w, d.h, { density: 0.0006, friction: 0.9, frictionStatic: 2 }), 'domino')
-    else { const b = Bodies.circle(d.x, d.y, d.r, { restitution: 0.9, friction: 0.002, density: 0.004 }); add(b, 'ball2'); if (level.goalBody === 'ball2') goal = b }
+    else { const b = Bodies.circle(d.x, d.y, d.r, { restitution: 0.9, friction: 0.002, density: 0.004 }); add(b, 'ball2'); goals.push(b); if (level.goalBody === 'ball2') goal = b }
   })
   Body.setStatic(ball, false)
-  return { engine, all, sensor, ball, goal }
+  return { engine, all, sensor, ball, goal, goals, onlyGoal: !!level.onlyGoal }
 }
+
+/** Успех: някое от топчетата е спряло в кофата. */
+export function goalReached (w) { return (w.onlyGoal ? [w.goal] : w.goals).some(b => inSensor(w.sensor, b) && b.speed < 3) }
 
 export function inSensor (sensor, body) {
   const b = sensor.bounds; const p = body.position

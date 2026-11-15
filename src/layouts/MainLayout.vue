@@ -9,16 +9,22 @@
         </router-link>
         <q-space />
 
+        <q-btn flat round dense icon="search" class="q-mr-xs" @click="searchOpen = true"><q-tooltip>{{ $t('search.title') }} (Ctrl+K)</q-tooltip></q-btn>
         <q-btn flat no-caps rounded class="q-mr-xs" :to="{ name: 'cover' }" icon="home" :label="$q.screen.gt.sm ? $t('nav.home') : ''" />
         <q-btn flat no-caps rounded class="q-mr-xs" :to="{ name: 'atlas' }" icon="map" :label="$q.screen.gt.sm ? $t('nav.atlas') : ''" />
         <q-btn flat no-caps rounded class="q-mr-xs" :to="{ name: 'path' }" icon="route" :label="$q.screen.gt.sm ? $t('nav.path') : ''" />
         <q-btn flat no-caps rounded class="q-mr-sm" :to="{ name: 'lab' }" icon="science" :label="$q.screen.gt.sm ? $t('nav.lab') : ''" />
 
-        <div class="crystals row items-center no-wrap q-mr-md">
-          <q-icon name="diamond" color="primary" size="20px" />
-          <span class="q-ml-xs text-weight-bold">{{ progress.crystals }}</span><span class="text-faint">/{{ progress.totalCrystals }}</span>
-          <q-tooltip>{{ $t('nav.crystals') }}</q-tooltip>
-        </div>
+        <q-btn flat no-caps rounded class="q-mr-xs" :to="{ name: 'shop' }" icon="storefront" :label="$q.screen.gt.md ? $t('nav.shop') : ''" />
+        <router-link :to="{ name: 'shop' }" class="crystals row items-center no-wrap q-mr-sm">
+          <q-icon name="diamond" color="accent" size="20px" />
+          <span class="q-ml-xs text-weight-bold">{{ profile.diamonds }}</span>
+          <q-tooltip>{{ $t('nav.diamonds') }} · {{ $t('nav.crystals') }}: {{ progress.crystals }}/{{ progress.totalCrystals }}</q-tooltip>
+        </router-link>
+        <q-btn flat round dense :to="{ name: 'profile' }" class="q-mr-sm">
+          <NulaOrb :size="30" still />
+          <q-tooltip>{{ $t('nav.profile') }}</q-tooltip>
+        </q-btn>
 
         <q-btn-toggle :model-value="locale" @update:model-value="setLocale" dense rounded unelevated no-caps
           toggle-color="primary" toggle-text-color="dark" color="dark" text-color="grey-4" class="lang"
@@ -73,6 +79,7 @@
       </q-toolbar>
     </q-header>
 
+    <SearchDialog v-model="searchOpen" />
     <q-page-container>
       <router-view v-slot="{ Component, route }">
         <transition name="page" mode="out-in">
@@ -90,30 +97,34 @@ import { useRouter } from 'vue-router'
 import { setLocale } from 'boot/i18n'
 import { useProgress } from 'stores/progress'
 import { useSettings } from 'stores/settings'
+import { useProfile } from 'stores/profile'
 import { initSound, sfx } from 'src/composables/sound'
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import StarField from 'components/ui/StarField.vue'
 import NulaOrb from 'components/ui/NulaOrb.vue'
+import SearchDialog from 'components/ui/SearchDialog.vue'
 
 const { locale, t } = useI18n()
 const $q = useQuasar()
 const router = useRouter()
 const progress = useProgress()
 const settings = useSettings()
+const profile = useProfile()
+const searchOpen = ref(false)
 let lastVol = 0.6
 function toggleMute () { if (settings.volume > 0) { lastVol = settings.volume; settings.volume = 0 } else settings.volume = lastVol || 0.6 }
 onMounted(() => initSound(settings))
 
 function confirmReset () {
   $q.dialog({ title: t('nav.reset'), message: t('nav.resetConfirm'), cancel: { flat: true, label: t('ui.cancel') }, ok: { color: 'negative', label: t('ui.yes') }, dark: true })
-    .onOk(() => { progress.reset(); router.push({ name: 'cover' }) })
+    .onOk(() => { progress.reset(); profile.reset(); router.push({ name: 'cover' }) })
 }
 </script>
 
 <style scoped>
 .topbar { background: rgba(11, 13, 34, .72); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .brand { color: var(--gold-hi); text-decoration: none; font-size: 1.2rem; }
-.crystals { padding: 4px 12px; border-radius: 999px; background: rgba(245,196,81,.08); border: 1px solid rgba(245,196,81,.2); }
+.crystals { text-decoration: none; color: inherit; padding: 4px 12px; border-radius: 999px; background: rgba(245,196,81,.08); border: 1px solid rgba(245,196,81,.2); }
 .lang { border: 1px solid rgba(255,255,255,.12); }
 :deep(.q-page-container) { position: relative; z-index: 1; }
 .page-enter-active, .page-leave-active { transition: opacity .35s, transform .35s var(--ease-out); }

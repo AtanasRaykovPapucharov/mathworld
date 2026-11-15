@@ -39,7 +39,7 @@
             <path :d="blobPath(w.island.x - 8, w.island.y - 8, w.island.r * 0.62, w.island.seed + 3)" fill="#fff" opacity=".16" />
             <!-- прогрес: колко кристала -->
             <g v-if="!w.locked">
-              <circle v-for="(c, i) in w.chapters" :key="c.id" :cx="w.island.x + (i - (w.chapters.length - 1) / 2) * Math.min(22, (w.island.r * 1.5) / w.chapters.length)" :cy="w.island.y + w.island.r * 0.42" r="Math.min(6, (w.island.r * 0.6) / w.chapters.length)"
+              <circle v-for="(c, i) in w.chapters" :key="c.id" :cx="w.island.x + (i - (w.chapters.length - 1) / 2) * Math.min(22, (w.island.r * 1.5) / w.chapters.length)" :cy="w.island.y + w.island.r * 0.42" :r="Math.min(6, (w.island.r * 0.6) / w.chapters.length)"
                 :fill="progress.isDone(c.id) ? '#fff' : 'rgba(0,0,0,.25)'" :stroke="progress.isDone(c.id) ? w.glow : 'rgba(255,255,255,.3)'" stroke-width="2" />
             </g>
             <!-- символи -->

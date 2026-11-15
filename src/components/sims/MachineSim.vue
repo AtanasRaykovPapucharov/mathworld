@@ -5,7 +5,8 @@
         :options="LEVELS.map((L, i) => ({ label: $t('sims.machine.level', { n: L.id }), value: i }))" @update:model-value="loadLevel" />
       <q-space />
       <q-chip v-if="state === 'won'" color="positive" text-color="dark" icon="emoji_events" class="pop-in">{{ $t('sims.machine.won') }}</q-chip>
-      <q-chip v-else-if="state === 'lost'" color="negative" text-color="white" icon="replay">{{ $t('sims.machine.lost') }}</q-chip>
+      <q-btn v-if="state === 'won' && lv < LEVELS.length - 1" unelevated rounded dense no-caps color="positive" text-color="dark" icon-right="arrow_forward" :label="$t('sims.machine.level', { n: lv + 2 })" class="q-px-md" @click="lv++; loadLevel()" />
+      <q-btn v-else-if="state === 'lost'" unelevated rounded dense no-caps color="negative" icon="replay" :label="$t('sims.machine.lost')" class="q-px-md" @click="toEdit" />
       <q-chip v-else-if="bad.length" color="warning" text-color="dark" icon="warning">{{ $t('sims.machine.overlap') }}</q-chip>
     </div>
     <div class="canvas-wrap">
@@ -33,7 +34,7 @@ import { ref, onMounted, onBeforeUnmount } from 'vue'
 import Matter from 'matter-js'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { LEVELS, W, H } from 'src/data/machineLevels'
-import { buildWorld, inSensor, overlapping, STYLE } from 'src/data/machineWorld'
+import { buildWorld, goalReached, overlapping, STYLE } from 'src/data/machineWorld'
 import { sfx } from 'src/composables/sound'
 
 const cv = ref(null)
@@ -42,7 +43,7 @@ const eP = ref(0); const eK = ref(0)
 let tools = []; let world = null; let raf = 0; let dragOff = null; let runSteps = 0; let still = 0; let ctx = null; let E0 = 1
 
 const level = () => LEVELS[lv.value]
-function loadLevel () { tools = level().tools.map(t => ({ ...t })); sel.value = -1; toEdit() }
+function loadLevel () { tools = level().tools.map(t => ({ ...t, deg: 0 })); sel.value = -1; showHint.value = false; toEdit() }
 function rebuild () { world = buildWorld(level(), tools); bad.value = [] }
 function toEdit () { state.value = 'edit'; rebuild() }
 function start () {
@@ -70,7 +71,8 @@ function move (e) {
   rebuild()
 }
 function up () { dragOff = null }
-function rotate (dir) { if (sel.value < 0) return; tools[sel.value].a += (dir * Math.PI) / 12; rebuild() }
+// ъгълът се пази в цели градуси — иначе натрупаната грешка от π/12 променя (хаотичната) физика
+function rotate (dir) { if (sel.value < 0) return; const t = tools[sel.value]; t.deg = (t.deg || 0) + dir * 15; t.a = (t.deg * Math.PI) / 180; rebuild() }
 function wheel (e) { if (state.value === 'edit' && sel.value >= 0) rotate(e.deltaY > 0 ? 1 : -1) }
 
 function poly (verts) { ctx.beginPath(); verts.forEach((v, i) => (i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y))); ctx.closePath() }
@@ -118,9 +120,9 @@ function loop () {
     const g = world.goal; const bl = world.ball
     eP.value = Math.max(0, Math.min(100, (((H - bl.position.y) * 0.1) / E0) * 100))
     eK.value = Math.max(0, Math.min(100, ((0.5 * (bl.speed * 0.6) ** 2) / E0) * 100))
-    if (inSensor(world.sensor, g) && g.speed < 3) { state.value = 'won'; sfx('win') }
-    still = bl.speed < 0.05 && g.speed < 0.05 && runSteps > 60 ? still + 1 : 0
-    if (g.position.y > H + 100 || still > 90 || runSteps > 60 * 25) if (state.value === 'run') state.value = 'lost'
+    if (goalReached(world)) { state.value = 'won'; sfx('win') }
+    still = world.goals.every(b => b.speed < 0.15 || b.position.y > H + 50) && runSteps > 60 ? still + 1 : 0
+    if (state.value === 'run' && (world.goals.every(b => b.position.y > H + 50) || still > 90 || runSteps > 60 * 15)) { state.value = 'lost'; sfx('error') }
   }
   draw()
   raf = requestAnimationFrame(loop)

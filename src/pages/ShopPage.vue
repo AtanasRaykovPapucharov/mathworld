@@ -1,0 +1,86 @@
+<template>
+  <q-page>
+    <div class="page-wrap">
+      <div class="row items-end q-mb-lg">
+        <div class="col">
+          <div class="text-overline text-accent">{{ $t('shop.kicker') }}</div>
+          <h2>{{ $t('shop.title') }}</h2>
+          <p class="text-soft q-mt-sm q-mb-none" style="max-width:640px">{{ $t('shop.intro', { star: PER_STAR, world: PER_WORLD }) }}</p>
+        </div>
+        <div class="wallet glass row items-center no-wrap">
+          <q-icon name="diamond" color="accent" size="34px" />
+          <div class="q-ml-sm"><div class="big">{{ profile.diamonds }}</div><div class="text-faint" style="font-size:.8rem">{{ $t('shop.balance') }}</div></div>
+        </div>
+      </div>
+      <q-tabs v-model="cat" dense no-caps align="left" active-color="primary" indicator-color="primary" class="q-mb-md text-grey-5">
+        <q-tab v-for="c in CATS" :key="c" :name="c" :label="$t('shop.cats.' + c)" />
+      </q-tabs>
+      <transition-group name="fade-up" tag="div" class="row q-col-gutter-md">
+        <div v-for="it in items" :key="it.id" class="col-12 col-sm-6 col-md-4 col-lg-3">
+          <div class="item glass column" :class="{ owned: owned(it) }" :style="{ '--ic': it.color === 'rainbow' ? '#ff8fa0' : it.color }">
+            <div class="pic" :class="{ rainbow: it.color === 'rainbow' }">
+              <NulaOrb v-if="it.effect === 'avatar'" :size="72" :color="it.color" still />
+              <q-icon v-else :name="it.icon" size="54px" />
+              <q-badge v-if="it.effect && it.effect !== 'avatar' && it.effect !== 'book'" class="fx" color="positive" text-color="dark" :label="$t('shop.useful')" />
+            </div>
+            <div class="q-pa-md col column">
+              <div class="text-weight-bold">{{ $t(`shop.items.${it.id}.name`) }}</div>
+              <div v-if="it.cat === 'books'" class="text-faint" style="font-size:.8rem">{{ $t(`shop.items.${it.id}.author`) }} · {{ $t(`shop.items.${it.id}.year`) }}</div>
+              <div class="text-soft q-mt-xs col" style="font-size:.88rem">{{ $t(`shop.items.${it.id}.desc`) }}</div>
+              <div class="row items-center q-mt-md">
+                <span v-if="it.consumable && profile.owned[it.id]" class="text-faint" style="font-size:.85rem">{{ $t('shop.have', { n: profile.owned[it.id] }) }}</span>
+                <q-space />
+                <q-btn v-if="owned(it) && it.effect === 'book'" unelevated rounded no-caps color="primary" text-color="dark" icon="auto_stories" :label="$t('shop.read')" @click="openBook(it.id)" />
+                <q-btn v-else-if="owned(it) && it.effect === 'avatar'" :disable="profile.avatar === it.id" unelevated rounded no-caps color="secondary" :label="profile.avatar === it.id ? $t('shop.wearing') : $t('shop.wear')" @click="profile.avatar = it.id" />
+                <q-btn v-else-if="owned(it) && it.effect === 'formulas'" unelevated rounded no-caps color="primary" text-color="dark" icon="menu_book" :label="$t('shop.open')" :to="{ name: 'formulas' }" />
+                <q-chip v-else-if="owned(it)" dense color="positive" text-color="dark" icon="check">{{ $t('shop.owned') }}</q-chip>
+                <q-btn v-else unelevated rounded no-caps :color="profile.diamonds >= it.price ? 'accent' : 'grey-8'" :text-color="profile.diamonds >= it.price ? 'dark' : 'grey-5'" icon="diamond" :label="String(it.price)" @click="buy(it)" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </transition-group>
+    </div>
+    <BookDialog v-model="bookOpen" :id="bookId" />
+  </q-page>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import { useQuasar } from 'quasar'
+import { useI18n } from 'vue-i18n'
+import { SHOP, CATS } from 'src/data/shop'
+import { useProfile, PER_STAR, PER_WORLD } from 'stores/profile'
+import { sfx } from 'src/composables/sound'
+import NulaOrb from 'components/ui/NulaOrb.vue'
+import BookDialog from 'components/ui/BookDialog.vue'
+
+const $q = useQuasar(); const { t } = useI18n()
+const profile = useProfile()
+const cat = ref('tools')
+const items = computed(() => SHOP.filter(i => i.cat === cat.value))
+const owned = it => !it.consumable && profile.has(it.id)
+const bookOpen = ref(false); const bookId = ref('')
+function openBook (id) { bookId.value = id; bookOpen.value = true }
+function buy (it) {
+  if (profile.diamonds < it.price) { sfx('error'); $q.notify({ message: t('shop.notEnough', { n: it.price - profile.diamonds }), color: 'dark', icon: 'diamond' }); return }
+  if (profile.buy(it.id)) {
+    sfx('win')
+    $q.notify({ message: t('shop.bought', { name: t(`shop.items.${it.id}.name`) }), color: 'positive', textColor: 'dark', icon: 'shopping_bag' })
+    if (it.effect === 'book') openBook(it.id)
+  }
+}
+</script>
+
+<style scoped>
+.wallet { padding: 10px 18px; }
+.big { font-family: 'Philosopher', serif; font-size: 1.8rem; font-weight: 700; line-height: 1; color: #b5fff6; }
+.item { height: 100%; overflow: hidden; transition: transform .25s var(--ease-spring), border-color .25s; }
+.item:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--ic) 60%, transparent); }
+.item.owned { border-color: color-mix(in srgb, var(--ic) 45%, transparent); }
+.pic { position: relative; height: 110px; display: grid; place-items: center; color: var(--ic);
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--ic) 25%, transparent), transparent 70%); }
+.pic.rainbow { animation: hue 6s linear infinite; }
+.fx { position: absolute; top: 10px; right: 10px; }
+@keyframes hue { to { filter: hue-rotate(360deg) } }
+</style>

@@ -22,7 +22,7 @@
         <section v-if="stage === 'story'" key="story" class="story-grid">
           <div class="glass q-pa-lg story-card">
             <div class="row no-wrap items-start">
-              <NulaOrb :size="58" :color="world.color" class="q-mr-md gt-xs" />
+              <NulaOrb :size="58" class="q-mr-md gt-xs" />
               <div class="col">
                 <p v-for="(p, i) in paras" :key="i" class="para" :style="{ animationDelay: i * 0.35 + 's' }">{{ p }}</p>
               </div>
@@ -36,7 +36,7 @@
               </div>
               <transition name="fade-up">
                 <div v-if="choice" class="response q-mt-md row no-wrap items-start">
-                  <NulaOrb :size="40" mood="happy" :color="world.color" class="q-mr-sm" still />
+                  <NulaOrb :size="40" mood="happy" class="q-mr-sm" still />
                   <p class="q-mb-none">{{ $t(`chapters.${chapterId}.choice.r${choice}`) }}</p>
                 </div>
               </transition>

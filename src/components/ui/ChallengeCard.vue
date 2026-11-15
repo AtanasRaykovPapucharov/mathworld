@@ -4,6 +4,13 @@
       <q-icon name="emoji_events" color="primary" size="26px" />
       <div class="text-overline text-gold">{{ $t('ui.challenge') }}</div>
       <q-space />
+      <q-btn v-if="profile.has('calculator')" flat round dense icon="calculate" color="positive">
+        <q-tooltip>{{ $t('shop.items.calculator.name') }}</q-tooltip>
+        <q-menu anchor="bottom right" self="top right" class="bg-dark"><CalcPad /></q-menu>
+      </q-btn>
+      <q-btn v-if="challenge && !solved && !showSolution && profile.has('joker')" flat rounded dense no-caps icon="style" color="pink-3" :label="'× ' + profile.owned.joker" @click="joker">
+        <q-tooltip>{{ $t('shop.useJoker') }}</q-tooltip>
+      </q-btn>
       <q-badge v-if="challenge" outline color="grey-5" :label="$t('ui.attempt', { n: attempts + 1 })" />
     </div>
 
@@ -65,10 +72,14 @@ import DiceRoll from './DiceRoll.vue'
 import NulaOrb from './NulaOrb.vue'
 import { makeChallenge, parseAnswer } from 'src/data/challenges'
 import { sfx } from 'src/composables/sound'
+import { useProfile } from 'stores/profile'
+import CalcPad from './CalcPad.vue'
 
 const props = defineProps({ chapterId: { type: String, required: true } })
 const emit = defineEmits(['solved'])
 const { locale } = useI18n()
+const profile = useProfile()
+function joker () { if (profile.useJoker()) { showSolution.value = true; sfx('zap') } }
 
 const challenge = ref(null)
 const dice = ref([1, 1])
