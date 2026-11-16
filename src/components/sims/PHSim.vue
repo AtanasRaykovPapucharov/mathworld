@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.ph.title')" :hint="$t('sims.ph.hint')" @reset="reset">
-    <svg viewBox="0 0 760 420" class="sim-svg">
+    <svg viewBox="0 0 760 445" class="sim-svg">
       <!-- бюрета -->
       <rect x="148" y="20" width="24" height="190" rx="4" fill="rgba(255,255,255,.05)" stroke="#a9a6d6" />
       <rect x="150" :y="22 + (V / 100) * 186" width="20" :height="186 - (V / 100) * 186" fill="#62b6ff" fill-opacity=".5" />
@@ -27,7 +27,12 @@
       <g transform="translate(300, 370)">
         <rect v-for="k in 14" :key="'s' + k" :x="(k - 1) * 30.7" y="0" width="30.7" height="16" :fill="univ(k - 0.5)" />
         <polygon :points="`${pH * 30.7},-4 ${pH * 30.7 - 7},-14 ${pH * 30.7 + 7},-14`" fill="#fff" class="ptr" />
-        <text x="0" y="34" class="ax">{{ $t('sims.ph.acid') }}</text><text x="215" y="34" text-anchor="middle" class="ax">{{ $t('sims.ph.neutral') }}</text><text x="430" y="34" text-anchor="end" class="ax">{{ $t('sims.ph.base') }}</text>
+        <!-- вещества от бита -->
+        <g v-for="(s, i) in ITEMS" :key="s.k" style="cursor: pointer" @click="sel = i">
+          <circle :cx="s.ph * 30.7" cy="25" :r="sel === i ? 5 : 3.2" :fill="sel === i ? '#fff' : univ(s.ph)" stroke="#141731" />
+        </g>
+        <text v-if="sel >= 0" :x="Math.max(40, Math.min(390, ITEMS[sel].ph * 30.7))" y="66" text-anchor="middle" class="ax" style="fill:#fff;font-weight:800">{{ $t('sims.ph.items.' + ITEMS[sel].k) }} ≈ {{ nf(ITEMS[sel].ph) }}</text>
+        <text x="0" y="44" class="ax">{{ $t('sims.ph.acid') }}</text><text x="215" y="44" text-anchor="middle" class="ax">{{ $t('sims.ph.neutral') }}</text><text x="430" y="44" text-anchor="end" class="ax">{{ $t('sims.ph.base') }}</text>
       </g>
     </svg>
     <template #controls>
@@ -40,6 +45,8 @@
         <q-btn unelevated rounded color="info" text-color="dark" no-caps label="+1 ml" :disable="V >= 100" @click="add(1)" />
         <q-btn unelevated rounded color="info" text-color="dark" no-caps label="+5 ml" :disable="V >= 100" @click="add(5)" />
         <q-btn outline rounded color="grey-4" no-caps :icon="auto ? 'pause' : 'water_drop'" :label="$t('sims.ph.drip')" @click="toggle" />
+        <q-select v-model="sel" dense outlined dark emit-value map-options options-dense color="primary" style="min-width: 220px" :label="$t('sims.ph.everyday')"
+          :options="ITEMS.map((s, i) => ({ label: `${$t('sims.ph.items.' + s.k)} — pH ${nf(s.ph)}`, value: i }))" />
         <q-btn-toggle v-model="ind" rounded unelevated no-caps toggle-color="primary" toggle-text-color="dark" color="dark" text-color="grey-4"
           :options="[{ label: $t('sims.ph.universal'), value: 'u' }, { label: $t('sims.ph.phenol'), value: 'p' }]" />
       </div>
@@ -62,6 +69,14 @@ function phAt (v) {
   return acid > base ? -Math.log10((acid - base) / vol) : 14 + Math.log10((base - acid) / vol)
 }
 const pH = computed(() => phAt(V.value))
+// pH на вещества от бита (приблизително)
+const ITEMS = [
+  { k: 'battery', ph: 0.5 }, { k: 'stomach', ph: 1.5 }, { k: 'lemon', ph: 2.2 }, { k: 'cola', ph: 2.5 }, { k: 'vinegar', ph: 2.9 },
+  { k: 'orange', ph: 3.5 }, { k: 'tomato', ph: 4.3 }, { k: 'coffee', ph: 5 }, { k: 'rain', ph: 5.6 }, { k: 'milk', ph: 6.6 },
+  { k: 'water', ph: 7 }, { k: 'blood', ph: 7.4 }, { k: 'sea', ph: 8.1 }, { k: 'soda', ph: 8.3 }, { k: 'toothpaste', ph: 9 },
+  { k: 'soap', ph: 10 }, { k: 'ammonia', ph: 11.5 }, { k: 'bleach', ph: 12.5 }, { k: 'drain', ph: 13.8 }
+]
+const sel = ref(2)
 const STOPS = [[0, [215, 38, 61]], [3, [244, 96, 54]], [5, [246, 201, 14]], [7, [61, 214, 92]], [9, [46, 134, 222]], [11, [95, 39, 205]], [14, [142, 68, 173]]]
 function univ (p) {
   for (let i = 1; i < STOPS.length; i++) if (p <= STOPS[i][0]) { const [a, ca] = STOPS[i - 1]; const [b, cb] = STOPS[i]; const k = (p - a) / (b - a); return `rgb(${ca.map((c, j) => Math.round(c + (cb[j] - c) * k)).join(',')})` }

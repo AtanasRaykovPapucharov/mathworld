@@ -5,8 +5,8 @@
       <text x="20" y="34" class="hdr">M({{ sub(f) }}) = {{ breakdown }} = {{ nf(M) }} g/mol</text>
       <g transform="translate(20, 48)">
         <g v-for="(b, i) in bricks" :key="f + i" class="brick" :style="{ animationDelay: i * 0.08 + 's' }">
-          <rect :x="b.x" y="0" :width="b.w - 2" height="32" rx="5" :fill="ATOM[b.el].c" stroke="#141731" />
-          <text v-if="b.w >= 14" :x="b.x + b.w / 2" y="21" text-anchor="middle" class="bl" :style="{ fill: b.el === 'C' ? '#fff' : '#141731' }">{{ b.el }}</text>
+          <rect :x="b.x" y="0" :width="Math.max(1, b.w - 2)" height="32" rx="5" :fill="atomColor(b.el)" stroke="#141731" />
+          <text v-if="b.w >= 18" :x="b.x + b.w / 2" y="21" text-anchor="middle" class="bl" :style="{ fill: ['C', 'Pb', 'I', 'Br', 'K'].includes(b.el) ? '#fff' : '#141731' }">{{ b.el }}</text>
         </g>
       </g>
       <!-- маса на n мола -->
@@ -29,7 +29,10 @@
     </svg>
     <template #controls>
       <div class="sim-controls">
-        <q-btn-toggle v-model="fi" rounded unelevated no-caps toggle-color="primary" toggle-text-color="dark" color="dark" text-color="grey-4" :options="SUBS.map((s, i) => ({ label: sub(s), value: i }))" />
+        <q-input v-model="typed" dense outlined dark color="primary" class="formula-in" :label="$t('sims.mole.formula')" :error="!parsed" :error-message="$t('sims.mole.bad')" hide-bottom-space @update:model-value="sfxTick" />
+        <div class="row q-gutter-xs">
+          <q-btn v-for="s in SUBS" :key="s" dense outline rounded no-caps :color="s === typed ? 'primary' : 'grey-5'" class="q-px-sm" :label="sub(s)" @click="typed = s" />
+        </div>
         <div class="ctl"><div class="ctl-label">n (mol) <b>{{ nf(n) }}</b></div><q-slider v-model="n" :min="0.5" :max="5" :step="0.5" markers color="positive" /></div>
         <div class="text-soft">{{ $t('sims.mole.note') }}</div>
       </div>
@@ -38,35 +41,47 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
-import { ATOM, parseFormula, molarMass, sub } from 'src/data/elements'
+import { sub } from 'src/data/elements'
+import { parseAnyFormula, schoolMass, atomColor } from 'src/data/periodic'
+import { sfx } from 'src/composables/sound'
 import { useTween } from 'src/composables/svg'
 
 const { locale } = useI18n()
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(v)
-const SUBS = ['H2O', 'O2', 'CH4', 'NH3', 'CO2', 'NaCl']
-const fi = ref(0); const n = ref(2)
-const f = computed(() => SUBS[fi.value])
-const M = computed(() => molarMass(f.value))
-const S = computed(() => 8.5)
+// всяка формула с елементи от цялата таблица, скоби и кристалохидрати (напр. CuSO4·5H2O)
+const SUBS = ['H2O', 'O2', 'CO2', 'NaCl', 'CH4', 'NH3', 'C6H12O6', 'CaCO3', 'H2SO4', 'Ca(OH)2', 'Fe2O3', 'C2H5OH', 'CuSO4·5H2O', 'Al2(SO4)3']
+const typed = ref('H2O'); const n = ref(2)
+const parsed = computed(() => parseAnyFormula(typed.value))
+// при грешно написана формула показваме последната вярна
+const counts = ref({ H: 2, O: 1 }); const f = ref('H2O')
+watch(parsed, v => { if (v) { counts.value = v; f.value = typed.value.replace(/\s+/g, '') } })
+const M = computed(() => Object.entries(counts.value).reduce((s, [el, k]) => s + schoolMass(el) * k, 0))
+const S = computed(() => Math.min(8.5, 600 / M.value)) // мащаб: блокчетата винаги се побират
 const bricks = computed(() => {
   const out = []; let x = 0
-  Object.entries(parseFormula(f.value)).forEach(([el, k]) => { for (let i = 0; i < k; i++) { const w = ATOM[el].m * S.value; out.push({ el, x, w }); x += w } })
+  Object.entries(counts.value).forEach(([el, k]) => {
+    const w = schoolMass(el) * S.value
+    if (k > 24) { out.push({ el, x, w: w * k }); x += w * k } else for (let i = 0; i < k; i++) { out.push({ el, x, w }); x += w }
+  })
   return out
 })
-const breakdown = computed(() => Object.entries(parseFormula(f.value)).map(([el, k]) => (k > 1 ? `${k}·${ATOM[el].m}` : `${ATOM[el].m}`)).join(' + '))
+const breakdown = computed(() => Object.entries(counts.value).map(([el, k]) => (k > 1 ? `${k}·${nf(schoolMass(el))}` : `${nf(schoolMass(el))}`)).join(' + '))
+let tickT = 0
+function sfxTick () { const now = performance.now(); if (now - tickT > 120 && parsed.value) { sfx('tick'); tickT = now } }
 const rows = computed(() => { const out = []; let left = n.value; let i = 0; while (left > 0) { out.push({ i, frac: left >= 1 ? 1 : 0.5 }); left -= 1; i++ } return out })
 const mShown = useTween(() => n.value * M.value, 600)
 const pile = computed(() => Math.min(60, mShown.value / 5))
-function reset () { fi.value = 0; n.value = 2 }
+function reset () { typed.value = 'H2O'; n.value = 2 }
 </script>
 
 <style scoped>
 .hdr { font-size: 16px; font-weight: 800; fill: #e9e6ff; }
 .bl { font-size: 13px; font-weight: 800; }
 .brick { animation: popIn .4s var(--ease-spring) both; transform-box: fill-box; transform-origin: center; }
+.formula-in { width: 190px; }
 .row { animation: fadeIn .35s both; }
 .scale { font-family: monospace; font-size: 18px; font-weight: 700; fill: #5be39b; }
 @keyframes fadeIn { from { opacity: 0; transform: translateX(-20px) } to { opacity: 1; transform: none } }

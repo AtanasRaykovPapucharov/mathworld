@@ -18,7 +18,7 @@ export default {
         ra: 'Let’s look at the particles — they are the same H₂O molecules.',
         rb: 'Exactly! Only the way the particles move is different.'
       },
-      sim: 'Heat slowly and watch the particles and the heating curve. Why does the temperature stop at 0 °C and 100 °C?',
+      sim: 'Heat slowly and watch the particles and the heating curve. Why does the temperature stop at 0 °C and 100 °C? Try other substances too: ethanol, mercury, nitrogen, iron, tungsten.',
       idea: {
         title: 'States of matter',
         text: 'In a solid, particles only vibrate in place; in a liquid they slide past each other; in a gas they fly freely. During melting and boiling the heat goes into changing the state, so the temperature stays the same.',
@@ -90,7 +90,7 @@ export default {
         ra: 'Lavoisier would correct you — the scales always balance.',
         rb: 'Exactly — so each kind of atom appears the same number of times on both sides.'
       },
-      sim: 'Choose a reaction and change the coefficients until every kind of atom balances. Watch the masses on both sides.',
+      sim: 'Choose a reaction and change the coefficients until every kind of atom balances. Watch the masses on both sides. The reactions cover all the main types: synthesis, decomposition, displacement, neutralisation and combustion.',
       idea: {
         title: 'Conservation of mass',
         text: 'In a chemical reaction atoms are neither destroyed nor created — they only bond in new ways. That’s why an equation must be balanced.',
@@ -114,7 +114,7 @@ export default {
         ra: 'Look closely — elements in the same column are alike.',
         rb: 'Exactly — the group tells how many valence electrons the atom has.'
       },
-      sim: 'Tap an element to see its electron shells. Compare elements in one row and in one column.',
+      sim: 'Tap an element to see its electron shells. Compare elements in one row and in one column. It is now the whole table — 118 elements. Change the colouring: categories, blocks, outer electrons, mass, radioactivity.',
       idea: {
         title: 'The periodic table',
         text: 'The period (row) shows the number of electron shells. The A-group number (column) shows the number of electrons in the outer shell — that’s why elements in one group have similar properties.',
@@ -162,7 +162,7 @@ export default {
         ra: 'No — a mole of water and a mole of salt have the same number of particles but different masses.',
         rb: 'Exactly — the molar mass is the sum of the atomic masses.'
       },
-      sim: 'Choose a substance and a number of moles. See how the molar mass is built from atoms and how much the substance weighs.',
+      sim: 'Choose a substance and a number of moles. See how the molar mass is built from atoms and how much the substance weighs. You can also type your own formula — for example Ca(OH)2 or CuSO4·5H2O.',
       idea: {
         title: 'The mole and molar mass',
         text: 'A mole is an amount of substance with about 6.02·10²³ particles. The molar mass M is the mass of one mole — the sum of the atomic masses. The mass is m = n · M.',
@@ -186,7 +186,7 @@ export default {
         ra: 'Add some base and watch the colour — surprise!',
         rb: 'Exactly — they make a salt and water.'
       },
-      sim: 'Add base (NaOH) to acid (HCl) drop by drop. Watch the indicator colour and the pH curve near 50 ml.',
+      sim: 'Add base (NaOH) to acid (HCl) drop by drop. Watch the indicator colour and the pH curve near 50 ml. See where lemon, coffee, soap and bleach sit on the scale.',
       idea: {
         title: 'Acids, bases and pH',
         text: 'pH shows how acidic a solution is: below 7 is acidic, 7 is neutral, above 7 is basic. Each pH unit means a 10-fold difference in H⁺ concentration. An acid and a base neutralise into a salt and water.',
@@ -227,15 +227,18 @@ export default {
     states: {
       title: 'Particles being heated', hint: 'Move the “Heat” slider or press “Heat up”.', heat: 'Heat', heatUp: 'Heat up', cool: 'Cool down',
       phase: { solid: 'Solid (ice)', melting: 'Melting', liquid: 'Liquid (water)', boiling: 'Boiling', gas: 'Gas (steam)' },
+      phaseG: { solid: 'Solid', melting: 'Melting', liquid: 'Liquid', boiling: 'Boiling', gas: 'Gas' },
+      noteG: { solid: 'The particles vibrate around their places.', melting: 'The temperature stays at {mp} °C until everything has melted.', liquid: 'The particles slide around each other.', boiling: 'The temperature stays at {bp} °C until everything has boiled.', gas: 'The particles fly freely in all directions.' },
+      subs: { water: 'Water', ethanol: 'Ethanol', mercury: 'Mercury', nitrogen: 'Nitrogen', oxygen: 'Oxygen', salt: 'Table salt', iron: 'Iron', gold: 'Gold', tungsten: 'Tungsten' },
       note: { solid: 'Particles vibrate around their places.', melting: 'Heat breaks the bonds — the temperature stays at 0 °C.', liquid: 'Particles slide past each other.', boiling: 'Particles escape — the temperature stays at 100 °C.', gas: 'Particles fly freely and fill the whole container.' }
     },
     solution: { title: 'Dissolving and saturation', hint: 'Add one spoon (5 g) at a time.', water: 'Water', added: 'Added', dissolved: 'Dissolved', limit: 'Can dissolve', saturated: 'Saturated — the excess stays at the bottom', unsaturated: 'Unsaturated solution', spoon: '+ 5 g', temp: 'Temperature' },
     atom: { title: 'Build an atom', hint: 'Add particles or pick an element from the table.', stable: 'Stable isotope', mass: 'Atomic mass', period: 'Period', group: 'Group', fblock: 'f-block', shells: 'Electron shells', valence: 'Outer electrons', pickHint: 'The periodic table — all 118 elements. Click an element to build its atom.', cats: { alkali: 'Alkali metal', alkaline: 'Alkaline earth metal', transition: 'Transition metal', post: 'Post-transition metal', metalloid: 'Metalloid', nonmetal: 'Nonmetal', halogen: 'Halogen', noble: 'Noble gas', lanthanide: 'Lanthanide', actinide: 'Actinide' }, p: 'protons', n: 'neutrons', e: 'electrons', neutral: 'neutral atom', ion: 'ion', common: 'most common isotope', isotope: 'isotope', neutralize: 'Make neutral' },
-    periodic: { title: 'The first 20 elements', hint: 'Tap an element.', period: 'Period {p} → {s} electron shells', group: 'Group {g}A → {v} outer electrons', kind: { m: 'metal', n: 'non-metal', s: 'metalloid', g: 'noble gas' }, byKind: 'Metals / non-metals', byValence: 'Valence electrons', valNote: 'Same colour = same number of outer electrons.' },
+    periodic: { title: 'The periodic table', hint: 'Tap an element and change the colouring.', period: 'Period {p} → {s} electron shells', group: 'Group {g} ({r}A) → {v} outer electrons', groupD: 'Group {g} — transition metal (d-block): 1–2 outer electrons while an inner shell fills up', groupF: 'Lanthanides/actinides (f-block): a shell deep inside the atom is filling', block: '{b}-block', stable: 'Stable', radioactive: 'Only radioactive isotopes', low: 'low', high: 'high', modes: { cat: 'Categories', block: 'Blocks', val: 'Outer electrons', shells: 'Shells', mass: 'Mass', radio: 'Radioactivity' }, notes: { cat: 'Metals are on the left and in the middle, non-metals top right, noble gases in the last column.', block: 'The block tells which subshell fills last: s, p, d or f. That is why the table has its shape!', val: 'Same column — same number of outer electrons, hence similar properties. The number in the corner is that count.', shells: 'Every new row (period) starts a new electron shell.', mass: 'Mass grows with atomic number — almost everywhere. Find the exceptions: Ar/K, Co/Ni, Te/I!', radio: 'After bismuth (83) every element is radioactive. Technetium (43) and promethium (61) are earlier exceptions.' } },
     bond: { title: 'Chemical bonds', hintIonic: 'Sodium gives one electron to chlorine.', hintCov: 'Oxygen and hydrogen share electrons.', ionic: 'Ionic (NaCl)', covalent: 'Covalent (H₂O)', capIonic0: 'Na has 1 outer electron, Cl has 7.', capIonic1: 'The electron jumps over to chlorine…', capIonic2: 'Na⁺ and Cl⁻ attract — an ionic bond.', capCov0: 'O has 6 outer electrons, each H has 1.', capCov1: 'The atoms come closer…', capCov2: 'Two shared electron pairs — covalent bonds.', react: 'React', noteIonic: 'Both ions have a full outer shell (8).', noteCov: 'O has an octet (8), each H a duet (2).' },
-    equation: { title: 'Balance the equation', hint: 'Change the coefficients with the arrows.', balanced: 'Balanced! The mass on the left equals the mass on the right.', notYet: 'Not balanced yet — compare the atoms on both sides.' },
-    mole: { title: 'Mole and molar mass', hint: 'Choose a substance and an amount.', note: 'One mole of any substance contains the same number of particles.' },
-    ph: { title: 'Neutralisation and pH', hint: 'Add NaOH to HCl.', acid: 'acidic', neutral: 'neutral', base: 'basic', acidic: 'Acidic solution', basic: 'Basic solution', neutralSol: 'Neutral solution', drip: 'Drip', universal: 'Universal indicator', phenol: 'Phenolphthalein' },
+    equation: { types: { synth: 'Synthesis', decomp: 'Decomposition', single: 'Single displacement', double: 'Double displacement (neutralisation)', redox: 'Metal reduction', combust: 'Combustion' }, title: 'Balance the equation', hint: 'Change the coefficients with the arrows.', balanced: 'Balanced! The mass on the left equals the mass on the right.', notYet: 'Not balanced yet — compare the atoms on both sides.' },
+    mole: { title: 'Mole and molar mass', hint: 'Type any formula or pick a substance.', formula: 'Formula', bad: 'Unknown formula',  note: 'One mole of any substance contains the same number of particles.' },
+    ph: { everyday: 'Everyday substances', items: { battery: 'Battery acid', stomach: 'Stomach acid', lemon: 'Lemon juice', cola: 'Cola', vinegar: 'Vinegar', orange: 'Orange juice', tomato: 'Tomato', coffee: 'Coffee', rain: 'Rain water', milk: 'Milk', water: 'Pure water', blood: 'Blood', sea: 'Sea water', soda: 'Baking soda', toothpaste: 'Toothpaste', soap: 'Soap', ammonia: 'Ammonia', bleach: 'Bleach', drain: 'Drain cleaner' }, title: 'Neutralisation and pH', hint: 'Add NaOH to HCl.', acid: 'acidic', neutral: 'neutral', base: 'basic', acidic: 'Acidic solution', basic: 'Basic solution', neutralSol: 'Neutral solution', drip: 'Drip', universal: 'Universal indicator', phenol: 'Phenolphthalein' },
     rate: { title: 'Collisions and reactions', hint: 'Only a collision with enough energy leads to a reaction.', products: 'products AB', hits: 'A–B collisions', success: 'successful', temp: 'Temperature', conc: 'Particles of each kind', catalyst: 'Catalyst', restart: 'Restart' }
   }
 }

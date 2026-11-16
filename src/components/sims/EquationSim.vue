@@ -4,13 +4,14 @@
       <q-btn v-for="(r, i) in REACTIONS" :key="i" :outline="ri !== i" rounded no-caps dense unelevated :color="ri === i ? 'primary' : 'grey-6'" :text-color="ri === i ? 'dark' : 'grey-4'"
         class="q-px-sm" :label="r.left.concat(r.right).map(sub).join(' · ')" @click="pick(i)" />
     </div>
+    <div class="text-center q-mt-xs"><q-badge outline color="warning" :label="$t('sims.equation.types.' + r.type)" /></div>
     <svg viewBox="0 0 760 300" class="sim-svg">
       <rect x="10" y="10" width="740" height="280" rx="14" :fill="balanced ? 'rgba(91,227,155,.08)' : 'transparent'" class="glow" />
       <text x="380" y="160" text-anchor="middle" class="arrow">→</text>
       <g v-for="(sp, si) in species" :key="ri + '-' + si">
         <g v-for="c in coef[si]" :key="c" :transform="`translate(${sp.x}, ${40 + (c - 0.5) * (230 / Math.max(4, coef[si]))})`">
           <g class="mol">
-            <circle v-for="(a, ai) in sp.atoms" :key="ai" :cx="a.x" :cy="a.y" :r="a.r" :fill="ATOM[a.el].c" stroke="#141731" stroke-width="1.5" />
+            <circle v-for="(a, ai) in sp.atoms" :key="ai" :cx="a.x" :cy="a.y" :r="a.r" :fill="atomColor(a.el)" stroke="#141731" stroke-width="1.5" />
           </g>
         </g>
         <text :x="sp.x" y="290" text-anchor="middle" class="lbl">{{ coef[si] > 1 ? coef[si] : '' }}{{ sub(sp.f) }}</text>
@@ -30,7 +31,7 @@
       </div>
       <div class="row justify-center q-gutter-sm">
         <div v-for="el in elems" :key="el" class="count" :class="{ ok: cnt(0, el) === cnt(1, el) }">
-          <span class="dot" :style="{ background: ATOM[el].c }" /> <b>{{ el }}</b>: {{ cnt(0, el) }} | {{ cnt(1, el) }}
+          <span class="dot" :style="{ background: atomColor(el) }" /> <b>{{ el }}</b>: {{ cnt(0, el) }} | {{ cnt(1, el) }}
           <q-icon :name="cnt(0, el) === cnt(1, el) ? 'check' : 'close'" />
         </div>
         <div class="count" :class="{ ok: balanced }"><q-icon name="scale" /> {{ nf(mass(0)) }} g | {{ nf(mass(1)) }} g</div>
@@ -44,18 +45,32 @@
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
-import { ATOM, parseFormula, sub, molarMass } from 'src/data/elements'
+import { sub } from 'src/data/elements'
+import { parseAnyFormula as parseFormula, schoolMass, atomColor } from 'src/data/periodic'
+const molarMass = f => Object.entries(parseFormula(f)).reduce((s, [el, k]) => s + schoolMass(el) * k, 0)
 import { sfx } from 'src/composables/sound'
 import { watch } from 'vue'
 
 const { locale } = useI18n()
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 1 }).format(v)
+// реакции от всички основни типове: съединяване, разлагане, заместване, обмен, горене
 const REACTIONS = [
-  { left: ['H2', 'O2'], right: ['H2O'] },
-  { left: ['N2', 'H2'], right: ['NH3'] },
-  { left: ['Na', 'Cl2'], right: ['NaCl'] },
-  { left: ['CH4', 'O2'], right: ['CO2', 'H2O'] },
-  { left: ['Fe', 'O2'], right: ['Fe2O3'] }
+  { left: ['H2', 'O2'], right: ['H2O'], type: 'synth' },
+  { left: ['N2', 'H2'], right: ['NH3'], type: 'synth' },
+  { left: ['Na', 'Cl2'], right: ['NaCl'], type: 'synth' },
+  { left: ['Mg', 'O2'], right: ['MgO'], type: 'synth' },
+  { left: ['Al', 'O2'], right: ['Al2O3'], type: 'synth' },
+  { left: ['Fe', 'O2'], right: ['Fe2O3'], type: 'synth' },
+  { left: ['H2O2'], right: ['H2O', 'O2'], type: 'decomp' },
+  { left: ['CaCO3'], right: ['CaO', 'CO2'], type: 'decomp' },
+  { left: ['KClO3'], right: ['KCl', 'O2'], type: 'decomp' },
+  { left: ['Zn', 'HCl'], right: ['ZnCl2', 'H2'], type: 'single' },
+  { left: ['Al', 'HCl'], right: ['AlCl3', 'H2'], type: 'single' },
+  { left: ['Fe2O3', 'CO'], right: ['Fe', 'CO2'], type: 'redox' },
+  { left: ['NaOH', 'H2SO4'], right: ['Na2SO4', 'H2O'], type: 'double' },
+  { left: ['CH4', 'O2'], right: ['CO2', 'H2O'], type: 'combust' },
+  { left: ['C3H8', 'O2'], right: ['CO2', 'H2O'], type: 'combust' },
+  { left: ['C2H5OH', 'O2'], right: ['CO2', 'H2O'], type: 'combust' }
 ]
 const ri = ref(0)
 const r = computed(() => REACTIONS[ri.value])
@@ -65,7 +80,7 @@ const all = computed(() => [...r.value.left, ...r.value.right])
 
 function layout (f) {
   const counts = parseFormula(f); const list = []
-  const els = Object.keys(counts).sort((a, b) => counts[a] - counts[b] || ATOM[b].m - ATOM[a].m)
+  const els = Object.keys(counts).sort((a, b) => counts[a] - counts[b] || schoolMass(b) - schoolMass(a))
   els.forEach(el => { for (let k = 0; k < counts[el]; k++) list.push(el) })
   const R = el => (el === 'H' ? 6 : 9)
   if (list.length === 1) return [{ el: list[0], x: 0, y: 0, r: R(list[0]) }]

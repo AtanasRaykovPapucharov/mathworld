@@ -42,9 +42,14 @@ const { locale } = useI18n()
 const nf = val => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(val)
 const rad = d => (d * Math.PI) / 180
 const svg = ref(null); const drag = useSvgDrag(svg)
-const MED = [{ id: 'air', n: 1.0, color: '#62b6ff', op: 0.04 }, { id: 'water', n: 1.33, color: '#62b6ff', op: 0.3 }, { id: 'glass', n: 1.5, color: '#b5fff6', op: 0.25 }, { id: 'diamond', n: 2.42, color: '#ffffff', op: 0.3 }]
+// показатели на пречупване (за жълта светлина)
+const MED = [
+  { id: 'air', n: 1.0, color: '#62b6ff', op: 0.04 }, { id: 'ice', n: 1.31, color: '#cfe8ff', op: 0.22 }, { id: 'water', n: 1.33, color: '#62b6ff', op: 0.3 },
+  { id: 'alcohol', n: 1.36, color: '#d6f0ff', op: 0.22 }, { id: 'oil', n: 1.47, color: '#f5c451', op: 0.25 }, { id: 'glass', n: 1.5, color: '#b5fff6', op: 0.25 },
+  { id: 'sapphire', n: 1.77, color: '#4d7bff', op: 0.3 }, { id: 'zirconia', n: 2.15, color: '#e9d8ff', op: 0.28 }, { id: 'diamond', n: 2.42, color: '#ffffff', op: 0.3 }
+]
 const OX = 380; const OY = 220; const RR = 200
-const i1 = ref(0); const i2 = ref(1); const alpha = ref(40)
+const i1 = ref(0); const i2 = ref(2); const alpha = ref(40)
 const M1 = computed(() => MED[i1.value]); const M2 = computed(() => MED[i2.value])
 const sinB = computed(() => (M1.value.n * Math.sin(rad(alpha.value))) / M2.value.n)
 const tir = computed(() => sinB.value > 1)
@@ -61,7 +66,7 @@ const Rf = computed(() => {
 const arcA = computed(() => { const r = 50; const a = rad(alpha.value); return `M${OX},${OY} L${OX},${OY - r} A${r},${r} 0 0,0 ${OX - r * Math.sin(a)},${OY - r * Math.cos(a)} Z` })
 const arcB = computed(() => { const r = 60; const b = rad(beta.value); return `M${OX},${OY} L${OX},${OY + r} A${r},${r} 0 0,0 ${OX + r * Math.sin(b)},${OY + r * Math.cos(b)} Z` })
 function onDrag (p) { alpha.value = clamp((Math.atan2(OX - p.x, OY - p.y) * 180) / Math.PI, 0, 85) }
-function reset () { i1.value = 0; i2.value = 1; alpha.value = 40 }
+function reset () { i1.value = 0; i2.value = 2; alpha.value = 40 }
 </script>
 
 <style scoped>

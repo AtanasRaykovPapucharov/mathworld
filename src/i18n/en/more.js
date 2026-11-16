@@ -498,7 +498,7 @@ export default {
         ra: 'What about huge iron ships? Check!',
         rb: 'Exactly — a body less dense than the liquid floats.'
       },
-      sim: 'Choose a body and a liquid and drop it. How deep does it sink? How much does the water rise? Compare the forces.',
+      sim: 'Choose a body and a liquid and drop it. How deep does it sink? How much does the water rise? Compare the forces. Try gold, lead and styrofoam — and liquids like glycerin, honey and mercury. Iron floats on mercury!',
       idea: {
         title: 'Archimedes’ principle',
         text: 'A liquid pushes a submerged body up with a force equal to the weight of the displaced liquid. A body floats if its density is less than the liquid’s.',
@@ -666,7 +666,7 @@ export default {
         ra: 'Look at the boundary — the direction changes.',
         rb: 'Exactly — in a denser medium light bends towards the normal.'
       },
-      sim: 'Drag the laser. Change the media. Try a laser from water to air at a large angle — total internal reflection!',
+      sim: 'Drag the laser. Change the media. Try a laser from water to air at a large angle — total internal reflection! Compare ice, alcohol, sapphire, zirconia and diamond — which bends light most?',
       idea: {
         title: 'Snell’s law',
         text: 'When light passes from one medium to another, it refracts. The product n · sin of the angle to the normal is preserved.',
@@ -726,13 +726,13 @@ export default {
     galton: { title: 'The Galton board', hint: 'Every pin — left or right.', one: '1 ball', many: '100 balls', p: 'Chance of right', fast: 'Fast', binom: 'Binomial points', normal: 'Normal curve', dTitle: 'Binomial — discrete (bars)', dText: 'A ball can only land in box 0, 1, 2… 10 — there is no box 4½. We count whole things, so the probability is the height of each bar.', cTitle: 'Normal — continuous (smooth curve)', cText: 'The curve exists for every number — even 4.37. A single exact number has chance 0 (a line has no width), so only the area under the curve between two numbers gives a probability.', click: 'Click a box: the bar height (binomial) and the blue area (normal) almost match — with many rows the bars “melt” into the curve.' },
     machine: { title: 'The Goldberg machine', hint: 'Arrange the parts and press “Start”.', level: 'Level {n}', won: 'Success!', lost: 'Try again', overlap: 'Parts overlap', start: 'Start', edit: 'Back to building', showHint: 'Hint', how: 'Drag · select and rotate with ↺ ↻ or the wheel' },
     lever: { title: 'Lever', hint: 'Drag the weights along the lever.', balanced: 'Balanced', tilted: 'Tilting', leftMass: 'Left mass', rightMass: 'Right mass' },
-    buoyancy: { title: 'Float or sink?', hint: 'Choose a body and a liquid and drop it.', sub: 'sub', floats: 'Floats, {p}% submerged', sinks: 'Sinks', body: 'Body', liquid: 'Liquid', drop: 'Drop', m: { cork: 'cork', wood: 'wood', ice: 'ice', brick: 'brick', iron: 'iron' }, l: { water: 'water', salt: 'salt water', oil: 'oil' } },
+    buoyancy: { title: 'Float or sink?', hint: 'Choose a body and a liquid and drop it.', sub: 'sub', floats: 'Floats, {p}% submerged', sinks: 'Sinks', body: 'Body', liquid: 'Liquid', drop: 'Drop', m: { foam: 'styrofoam', cork: 'cork', wood: 'wood', wax: 'wax', ice: 'ice', plastic: 'plastic', brick: 'brick', aluminium: 'aluminium', iron: 'iron', copper: 'copper', lead: 'lead', gold: 'gold' }, l: { alcohol: 'alcohol', oil: 'oil', water: 'water', salt: 'salt water', glycerin: 'glycerin', honey: 'honey', mercury: 'mercury' } },
     freefall: { title: 'Free fall', hint: 'Drop and compare.', air: 'with air', vacuum: 'vacuum', ball: 'ball', feather: 'feather', drop: 'Drop', airToggle: 'Air', strobe: 'Strobe' },
     newton: { title: 'Force, mass, acceleration', hint: 'Set force and mass.', force: 'Force F', mass: 'Mass m', friction: 'Friction', go: 'Go' },
     energy: { title: 'A coaster with no engine', hint: 'Drag the ball and release it.', heat: 'Heat', pause: 'Pause', go: 'Release', friction: 'Friction', mass: 'Mass', note: 'Without friction the ball never goes above the dashed line.' },
     pendulum: { title: 'Pendulum', hint: 'Pull the bob and let go.', measured: 'Measured', length: 'Length L', mass: 'Mass', pause: 'Pause', go: 'Release' },
     ohm: { title: 'Electric circuit', hint: 'Change U and R.', voltage: 'Voltage U', resistance: 'Resistance R' },
-    refraction: { title: 'Refraction of light', hint: 'Drag the laser.', m: { air: 'air', water: 'water', glass: 'glass', diamond: 'diamond' }, tir: 'Total internal reflection', top: 'Upper medium', bottom: 'Lower medium' },
+    refraction: { title: 'Refraction of light', hint: 'Drag the laser.', m: { air: 'air', ice: 'ice', water: 'water', alcohol: 'alcohol', oil: 'oil', glass: 'glass', sapphire: 'sapphire', zirconia: 'cubic zirconia', diamond: 'diamond' }, tir: 'Total internal reflection', top: 'Upper medium', bottom: 'Lower medium' },
     projectile: { title: 'Projectile', hint: 'Hit the flag.', hit: 'Bullseye!', angle: 'Angle α', speed: 'Speed v', fire: 'Fire!', newTarget: 'New target' }
   }
 }

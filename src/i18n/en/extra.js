@@ -90,7 +90,7 @@ export default {
         'He finds three laws. Later Newton explains them all with a single pull.'
       ],
       choice: { a: 'A planet moves at constant speed', b: 'It moves faster near the Sun', ra: 'Launch an elliptical orbit and watch the velocity arrow.', rb: 'Exactly — the line to the Sun sweeps equal areas in equal times.' },
-      sim: 'Change the launch speed. Circle, ellipse or escape? The coloured sectors have equal areas.',
+      sim: 'Change the launch speed. Circle, ellipse or escape? The coloured sectors have equal areas. Switch to “The Solar System” and check Kepler’s third law for every planet.',
       idea: { title: 'Gravity and Kepler’s laws', text: 'The Sun pulls the planet with a force inversely proportional to the square of the distance. That’s why orbits are ellipses, and the square of the period is proportional to the cube of the radius.', formula: 'T² ~ r³' },
       challenge: { q: 'A planet is {k} times farther from its star than another planet. How many times longer is its year?', hint: 'T is proportional to r to the power 3/2.' },
       outro: 'The celestial clock keeps perfect time again. Physics is complete — and you hold a star crystal.'
@@ -135,7 +135,7 @@ export default {
   sims: {
     spring: { title: 'A weight on a spring', hint: 'Pull the weight and let go.', eq: 'equilibrium', k: 'Stiffness k', mass: 'Mass', damping: 'Damping' },
     collision: { title: 'Cart collisions', hint: 'Set the masses and speeds.', momentum: 'Momentum', before: 'before', after: 'after', energy: 'Kinetic energy', elastic: 'Elastic', inelastic: 'Inelastic', go: 'Go' },
-    orbit: { title: 'Gravity and orbits', hint: 'Change the launch speed.', escaped: 'The planet escaped!', kepler: 'Equal areas in equal times (Kepler’s 2nd law)', v0: 'Launch speed', circular: 'Circular orbit', launch: 'Launch', areas: 'Show areas' },
+    orbit: { modeOne: 'One orbit', modeSys: 'The Solar System', years: 'Years passed: {y}', scaleNote: 'Distances use a √a scale, otherwise Neptune would not fit.', planet: 'Planet', yr: 'yr', speed: 'Speed of time', keplerNote: 'Kepler’s third law: T² / a³ is almost 1 for every planet. The further away, the longer the year.', planets: { mercury: 'Mercury', venus: 'Venus', earth: 'Earth', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune' }, title: 'Gravity and orbits', hint: 'Change the launch speed.', escaped: 'The planet escaped!', kepler: 'Equal areas in equal times (Kepler’s 2nd law)', v0: 'Launch speed', circular: 'Circular orbit', launch: 'Launch', areas: 'Show areas' },
     wave: { title: 'Wave on a string', hint: 'Change the frequency and speed.', redNote: 'The red point only moves up and down — a wave carries energy, not matter.', nodes: 'Standing wave: some points (nodes) don’t move at all.', travel: 'Travelling wave', standing: 'Standing wave', freq: 'Frequency', amp: 'Amplitude', speed: 'Speed', slow: 'Slow motion' },
     lens: { title: 'Converging lens', hint: 'Drag the green arrow.', none: 'The object is at the focus — no image', real: 'Real, inverted image', virtual: 'Virtual, upright, magnified image', focal: 'Focal length', dist: 'Object distance' },
     pressure: { title: 'Pressure in a liquid', hint: 'Drag the probe.', atm: 'Include atmospheric pressure', note: 'At the same depth the pressure is equal in every vessel.', l: { water: 'water', salt: 'salt water', oil: 'oil', honey: 'honey' } },

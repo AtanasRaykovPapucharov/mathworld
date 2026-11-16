@@ -104,7 +104,7 @@ export default {
         'When it jumps down, it emits a photon. Its colour depends on the height of the jump.'
       ],
       choice: { a: 'Every jump gives visible light', b: 'Some jumps give invisible light', ra: 'No — jumps to n = 1 are ultraviolet.', rb: 'Exactly — Lyman is UV, Balmer is visible, Paschen is IR.' },
-      sim: 'Choose a start and an end level and press “Emit”. Each line stays in the spectrum. Can you collect the four visible Balmer lines?',
+      sim: 'Choose a start and an end level and press “Emit”. Each line stays in the spectrum. Can you collect the four visible Balmer lines? In “Spectra of the elements” compare sodium, neon, mercury… and guess the element from its spectrum.',
       idea: { title: 'The hydrogen spectrum', text: 'The energy of level n is −13.6/n² eV. In a jump from a higher to a lower level a photon is emitted with energy equal to the difference. Its wavelength is λ = 1240/ΔE nm.', formula: 'ΔE = 13.6 · (1/n₂² − 1/n₁²) eV' },
       challenge: { q: 'An electron in a hydrogen atom goes from n = {a} to n = {b}. What is the energy of the emitted photon (eV)?', hint: 'ΔE = 13.6 · (1/b² − 1/a²).' },
       outro: 'The spectrum glows with coloured lines. Bohr hands you a crystal.'
@@ -131,7 +131,7 @@ export default {
     faraday: { title: 'Faraday induction', hint: 'Drag the magnet through the coil.', flip: 'Flip the magnet', auto: 'Automatic', note: 'Faster motion → larger EMF.' },
     doppler: { title: 'Doppler effect', hint: 'Change the speed of the source.', front: 'In front', back: 'Behind', speed: 'Speed', boom: 'vₛ ≥ v: the fronts merge — a shock wave (sound barrier)!', note: 'The fronts ahead are closer together — higher frequency.' },
     interference: { title: 'Two-source interference', hint: 'Change d and λ.', note: 'Bright fringes — reinforcement, dark — cancellation.', sep: 'Distance', lambda: 'Wavelength', intensity: 'Intensity' },
-    spectrum: { title: 'Hydrogen spectrum', hint: 'Pick levels and emit a photon.', visible: 'visible', from: 'From level', to: 'To level', emit: 'Emit', down: 'To emit, the electron must jump down.', note: 'Click a level or use the sliders.' },
+    spectrum: { modeH: 'Hydrogen (Bohr model)', modeEl: 'Spectra of the elements', continuous: 'Continuous spectrum (white light)', emission: 'Line spectrum: {el}', mystery: 'Mystery spectrum — which element is it?', guess: 'Choose the element below', score: 'Guessed: {n}', play: 'Guess the element', src: { tube: 'gas discharge tube', flame: 'flame test' }, noteEl: 'Every element glows only in certain colours — its “fingerprint”. That is how we know what stars are made of.', title: 'Hydrogen spectrum', hint: 'Pick levels and emit a photon.', visible: 'visible', from: 'From level', to: 'To level', emit: 'Emit', down: 'To emit, the electron must jump down.', note: 'Click a level or use the sliders.' },
     fourier: { title: 'Fourier series', hint: 'Add harmonics.', square: 'Square', saw: 'Sawtooth', triangle: 'Triangle', terms: 'Number of terms', amps: 'Harmonic amplitudes', note: 'Near the jumps a small overshoot remains — the Gibbs phenomenon.' }
   }
 }

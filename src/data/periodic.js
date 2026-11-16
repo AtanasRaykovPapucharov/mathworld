@@ -140,3 +140,41 @@ export function ionShells (Z, e) {
   if (d > 0) { if (sh.length) sh[sh.length - 1] += d; else sh.push(d) }
   return sh
 }
+
+export const BY_SYM = Object.fromEntries(PERIODIC.map(e => [e.sym, e]))
+/** Закръглена (училищна) относителна атомна маса: цели числа, с изключение на хлора (35,5). */
+export const schoolMass = sym => (sym === 'Cl' ? 35.5 : Math.round(BY_SYM[sym].mass))
+
+/**
+ * Разчита химична формула с всички елементи, скоби и кристалохидрати:
+ * „Ca(OH)2“ → { Ca: 1, O: 2, H: 2 }, „CuSO4·5H2O“ → { Cu: 1, S: 1, O: 9, H: 10 }.
+ * Връща null при грешка (непознат елемент, незатворена скоба…).
+ */
+export function parseAnyFormula (text) {
+  const src = String(text || '').replace(/\s+/g, '').replace(/[₀-₉]/g, d => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(d))).replace(/\[/g, '(').replace(/\]/g, ')')
+  if (!src) return null
+  const total = {}
+  for (const part of src.split(/[·*.]/)) {
+    if (!part) return null
+    const m = part.match(/^(\d+)(.*)$/); const mult = m ? +m[1] : 1; const body = m ? m[2] : part
+    let i = 0
+    const group = () => {
+      const out = {}
+      while (i < body.length && body[i] !== ')') {
+        let sub
+        if (body[i] === '(') { i++; sub = group(); if (body[i] !== ')') throw new Error('('); i++ } else {
+          const em = body.slice(i).match(/^[A-Z][a-z]?/); if (!em || !BY_SYM[em[0]]) throw new Error('el'); i += em[0].length; sub = { [em[0]]: 1 }
+        }
+        const dm = body.slice(i).match(/^\d+/); const k = dm ? +dm[0] : 1; if (dm) i += dm[0].length
+        for (const [el, c] of Object.entries(sub)) out[el] = (out[el] || 0) + c * k
+      }
+      return out
+    }
+    try { const g = group(); if (i !== body.length || !Object.keys(g).length) return null; for (const [el, c] of Object.entries(g)) total[el] = (total[el] || 0) + c * mult } catch (e) { return null }
+  }
+  return total
+}
+
+// Цветове на атомите (CPK) за най-честите елементи; останалите — по категория.
+const CPK = { H: '#f2f2f2', C: '#4a4a4a', N: '#4d7bff', O: '#ff4d4d', F: '#90e050', Cl: '#3ddc5a', Br: '#a62929', I: '#940094', S: '#ffd23d', P: '#ff8000', Na: '#b06cff', K: '#8f40d4', Mg: '#8aff00', Ca: '#3dff00', Fe: '#e08a3c', Cu: '#c88033', Zn: '#7d80b0', Al: '#bfa6a6', Si: '#f0c8a0', Ag: '#c0c0c0', Au: '#ffd123', Pb: '#575961' }
+export const atomColor = sym => CPK[sym] || CAT_COLOR[BY_SYM[sym]?.cat] || '#a9a6d6'

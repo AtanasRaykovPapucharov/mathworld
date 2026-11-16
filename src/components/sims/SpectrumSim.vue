@@ -1,6 +1,36 @@
 <template>
   <SimFrame :title="$t('sims.spectrum.title')" :hint="$t('sims.spectrum.hint')" @reset="reset">
-    <svg viewBox="0 0 760 420" class="sim-svg">
+    <div class="row justify-center q-mb-sm">
+      <q-btn-toggle v-model="mode" rounded unelevated no-caps toggle-color="primary" toggle-text-color="dark" color="dark" text-color="grey-4"
+        :options="[{ label: $t('sims.spectrum.modeH'), value: 'h' }, { label: $t('sims.spectrum.modeEl'), value: 'el' }]" />
+    </div>
+    <!-- спектрите на елементите: „пръстовите отпечатъци“ на атомите -->
+    <svg v-if="mode === 'el'" viewBox="0 0 760 330" class="sim-svg">
+      <defs>
+        <linearGradient id="sp-band" x1="0" x2="1"><stop v-for="(st, i) in BAND" :key="i" :offset="st[0]" :stop-color="st[1]" /></linearGradient>
+        <radialGradient id="sp-flame" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".9" /><stop offset=".35" :stop-color="glowColor" /><stop offset="1" :stop-color="glowColor" stop-opacity="0" /></radialGradient>
+      </defs>
+      <!-- непрекъснат спектър (за сравнение) -->
+      <text x="40" y="26" class="tk">{{ $t('sims.spectrum.continuous') }}</text>
+      <rect x="40" y="34" width="680" height="34" rx="6" fill="url(#sp-band)" />
+      <!-- линеен спектър на елемента -->
+      <text x="40" y="100" class="tk">{{ mystery ? $t('sims.spectrum.mystery') : $t('sims.spectrum.emission', { el: elName(shown) }) }}</text>
+      <rect x="40" y="108" width="680" height="70" rx="6" fill="#05060f" stroke="#3a3f73" />
+      <g v-for="(ln, i) in SPEC[shown].lines" :key="shown + i">
+        <line :x1="lx(ln[0])" y1="110" :x2="lx(ln[0])" y2="176" :stroke="wlColor(ln[0])" :stroke-width="2 + ln[1] * 2.5" :stroke-opacity="0.35 + ln[1] * 0.65" class="ln" :style="{ animationDelay: i * 60 + 'ms' }" />
+        <text v-if="!mystery && ln[1] >= 0.5" :x="lx(ln[0])" y="194" text-anchor="middle" class="tk2">{{ nf0(ln[0]) }}</text>
+      </g>
+      <g v-for="w in [400, 450, 500, 550, 600, 650, 700]" :key="w"><line :x1="lx(w)" y1="178" :x2="lx(w)" y2="183" stroke="#a9a6d6" /><text :x="lx(w)" y="210" text-anchor="middle" class="tk">{{ w }} nm</text></g>
+      <!-- пламък / газоразрядна тръба -->
+      <g transform="translate(140, 275)">
+        <ellipse cx="0" cy="0" rx="44" ry="58" fill="url(#sp-flame)" class="flame" />
+        <rect x="-30" y="40" width="60" height="12" rx="4" fill="#555a8a" />
+      </g>
+      <text x="220" y="262" class="lbl" :style="{ fill: mystery ? '#a9a6d6' : glowColor }">{{ mystery ? '?' : elName(shown) }}</text>
+      <text x="220" y="288" class="tk">{{ mystery ? $t('sims.spectrum.guess') : $t('sims.spectrum.src.' + SPEC[shown].src) }}</text>
+      <text x="720" y="288" text-anchor="end" class="tk">{{ $t('sims.spectrum.score', { n: score }) }}</text>
+    </svg>
+    <svg v-else viewBox="0 0 760 420" class="sim-svg">
       <!-- енергийни нива -->
       <g transform="translate(40, 20)">
         <g v-for="n in 6" :key="n" style="cursor: pointer" @click="pick(n)">
@@ -26,6 +56,17 @@
       </g>
     </svg>
     <template #controls>
+      <template v-if="mode === 'el'">
+        <div class="row justify-center q-gutter-xs q-mb-md">
+          <q-btn v-for="k in KEYS" :key="k" dense rounded no-caps unelevated class="q-px-sm" :color="!mystery && shown === k ? 'primary' : 'dark'" :text-color="!mystery && shown === k ? 'dark' : 'grey-4'"
+            :label="elName(k)" @click="choose(k)" />
+        </div>
+        <div class="sim-controls">
+          <q-btn unelevated rounded no-caps color="warning" text-color="dark" icon="help" :label="$t('sims.spectrum.play')" @click="newMystery" />
+          <div class="text-soft">{{ $t('sims.spectrum.noteEl') }}</div>
+        </div>
+      </template>
+      <template v-else>
       <div class="row justify-center q-gutter-md q-mb-md">
         <div class="readout formula" style="font-size:1.05rem">Eₙ = −13,6 / n² eV</div>
         <div class="readout formula" style="font-size:1.05rem">ΔE = {{ nf(dE) }} eV → λ = 1240 / ΔE = {{ from > to ? nf0(1240 / dE) + ' nm' : '—' }}</div>
@@ -36,6 +77,7 @@
         <q-btn unelevated rounded no-caps color="primary" text-color="dark" icon="flare" :label="$t('sims.spectrum.emit')" :disable="from <= to || photon >= 0" @click="emit" />
         <div class="text-soft">{{ from <= to ? $t('sims.spectrum.down') : $t('sims.spectrum.note') }}</div>
       </div>
+      </template>
     </template>
   </SimFrame>
 </template>
@@ -46,6 +88,7 @@ import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { animate } from 'src/composables/svg'
 import { sfx } from 'src/composables/sound'
+import { PERIODIC } from 'src/data/periodic'
 
 const { locale } = useI18n()
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(v)
@@ -75,7 +118,38 @@ async function emit () {
   if (!seen.value.some(l => Math.abs(l - lambda.value) < 0.5)) seen.value = [...seen.value, lambda.value]
   sfx('crystal')
 }
+// Видими емисионни линии (nm, относителна яркост) и цвят на пламъка/тръбата
+const SPEC = {
+  H: { src: 'tube', glow: '#ff7aa8', lines: [[410.2, 0.3], [434.0, 0.4], [486.1, 0.6], [656.3, 1]] },
+  He: { src: 'tube', glow: '#ffd9a8', lines: [[447.1, 0.5], [471.3, 0.3], [492.2, 0.3], [501.6, 0.5], [587.6, 1], [667.8, 0.6], [706.5, 0.5]] },
+  Ne: { src: 'tube', glow: '#ff5a2a', lines: [[540.1, 0.4], [585.2, 1], [588.2, 0.5], [594.5, 0.6], [607.4, 0.5], [614.3, 0.6], [616.4, 0.4], [621.7, 0.4], [626.6, 0.5], [633.4, 0.7], [640.2, 1], [650.7, 0.7], [659.9, 0.5], [692.9, 0.6], [703.2, 0.7]] },
+  Hg: { src: 'tube', glow: '#a8b8ff', lines: [[404.7, 0.6], [435.8, 1], [546.1, 0.9], [577.0, 0.6], [579.1, 0.6]] },
+  Li: { src: 'flame', glow: '#e0303a', lines: [[460.3, 0.2], [610.4, 0.5], [670.8, 1]] },
+  Na: { src: 'flame', glow: '#ffc21a', lines: [[498.3, 0.15], [568.8, 0.2], [589.0, 1], [589.6, 0.9]] },
+  K: { src: 'flame', glow: '#c38bff', lines: [[404.4, 0.5], [766.5, 1], [769.9, 0.9]] },
+  Ca: { src: 'flame', glow: '#ff6a2a', lines: [[422.7, 1], [445.5, 0.4], [558.9, 0.3], [616.2, 0.5], [643.9, 0.5], [646.3, 0.4]] },
+  Sr: { src: 'flame', glow: '#ff2a2a', lines: [[460.7, 1], [640.8, 0.6], [650.4, 0.5], [687.8, 0.4], [707.0, 0.5]] },
+  Ba: { src: 'flame', glow: '#a8e85a', lines: [[455.4, 1], [493.4, 0.6], [553.5, 0.9], [577.8, 0.3], [614.2, 0.4]] },
+  Cu: { src: 'flame', glow: '#2ad4a0', lines: [[510.6, 0.8], [515.3, 0.9], [521.8, 1], [578.2, 0.6]] }
+}
+const KEYS = Object.keys(SPEC)
+const BAND = [[0, '#7a00ff'], [0.19, '#0050ff'], [0.32, '#00d0a0'], [0.51, '#e8f000'], [0.65, '#ff8800'], [1, '#c00000']]
+const mode = ref('h'); const shown = ref('Na'); const mystery = ref(false); const score = ref(0)
+const lx = l => 40 + ((l - 380) / (780 - 380)) * 680
+const glowColor = computed(() => (mystery.value ? '#a9a6d6' : SPEC[shown.value].glow))
+const elName = k => { const e = PERIODIC.find(x => x.sym === k); return e ? e[locale.value === 'en' ? 'en' : 'bg'] : k }
+function newMystery () { const others = KEYS.filter(k => k !== shown.value); shown.value = others[Math.floor(Math.random() * others.length)]; mystery.value = true; sfx('whoosh') }
+function choose (k) {
+  if (!mystery.value) { shown.value = k; sfx('pop'); return }
+  if (k === shown.value) { mystery.value = false; score.value++; sfx('success') } else sfx('error')
+}
 function reset () { from.value = 3; to.value = 2; seen.value = []; photon.value = -1; eY.value = 3 }
 </script>
 
-<style scoped>.lbl { font-size: 14px; font-weight: 800; } .tk { font-size: 12px; fill: #a9a6d6; }</style>
+<style scoped>.lbl { font-size: 14px; font-weight: 800; } .tk { font-size: 12px; fill: #a9a6d6; }.tk2 { font-size: 10px; fill: #c9c6ee; }
+.ln { animation: lnIn .5s ease both; }
+@keyframes lnIn { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: none; } }
+.ln { transform-box: fill-box; transform-origin: center; }
+.flame { animation: flick .18s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 90%; }
+@keyframes flick { from { transform: scale(1, 1); } to { transform: scale(.96, 1.05); } }
+</style>

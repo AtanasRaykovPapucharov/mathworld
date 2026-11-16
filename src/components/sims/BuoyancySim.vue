@@ -46,10 +46,19 @@ import SimFrame from 'components/ui/SimFrame.vue'
 
 const { locale } = useI18n()
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(v)
-const MATS = [{ id: 'cork', rho: 0.24, color: '#c9a659' }, { id: 'wood', rho: 0.6, color: '#b5793f' }, { id: 'ice', rho: 0.92, color: '#cfe8ff' }, { id: 'brick', rho: 1.8, color: '#c65b46' }, { id: 'iron', rho: 7.8, color: '#8a90a8' }]
-const LIQ = [{ id: 'water', rho: 1.0, color: '#62b6ff' }, { id: 'salt', rho: 1.2, color: '#3dd6c6' }, { id: 'oil', rho: 0.9, color: '#f5c451' }]
+// плътности в g/cm³ (= t/m³)
+const MATS = [
+  { id: 'foam', rho: 0.03, color: '#f2f2f2' }, { id: 'cork', rho: 0.24, color: '#c9a659' }, { id: 'wood', rho: 0.6, color: '#b5793f' },
+  { id: 'wax', rho: 0.9, color: '#fff3c4' }, { id: 'ice', rho: 0.92, color: '#cfe8ff' }, { id: 'plastic', rho: 1.4, color: '#ff8fa0' },
+  { id: 'brick', rho: 1.8, color: '#c65b46' }, { id: 'aluminium', rho: 2.7, color: '#c9ced8' }, { id: 'iron', rho: 7.8, color: '#8a90a8' },
+  { id: 'copper', rho: 8.96, color: '#d98a5a' }, { id: 'lead', rho: 11.3, color: '#6f7480' }, { id: 'gold', rho: 19.3, color: '#ffd123' }
+]
+const LIQ = [
+  { id: 'alcohol', rho: 0.79, color: '#d6f0ff' }, { id: 'oil', rho: 0.9, color: '#f5c451' }, { id: 'water', rho: 1.0, color: '#62b6ff' },
+  { id: 'salt', rho: 1.2, color: '#3dd6c6' }, { id: 'glycerin', rho: 1.26, color: '#e9d8ff' }, { id: 'honey', rho: 1.42, color: '#e0a030' }, { id: 'mercury', rho: 13.6, color: '#c0c6d2' }
+]
 const TX = 200; const TW = 360; const BOT = 410; const Y0 = 250; const BX = 380
-const mi = ref(1); const li = ref(0)
+const mi = ref(2); const li = ref(2)
 const mat = computed(() => MATS[mi.value]); const liquid = computed(() => LIQ[li.value])
 const y = ref(40); const started = ref(false); let v = 0; let raf = 0
 const subH = computed(() => { const top = y.value; const bot = y.value + 80; return Math.max(0, Math.min(80, bot - waterY0(top))) })
@@ -64,7 +73,7 @@ function step () {
   raf = requestAnimationFrame(step)
 }
 function drop () { cancelAnimationFrame(raf); y.value = 40; v = 0; started.value = true; raf = requestAnimationFrame(step) }
-function reset (keep) { cancelAnimationFrame(raf); y.value = 40; v = 0; started.value = false; if (keep !== true) { mi.value = 1; li.value = 0 } }
+function reset (keep) { cancelAnimationFrame(raf); y.value = 40; v = 0; started.value = false; if (keep !== true) { mi.value = 2; li.value = 2 } }
 onBeforeUnmount(() => cancelAnimationFrame(raf))
 </script>
 
