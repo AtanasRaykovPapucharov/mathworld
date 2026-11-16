@@ -46,6 +46,12 @@ export const useProfile = defineStore('profile', () => {
     if (it.effect === 'avatar') avatar.value = id
     return true
   }
+  /** Харчи диаманти за покупка извън списъка на магазина (елемент, учен, пакет). */
+  function spend (amount) {
+    if (amount <= 0 || diamonds.value < amount) return false
+    spent.value += amount
+    return true
+  }
   function useJoker () {
     if (!has('joker')) return false
     owned.value = { ...owned.value, joker: owned.value.joker - 1 }
@@ -62,5 +68,5 @@ export const useProfile = defineStore('profile', () => {
   function visit (w, c) { recent.value = [{ w, c }, ...recent.value.filter(x => x.c !== c)].slice(0, 5) }
   function reset () { recent.value = []; face.value = null; name.value = ''; avatar.value = 'nula-gold'; owned.value = { 'nula-gold': 1 }; spent.value = 0; jokersUsed.value = 0 }
 
-  return { name, avatar, face, seed, setFace, recent, visit, owned, spent, jokersUsed, since, earned, diamonds, worldsDone, avatarColor, has, buy, useJoker, reset }
+  return { name, avatar, face, seed, setFace, recent, visit, owned, spent, jokersUsed, since, earned, diamonds, worldsDone, avatarColor, has, buy, spend, useJoker, reset }
 })

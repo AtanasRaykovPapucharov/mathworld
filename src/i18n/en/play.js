@@ -31,6 +31,7 @@ export default {
     title: 'Element album',
     intro: 'Every solved challenge brings a card with a chemical element. Collect all 118! Duplicate cards turn into 2 diamonds. Legendary ones (the superheavy elements) are the rarest.',
     have: 'You have this card ×{n}.',
+    tapHint: 'Click a card you have won to learn all about the element.',
     missing: 'Not found yet. Solve challenges, beat bosses and keep your streak going!'
   },
   boss: {

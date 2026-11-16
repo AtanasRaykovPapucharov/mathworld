@@ -70,6 +70,7 @@
 import { useReport } from 'src/composables/report'
 import { reactive, computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { PERIODIC, CATEGORIES, CAT_COLOR, ionShells } from 'src/data/periodic'
 import { sfx } from 'src/composables/sound'
@@ -99,6 +100,9 @@ const nucleus = computed(() => {
   })
 })
 function pick (e) { vals.p = e.Z; vals.n = e.n; vals.e = e.Z; sfx('pop') }
+// /lab?sim=atom&z=26 — отваря атома на дадения елемент (напр. от Албума)
+const qz = Number(useRoute()?.query?.z)
+if (qz >= 1 && qz <= 118) { const e0 = PERIODIC[qz - 1]; vals.p = e0.Z; vals.n = e0.n; vals.e = e0.Z }
 useReport('AtomSim', () => ({ p: vals.p, n: vals.n, e: vals.e }))
 const time = ref(0); let raf = 0
 const ang = (s, k, cnt) => (2 * Math.PI * k) / cnt + time.value * (0.9 / (s + 1))

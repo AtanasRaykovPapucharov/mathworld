@@ -3,7 +3,7 @@
     <div class="page-wrap">
       <div class="text-overline text-accent">{{ $t('play.album.kicker') }}</div>
       <h2>{{ $t('play.album.title') }}</h2>
-      <p class="text-soft" style="max-width:720px">{{ $t('play.album.intro') }}</p>
+      <p class="text-soft" style="max-width:720px">{{ $t('play.album.intro') }} <span class="text-accent"><q-icon name="touch_app" /> {{ $t('play.album.tapHint') }}</span></p>
       <div class="row items-center q-gutter-md q-mb-md">
         <div class="readout"><q-icon name="collections_bookmark" color="primary" class="q-mr-xs" /><b>{{ play.cardCount }}</b> / 118</div>
         <q-linear-progress rounded size="10px" :value="play.cardCount / 118" color="primary" track-color="grey-9" class="col" style="max-width: 360px" />
@@ -18,9 +18,14 @@
         </div>
       </div>
       <q-dialog v-model="open">
-        <div class="big-card column items-center q-pa-lg">
-          <ElementCard :z="sel" :count="play.cards[sel] || 0" style="width: 220px" />
-          <p class="text-soft q-mt-md q-mb-none text-center" style="max-width: 260px">{{ play.cards[sel] ? $t('play.album.have', { n: play.cards[sel] }) : $t('play.album.missing') }}</p>
+        <ElementInfo v-if="play.cards[sel]" :z="sel" :count="play.cards[sel]" :owned="ownedList" @go="z => (sel = z)" />
+        <div v-else class="big-card column items-center q-pa-lg">
+          <ElementCard :z="sel" :count="0" style="width: 220px" />
+          <div class="text-overline text-soft q-mt-md"><q-icon name="lock" class="q-mr-xs" />{{ $t('sims.atom.cats.' + PERIODIC[sel - 1].cat) }} · {{ $t('play.rarity.' + rarityOf(PERIODIC[sel - 1])) }}</div>
+          <p class="text-soft q-mt-xs q-mb-none text-center" style="max-width: 280px">{{ $t('play.album.missing') }}</p>
+          <div class="text-faint q-mt-md" style="font-size:.85rem">{{ $t('buy.orBuy') }}</div>
+          <q-btn unelevated rounded no-caps class="q-mt-xs" icon="diamond" :color="profile.diamonds >= elementPrice(sel) ? 'accent' : 'grey-8'" :text-color="profile.diamonds >= elementPrice(sel) ? 'dark' : 'grey-5'"
+            :label="`${$t('buy.buyFor')} · ${elementPrice(sel)}`" @click="buyElement(sel)" />
         </div>
       </q-dialog>
     </div>
@@ -32,10 +37,16 @@ import { ref, computed } from 'vue'
 import { PERIODIC } from 'src/data/periodic'
 import { usePlay, rarityOf, RARITY_COLOR } from 'stores/play'
 import ElementCard from 'components/play/ElementCard.vue'
+import ElementInfo from 'components/play/ElementInfo.vue'
+import { useProfile } from 'stores/profile'
+import { usePurchase } from 'src/composables/purchase'
 
 const play = usePlay()
+const profile = useProfile()
+const { buyElement, elementPrice } = usePurchase()
 const sel = ref(0)
 const open = computed({ get: () => sel.value > 0, set: v => { if (!v) sel.value = 0 } })
+const ownedList = computed(() => PERIODIC.filter(e => play.cards[e.Z]).map(e => e.Z))
 const totalBy = r => PERIODIC.filter(e => rarityOf(e) === r).length
 const countBy = r => PERIODIC.filter(e => rarityOf(e) === r && play.cards[e.Z]).length
 </script>

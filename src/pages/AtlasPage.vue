@@ -6,6 +6,16 @@
         <h2>{{ $t('atlas.title') }}</h2>
         <p class="text-soft q-mt-sm" style="max-width:640px;margin-inline:auto">{{ $t('atlas.intro') }}</p>
       </div>
+      <!-- Пътеводител: къде си и накъде продължаваш -->
+      <router-link v-if="resume.kind !== 'end'" :to="journey.routeOf(resume)" class="continue glass row no-wrap items-center q-pa-md q-mb-md" :style="{ '--rc': resumeWorld.color }">
+        <div class="ic"><q-icon :name="resumeWorld.icon" size="28px" /></div>
+        <div class="col q-ml-md" style="min-width:0">
+          <div class="text-overline" :style="{ color: resumeWorld.color }"><q-icon name="near_me" class="q-mr-xs" />{{ $t('journey.continueJourney') }} · {{ $t('journey.worldOf', { n: worldNo(resumeWorld.id), m: WORLD_COUNT }) }}</div>
+          <div class="text-weight-bold ellipsis" style="font-size:1.1rem">{{ $t(`worlds.${resumeWorld.id}.name`) }} › {{ resumeTitle }}</div>
+          <div v-if="resume.chapter" class="text-faint ellipsis">{{ $t('journey.discover', { idea: $t(`chapters.${resume.chapter.id}.idea.title`) }) }}</div>
+        </div>
+        <q-icon name="play_circle" size="38px" :style="{ color: resumeWorld.color }" />
+      </router-link>
       <DailyBar />
 
       <div class="map glass">
@@ -88,6 +98,17 @@
               <ellipse :cx="w.island.x + 40" :cy="w.island.y - 20" rx="80" ry="36" fill="#cfd8ff" opacity=".3" class="fog2" />
             </g>
             <text :x="w.island.x" :y="w.island.y + w.island.r * 0.72 + 42" text-anchor="middle" class="island-name">{{ $t(`worlds.${w.id}.name`) }}</text>
+            <!-- препоръчан ред на световете -->
+            <g class="order" :class="{ done: progress.worldProgress(w.id).ratio === 1 }">
+              <circle :cx="w.island.x - w.island.r * 0.82" :cy="w.island.y - w.island.r * 0.62" r="15" :fill="progress.worldProgress(w.id).ratio === 1 ? w.glow : '#0d1233'" :stroke="w.glow" stroke-width="2.5" />
+              <text :x="w.island.x - w.island.r * 0.82" :y="w.island.y - w.island.r * 0.62 + 6" text-anchor="middle" :fill="progress.worldProgress(w.id).ratio === 1 ? '#141731' : '#fff'">{{ worldNo(w.id) }}</text>
+            </g>
+            <!-- ти си тук -->
+            <g v-if="w.id === journey.focusWorldId.value" class="here-pin">
+              <rect :x="w.island.x - 52" :y="w.island.y - w.island.r * 0.72 - 26" width="104" height="26" rx="13" fill="#fff" />
+              <path :d="`M${w.island.x - 7} ${w.island.y - w.island.r * 0.72 - 1} l7 9 l7 -9 z`" fill="#fff" />
+              <text :x="w.island.x" :y="w.island.y - w.island.r * 0.72 - 8" text-anchor="middle">{{ $t('journey.here') }}</text>
+            </g>
             <text v-if="w.locked" :x="w.island.x" :y="w.island.y + w.island.r * 0.72 + 64" text-anchor="middle" class="island-sub">{{ $t('atlas.soon') }}</text>
           </g>
         </svg>
@@ -99,7 +120,8 @@
             <q-card-section>
               <div class="row items-center no-wrap q-mb-xs">
                 <q-icon :name="w.locked ? 'lock' : w.icon" :style="{ color: w.color }" size="24px" class="q-mr-sm" />
-                <div class="font-title text-h6">{{ $t(`worlds.${w.id}.name`) }}</div>
+                <div class="font-title text-h6">{{ worldNo(w.id) }}. {{ $t(`worlds.${w.id}.name`) }}</div>
+                <q-badge v-if="w.id === journey.focusWorldId.value" rounded color="white" text-color="dark" class="q-ml-sm"><q-icon name="near_me" size="12px" class="q-mr-xs" />{{ $t('journey.here') }}</q-badge>
               </div>
               <div class="text-soft" style="font-size:.95rem">{{ $t(`worlds.${w.id}.tagline`) }}</div>
               <q-linear-progress v-if="!w.locked" rounded size="8px" class="q-mt-md" :value="progress.worldProgress(w.id).ratio" :style="{ color: w.color }" track-color="grey-9" />
@@ -118,15 +140,26 @@
 import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
-import { WORLDS } from 'src/data/worlds'
+import { WORLDS, getWorld } from 'src/data/worlds'
 import { useProgress } from 'stores/progress'
 import DailyBar from 'components/play/DailyBar.vue'
+import { computed } from 'vue'
+import { useJourney, worldNo, WORLD_COUNT } from 'src/composables/journey'
 import { blobPath, blobPoints, insideWithMargin } from 'src/composables/svg'
 
 const router = useRouter()
 const $q = useQuasar()
 const { t } = useI18n()
 const progress = useProgress()
+const journey = useJourney()
+const resume = computed(() => journey.resume.value)
+const resumeWorld = computed(() => getWorld(resume.value.chapter?.worldId || resume.value.worldId) || getWorld(journey.focusWorldId.value))
+const resumeTitle = computed(() => {
+  const r = resume.value
+  if (r.kind === 'boss') return t('journey.boss')
+  if (r.chapter) return `${t('journey.chapterOf', { n: r.chapter.index + 1, m: resumeWorld.value.chapters.length })}: ${t(`chapters.${r.chapter.id}.title`)}`
+  return t(`worlds.${r.worldId}.tagline`)
+})
 
 // Точките-задачи: подреждат се на два реда в долната част на острова и се проверява,
 // че всяка точка (с поле около нея) е изцяло вътре в контура. Ако не се събират — точките се смаляват.
@@ -165,6 +198,13 @@ function open (w) {
 
 <style scoped>
 .map { overflow: hidden; padding: 0; }
+.continue { text-decoration: none; color: inherit; border: 1px solid color-mix(in srgb, var(--rc) 45%, transparent); background: radial-gradient(600px 120px at 0% 50%, color-mix(in srgb, var(--rc) 16%, transparent), transparent); transition: transform .2s; }
+.continue:hover { transform: translateY(-2px); }
+.continue .ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--rc); color: #141731; flex: none; }
+.order text { font-family: 'Philosopher', serif; font-weight: 700; font-size: 17px; pointer-events: none; }
+.here-pin { animation: pinBob 1.4s ease-in-out infinite alternate; pointer-events: none; }
+.here-pin text { font-size: 14px; font-weight: 900; fill: #141731; }
+@keyframes pinBob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
 .atlas-svg { aspect-ratio: 1000 / 745; }
 .spark { filter: drop-shadow(0 0 6px currentColor); opacity: .9; }
 .island { cursor: pointer; transition: transform .45s var(--ease-spring), filter .3s; transform-box: fill-box; transform-origin: center; outline: none; }

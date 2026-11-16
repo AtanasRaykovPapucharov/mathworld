@@ -1,0 +1,17 @@
+// Comfort: accessibility, navigation, loading. The characters { } @ $ | are special.
+export default {
+  language: 'Language',
+  view: 'Display',
+  bigText: 'Larger text',
+  bigTextHint: 'Handy for a classroom projector or young readers',
+  calm: 'Less motion',
+  calmHint: 'Stops the animations that are not needed',
+  sections: { journey: 'Journey', play: 'Games and collections', me: 'Me' },
+  toTop: 'Back to top',
+  loading: 'Loading the simulation…',
+  failed: 'The simulation did not load.',
+  retry: 'Try again',
+  resumeAt: 'Continue from: {title}',
+  prologue: 'Prologue',
+  short: { atlas: 'Atlas', path: 'Path', lab: 'Lab', arcade: 'Games', profile: 'Me' }
+}

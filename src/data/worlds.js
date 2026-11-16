@@ -13,9 +13,13 @@ export const WORLDS = [
     island: { x: 235, y: 210, r: 105, seed: 3 },
     chapters: [
       ch('abacus', 'PlaceValueSim', 'grid_view', 1),
+      ch('tenframe', 'TenFrameSim', 'apps', 1),
       ch('orchard', 'MultiplicationSim', 'park', 2),
+      ch('clock', 'ClockSim', 'schedule', 2),
+      ch('piggy', 'MoneySim', 'savings', 2),
       ch('candy', 'DivisionSim', 'redeem', 3),
       ch('bakery', 'FractionSim', 'bakery_dining', 4),
+      ch('units', 'UnitsSim', 'straighten', 4),
       ch('sieve', 'SieveSim', 'castle', 5),
       ch('gears', 'GearsSim', 'settings', 5),
       ch('market', 'PercentSim', 'percent', 6),
@@ -31,6 +35,8 @@ export const WORLDS = [
     icon: 'functions',
     island: { x: 765, y: 210, r: 100, seed: 11 },
     chapters: [
+      ch('patterns', 'PatternSim', 'pattern', 3),
+      ch('mystery', 'MysteryBoxSim', 'inventory_2', 4),
       ch('scales', 'BalanceSim', 'balance', 7),
       ch('machine', 'LinearFunctionSim', 'precision_manufacturing', 7),
       ch('garden', 'SquareOfSumSim', 'yard', 7),
@@ -49,6 +55,8 @@ export const WORLDS = [
     icon: 'change_history',
     island: { x: 815, y: 490, r: 115, seed: 7 },
     chapters: [
+      ch('shapes', 'ShapesSim', 'category', 1),
+      ch('fence', 'FenceSim', 'fence', 3),
       ch('fields', 'AreaSim', 'crop_square', 5),
       ch('mirror', 'TransformSim', 'flip', 6),
       ch('boxes', 'VolumeSim', 'view_in_ar', 6),
@@ -72,6 +80,7 @@ export const WORLDS = [
     icon: 'casino',
     island: { x: 185, y: 490, r: 105, seed: 23 },
     chapters: [
+      ch('pictogram', 'PictogramSim', 'leaderboard', 2),
       ch('average', 'StatsSim', 'bar_chart', 5),
       ch('coins', 'CoinSim', 'toll', 6),
       ch('dice', 'DiceProbSim', 'casino', 6),

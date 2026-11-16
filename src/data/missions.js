@@ -1,6 +1,52 @@
 // Мисии в симулациите: всяка проверява състоянието, което симулацията докладва (usePlay().report).
 // Текстовете са в i18n → play.missions.<id>.
 export const MISSIONS = {
+  // ── 1.–4. клас ──
+  TenFrameSim: [
+    { id: 'tf-ten', test: s => s.mode === 'add' && s.res === 10 && s.a > 0 && s.b > 0 },
+    { id: 'tf-cross', test: s => s.mode === 'add' && s.a < 10 && s.b < 10 && s.res > 10 },
+    { id: 'tf-zero', test: s => s.mode === 'sub' && s.a > 10 && s.res === 0 }
+  ],
+  ShapesSim: [
+    { id: 'sh-hex', test: s => s.n === 6 },
+    { id: 'sh-count', test: s => s.n === 8 && s.counted === 8 },
+    { id: 'sh-wobbly', test: s => s.n === 5 && s.wobbly }
+  ],
+  ClockSim: [
+    { id: 'cl-half', test: s => s.H % 12 === 3 && s.M === 30 },
+    { id: 'cl-quarter', test: s => s.H % 12 === 8 && s.M === 45 },
+    { id: 'cl-noon', test: s => s.H === 12 && s.M === 0 }
+  ],
+  MoneySim: [
+    { id: 'mo-exact', test: s => s.total > 0 && s.total === s.price },
+    { id: 'mo-few', test: s => s.total > 0 && s.total === s.price && s.n <= 4 },
+    { id: 'mo-ten', test: s => s.total === 1000 }
+  ],
+  PictogramSim: [
+    { id: 'pc-tie', test: s => { const m = Math.max(...s.votes); return m > 0 && s.votes.filter(v => v === m).length >= 2 } },
+    { id: 'pc-scale', test: s => s.scale === 2 && s.sum === 20 },
+    { id: 'pc-five', test: s => s.scale === 5 }
+  ],
+  PatternSim: [
+    { id: 'pa-5', test: s => s.op === 'add' && s.start === 5 && s.step === 5 },
+    { id: 'pa-100', test: s => s.terms.includes(100) },
+    { id: 'pa-down', test: s => s.op === 'add' && s.step < 0 && s.frog === 7 }
+  ],
+  FenceSim: [
+    { id: 'fe-p20', test: s => s.P === 20 },
+    { id: 'fe-sq', test: s => s.w === s.h && s.w >= 3 },
+    { id: 'fe-a24', test: s => s.area && s.S === 24 }
+  ],
+  UnitsSim: [
+    { id: 'un-1500', test: s => s.big === 'km' && s.total === 1500 },
+    { id: 'un-90', test: s => s.big === 'h' && s.total === 90 },
+    { id: 'un-2500', test: s => s.big === 'kg' && s.total === 2500 }
+  ],
+  MysteryBoxSim: [
+    { id: 'my-plus', test: s => s.op === 'plus' && s.ok },
+    { id: 'my-minus', test: s => s.op === 'minus' && s.ok },
+    { id: 'my-times', test: s => s.op === 'times' && s.ok && s.tries <= 3 }
+  ],
   AtomSim: [
     { id: 'atom-o16', test: s => s.p === 8 && s.n === 8 && s.e === 8 },
     { id: 'atom-na', test: s => s.p === 11 && s.e === 10 },

@@ -14,8 +14,27 @@
       </div>
       <q-tabs v-model="cat" dense no-caps align="left" active-color="primary" indicator-color="primary" class="q-mb-md text-grey-5">
         <q-tab v-for="c in CATS" :key="c" :name="c" :label="$t('shop.cats.' + c)" />
+        <q-tab name="collect" :label="$t('buy.cat')" />
       </q-tabs>
-      <transition-group name="fade-up" tag="div" class="row q-col-gutter-md">
+      <!-- Колекции: елемент по избор, учен по избор, пакет карти -->
+      <div v-if="cat === 'collect'" class="row q-col-gutter-md">
+        <div v-for="c in COLLECT" :key="c.id" class="col-12 col-sm-6 col-md-4">
+          <div class="item glass column" :style="{ '--ic': c.color }">
+            <div class="pic"><q-icon :name="c.icon" size="54px" /></div>
+            <div class="q-pa-md col column">
+              <div class="text-weight-bold">{{ $t(`buy.pick.${c.id}.name`, { k: PACK_SIZE }) }}</div>
+              <div class="text-soft q-mt-xs col" style="font-size:.88rem">{{ $t(`buy.pick.${c.id}.desc`) }}</div>
+              <div class="text-faint q-mt-sm" style="font-size:.8rem">{{ c.meta() }}</div>
+              <div class="row items-center q-mt-md">
+                <q-space />
+                <q-btn v-if="c.id === 'pack'" unelevated rounded no-caps :color="profile.diamonds >= PACK_PRICE ? 'accent' : 'grey-8'" :text-color="profile.diamonds >= PACK_PRICE ? 'dark' : 'grey-5'" icon="diamond" :label="String(PACK_PRICE)" @click="buyPack" />
+                <q-btn v-else unelevated rounded no-caps color="primary" text-color="dark" icon-right="arrow_forward" :label="$t(`buy.pick.${c.id}.go`)" :to="{ name: c.to }" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <transition-group v-else name="fade-up" tag="div" class="row q-col-gutter-md">
         <div v-for="it in items" :key="it.id" class="col-12 col-sm-6 col-md-4 col-lg-3">
           <div class="item glass column" :class="{ owned: owned(it) }" :style="{ '--ic': it.color === 'rainbow' ? '#ff8fa0' : it.color }">
             <div class="pic" :class="{ rainbow: it.color === 'rainbow' }">
@@ -54,10 +73,21 @@ import { useProfile, PER_STAR, PER_WORLD } from 'stores/profile'
 import { sfx } from 'src/composables/sound'
 import NulaOrb from 'components/ui/NulaOrb.vue'
 import BookDialog from 'components/ui/BookDialog.vue'
+import { usePlay } from 'stores/play'
+import { usePurchase, ELEMENT_PRICE } from 'src/composables/purchase'
+import { SCIENTISTS } from 'src/data/scientists'
 
 const $q = useQuasar(); const { t } = useI18n()
 const profile = useProfile()
 const cat = ref('tools')
+const play = usePlay()
+const { buyPack, PACK_PRICE, PACK_SIZE, SCIENTIST_PRICE } = usePurchase()
+const P = ELEMENT_PRICE
+const COLLECT = [
+  { id: 'el', icon: 'science', color: '#ffb86b', to: 'album', meta: () => `${t('buy.priceList', { c: P.common, r: P.rare, e: P.epic, l: P.legendary })} · ${t('buy.progress', { n: play.cardCount, m: 118 })}` },
+  { id: 'sci', icon: 'school', color: '#62b6ff', to: 'scientists', meta: () => `${SCIENTIST_PRICE} 💎 · ${t('buy.progress', { n: play.sciCount, m: SCIENTISTS.length })}` },
+  { id: 'pack', icon: 'style', color: '#f5c451', meta: () => t('buy.progress', { n: play.cardCount, m: 118 }) }
+]
 const items = computed(() => SHOP.filter(i => i.cat === cat.value))
 const owned = it => !it.consumable && profile.has(it.id)
 const bookOpen = ref(false); const bookId = ref('')

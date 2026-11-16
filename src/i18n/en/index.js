@@ -13,6 +13,11 @@ import math2 from './math2.js'
 import essence from './essence.js'
 import play from './play.js'
 import sci from './scientists.js'
+import journey from './journey.js'
+import el from './elements.js'
+import junior from './junior.js'
+import ux from './ux.js'
+import buy from './buy.js'
 
 const base = {
   app: {
@@ -480,12 +485,16 @@ export default {
   formulas: shop.formulas,
   settings: extra.settings,
   search: extra.search,
-  curious: { ...curious, chapters: { ...curious.chapters, ...math2.curious } },
+  curious: { ...curious, chapters: { ...curious.chapters, ...math2.curious, ...junior.curious } },
   avatar,
-  essence,
-  play,
+  essence: { ...essence, chapters: { ...essence.chapters, ...junior.essence } },
+  play: { ...play, missions: { ...play.missions, ...junior.missions } },
   sci,
+  journey,
+  el,
+  ux,
+  buy,
   worlds: { ...base.worlds, chemistry: chem.world, advanced: g12.world },
-  chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters },
-  sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims, ...g12.sims, ...quantum.sims, ...math2.sims }
+  chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters, ...junior.chapters },
+  sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims, ...g12.sims, ...quantum.sims, ...math2.sims, ...junior.sims }
 }

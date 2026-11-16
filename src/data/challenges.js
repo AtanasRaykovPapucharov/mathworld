@@ -451,6 +451,66 @@ export const CHALLENGES = {
     return { type: 'number', params: { a, b }, answer: a + b, solution: `λ² ${M} ${2 * a}λ + ${a * a - b * b} = 0  →  λ = ${a} ± ${b}  →  λ_max = ${a + b}` }
   },
 
+  // ───────── 1.–4. клас ─────────
+  tenframe (d1, d2) {
+    if ((d1 + d2) % 2 === 0) {
+      const a = d1 + 3; const b = d2 + 3; const ans = a + b
+      const sol = ans > 10 && a < 10 ? `${a} + ${b} = ${a} + ${10 - a} + ${ans - 10} = 10 + ${ans - 10} = ${ans}` : `${a} + ${b} = ${ans}`
+      return { type: 'number', params: { a, b, how: 't:chapters.tenframe.challenge.add' }, answer: ans, solution: sol }
+    }
+    const a = 10 + d2; const b = d1 + 2; const ans = a - b; const over = a - 10
+    const sol = b > over ? `${a} ${M} ${b} = ${a} ${M} ${over} ${M} ${b - over} = 10 ${M} ${b - over} = ${ans}` : `${a} ${M} ${b} = ${ans}`
+    return { type: 'number', params: { a, b, how: 't:chapters.tenframe.challenge.sub' }, answer: ans, solution: sol }
+  },
+  shapes (d1, d2) {
+    const a = 1 + (d1 % 3); const b = 1 + (d2 % 3); const ans = 3 * a + 4 * b
+    return { type: 'number', params: { a, b }, answer: ans, solution: `${a} · 3 + ${b} · 4 = ${3 * a} + ${4 * b} = ${ans}` }
+  },
+  clock (d1, d2) {
+    const h = d1 + 2; const m = (d2 % 4) * 15; const k = 20 + 5 * ((d1 + d2) % 5)
+    const pad = v => String(v).padStart(2, '0')
+    const tm = v => `${Math.floor(v / 60) % 24}:${pad(v % 60)}`
+    const start = h * 60 + m; const end = start + k
+    const opts = [end, end + 60, end - 10 === start ? end + 10 : end - 10]
+    const shift = d1 % 3
+    const choices = [0, 1, 2].map(i => ({ text: tm(opts[(i + shift) % 3]) }))
+    const answer = (3 - shift) % 3
+    return { type: 'choice', params: { t: tm(start), k }, choices, answer, solution: `${tm(start)} + ${k} min = ${tm(end)}` }
+  },
+  piggy (d1, d2) {
+    const p = d1 + d2 + (d1 > 3 ? 3 : 0); const b = p < 10 ? 10 : 20; const ans = b - p
+    return { type: 'number', params: { p, b }, answer: ans, solution: `${b} € ${M} ${p} € = ${ans} €` }
+  },
+  pictogram (d1, d2) {
+    const a = d1 + 3; const b = (d2 % 3) + 1; const ans = 2 * (a - b)
+    return { type: 'number', params: { a, b }, answer: ans, solution: `${a} · 2 ${M} ${b} · 2 = ${2 * a} ${M} ${2 * b} = ${ans}` }
+  },
+  patterns (d1, d2) {
+    const a = d1 * 2 + 1; const st = d2 + 2
+    const seq = [0, 1, 2, 3].map(i => a + st * i); const ans = a + 4 * st
+    return { type: 'number', params: { a: seq[0], b: seq[1], c: seq[2], d: seq[3] }, answer: ans, solution: `+${st}:  ${seq[3]} + ${st} = ${ans}` }
+  },
+  fence (d1, d2) {
+    const a = d1 + 3; const b = d2 + 1; const ans = 2 * (a + b)
+    return { type: 'number', params: { a, b }, answer: ans, solution: `P = 2 · (${a} + ${b}) = ${ans} m` }
+  },
+  units (d1, d2) {
+    const kind = d1 % 3
+    const U = [['m', 'cm', 100], ['kg', 'g', 1000], ['h', 'min', 60]][kind]
+    const a = d2 + 1
+    const b = kind === 0 ? 5 * (d1 + 3) : kind === 1 ? 50 * (d1 + 2) : 5 * (d1 + 1)
+    const ans = a * U[2] + b
+    return { type: 'number', params: { a, b, U1: 't:sims.units.u.' + U[0], u2: 't:sims.units.u.' + U[1] }, answer: ans, solution: `${a} · ${U[2]} + ${b} = ${a * U[2]} + ${b} = ${ans}` }
+  },
+  mystery (d1, d2) {
+    if (d1 % 2) {
+      const x = d2 * 3 + 4; const a = d1 + 5; const b = x + a
+      return { type: 'number', params: { a, b, how: 't:chapters.mystery.challenge.plus' }, answer: x, solution: `□ + ${a} = ${b}  ⇒  □ = ${b} ${M} ${a} = ${x}` }
+    }
+    const x = d2 + 3; const a = d1 + 1; const b = x * a
+    return { type: 'number', params: { a, b, how: 't:chapters.mystery.challenge.times' }, answer: x, solution: `${a} · □ = ${b}  ⇒  □ = ${b} : ${a} = ${x}` }
+  },
+
   // ───────── Физика 2 (по идеи от simuphysics.com) ─────────
   kinematics (d1, d2) {
     const v0 = d1 + 1; const a = [1, 2, 4, 2, 1, 4][d2 - 1]; const t = [2, 4, 3, 2, 6, 5][d2 - 1]

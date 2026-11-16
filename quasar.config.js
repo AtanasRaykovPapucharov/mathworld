@@ -2,7 +2,7 @@
 // Без '#q-app/wrappers' — обвивките са само за TypeScript типове и са no-op.
 export default function () {
   return {
-    boot: ['i18n', 'fonts'],
+    boot: ['i18n', 'fonts', 'ux'],
     css: ['app.scss'],
     extras: ['material-icons'],
 

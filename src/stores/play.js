@@ -3,7 +3,8 @@ import { ref, computed, watch } from 'vue'
 import { Notify } from 'quasar'
 import { MISSIONS, MISSION_REWARD } from 'src/data/missions'
 import { PERIODIC } from 'src/data/periodic'
-import { ALL_CHAPTERS } from 'src/data/worlds'
+import { ALL_CHAPTERS, getWorld } from 'src/data/worlds'
+import { SCIENTISTS } from 'src/data/scientists'
 import { sfx } from 'src/composables/sound'
 import { i18n } from 'boot/i18n'
 import { useProgress } from './progress'
@@ -38,8 +39,9 @@ export const usePlay = defineStore('play', () => {
   const arcade = ref(s.arcade || { est: 0, blitz: 0, duels: 0 })
   const pendingCards = ref([]) // показват се в диалог
   const dailyPick = ref(s.dailyPick || { date: '', id: '' })
-  watch([bonus, xp, missions, streak, dailyDone, cards, bestCombo, bosses, arcade, dailyPick], () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ bonus: bonus.value, xp: xp.value, missions: missions.value, streak: streak.value, dailyDone: dailyDone.value, cards: cards.value, bestCombo: bestCombo.value, bosses: bosses.value, arcade: arcade.value, dailyPick: dailyPick.value })) } catch (e) { /* ignore */ }
+  const scientists = ref(s.scientists || {}) // отключени учени: { id: време }
+  watch([bonus, xp, missions, streak, dailyDone, cards, bestCombo, bosses, arcade, dailyPick, scientists], () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ bonus: bonus.value, xp: xp.value, missions: missions.value, streak: streak.value, dailyDone: dailyDone.value, cards: cards.value, bestCombo: bestCombo.value, bosses: bosses.value, arcade: arcade.value, dailyPick: dailyPick.value, scientists: scientists.value })) } catch (e) { /* ignore */ }
   }, { deep: true })
 
   // ── нива ──
@@ -87,7 +89,7 @@ export const usePlay = defineStore('play', () => {
     const count = st.last && dayDiff(st.last, d) === 1 ? st.count + 1 : 1
     streak.value = { count, best: Math.max(st.best, count), last: d }
     if (count > 1) Notify.create({ message: t('play.streakUp', { n: count }), icon: 'local_fire_department', color: 'orange-4', textColor: 'dark' })
-    if (count % 7 === 0) { gain(50, 50); dropCards(3); Notify.create({ message: t('play.chest', { n: count }), icon: 'redeem', color: 'primary', textColor: 'dark', timeout: 5000 }) }
+    if (count % 7 === 0) { gain(50, 50); dropCards(3); unlockScientists(randomLocked(1)); Notify.create({ message: t('play.chest', { n: count }), icon: 'redeem', color: 'primary', textColor: 'dark', timeout: 5000 }) }
   }
 
   // ── карти с елементи ──
@@ -108,6 +110,38 @@ export const usePlay = defineStore('play', () => {
     pendingCards.value = [...pendingCards.value, ...got]
   }
   const cardCount = computed(() => Object.keys(cards.value).length)
+  /** Дава конкретна карта (напр. купена от Албума) и я показва в диалога. */
+  function giveCard (Z) {
+    const had = cards.value[Z] || 0
+    cards.value = { ...cards.value, [Z]: had + 1 }
+    pendingCards.value = [...pendingCards.value, { Z, dup: had > 0 }]
+  }
+
+  // ── учени: отключват се като награда ──
+  // ученият е отключен, ако е спечелен (бос, сандък) или е решена свързана с него глава
+  function sciUnlocked (id) {
+    if (scientists.value[id]) return true
+    const sc = SCIENTISTS.find(x => x.id === id)
+    if (!sc) return false
+    const progress = useProgress()
+    return sc.chapters.some(c => progress.isDone(c))
+  }
+  const sciCount = computed(() => { void scientists.value; return SCIENTISTS.filter(x => sciUnlocked(x.id)).length })
+  function unlockScientists (ids) {
+    const fresh = ids.filter(id => !scientists.value[id])
+    if (!fresh.length) return
+    const now = Date.now()
+    scientists.value = { ...scientists.value, ...Object.fromEntries(fresh.map(id => [id, now])) }
+    pendingCards.value = [...pendingCards.value, ...fresh.map(id => ({ sci: id }))]
+  }
+  /** n случайни заключени учени (по желание — първо от даден свят). */
+  function randomLocked (n, worldId) {
+    const locked = SCIENTISTS.filter(x => !sciUnlocked(x.id))
+    const w = worldId && getWorld(worldId)
+    const near = w ? locked.filter(x => x.chapters.some(c => w.chapters.some(k => k.id === c))) : []
+    const pool = [...near.sort(() => Math.random() - 0.5), ...locked.filter(x => !near.includes(x)).sort(() => Math.random() - 0.5)]
+    return pool.slice(0, n).map(x => x.id)
+  }
 
   // ── комбо ──
   function onAnswer (ok, firstTry) {
@@ -125,6 +159,12 @@ export const usePlay = defineStore('play', () => {
     }
     if (prevAt && Date.now() - prevAt > 7 * 86400000) { dia += 10; Notify.create({ message: t('play.fogCleared'), caption: '+10 💎', icon: 'cloud_off', color: 'info', textColor: 'dark' }) }
     gain(dia, exp)
+    // първо решаване на глава → отключват се учените, свързани с нея
+    if (!prevAt) {
+      const progress = useProgress()
+      const ids = SCIENTISTS.filter(x => x.chapters.includes(chapterId) && !scientists.value[x.id] && !x.chapters.some(c => c !== chapterId && progress.isDone(c))).map(x => x.id)
+      unlockScientists(ids)
+    }
     dropCards(1)
   }
 
@@ -133,13 +173,13 @@ export const usePlay = defineStore('play', () => {
     const first = !bosses.value[worldId]
     bosses.value = { ...bosses.value, [worldId]: Date.now() }
     touchStreak()
-    if (first) { gain(100, 120); dropCards(3) } else gain(20, 30)
+    if (first) { gain(100, 120); unlockScientists(randomLocked(2, worldId)); dropCards(3) } else gain(20, 30)
   }
   function arcadeScore (mode, score, dia) {
     if (score > (arcade.value[mode] || 0)) arcade.value = { ...arcade.value, [mode]: score }
     touchStreak(); gain(dia, Math.round(score / 10))
   }
-  function reset () { bonus.value = 0; xp.value = 0; missions.value = {}; streak.value = { count: 0, best: 0, last: '' }; dailyDone.value = ''; cards.value = {}; bestCombo.value = 0; bosses.value = {}; arcade.value = { est: 0, blitz: 0, duels: 0 } }
+  function reset () { bonus.value = 0; xp.value = 0; missions.value = {}; streak.value = { count: 0, best: 0, last: '' }; dailyDone.value = ''; cards.value = {}; bestCombo.value = 0; bosses.value = {}; arcade.value = { est: 0, blitz: 0, duels: 0 }; scientists.value = {} }
 
-  return { ensureDaily, bonus, xp, missions, streak, dailyDone, cards, combo, bestCombo, bosses, arcade, pendingCards, level, levelProgress, title, missionCount, dailyChapter, streakAlive, cardCount, report, onAnswer, onChapterSolved, dropCards, beatBoss, arcadeScore, gain, reset }
+  return { ensureDaily, bonus, xp, missions, streak, dailyDone, cards, combo, bestCombo, bosses, arcade, pendingCards, level, levelProgress, title, missionCount, dailyChapter, streakAlive, cardCount, scientists, sciUnlocked, sciCount, unlockScientists, report, onAnswer, onChapterSolved, dropCards, giveCard, beatBoss, arcadeScore, gain, reset }
 })

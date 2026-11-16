@@ -4,12 +4,42 @@
       <div class="row items-center q-mb-md no-wrap">
         <q-btn flat round icon="arrow_back" :to="{ name: 'atlas' }" class="q-mr-sm"><q-tooltip>{{ $t('nav.atlas') }}</q-tooltip></q-btn>
         <div>
-          <div class="text-overline" :style="{ color: world.color }">{{ $t('world.kicker') }}</div>
+          <div class="text-overline" :style="{ color: world.color }">{{ $t('world.kicker') }} · {{ $t('journey.worldOf', { n: worldNo(world.id), m: WORLD_COUNT }) }}</div>
           <h2>{{ $t(`worlds.${world.id}.name`) }}</h2>
         </div>
       </div>
       <p class="text-soft q-mb-md" style="max-width:720px">{{ $t(`worlds.${world.id}.desc`) }}</p>
-      <CuriosityCard class="q-mb-lg" :kicker="$t('curious.worldKicker')" :text="$t(`curious.worlds.${world.id}`)" :color="world.color" icon="history_edu" />
+      <CuriosityCard class="q-mb-md" :kicker="$t('curious.worldKicker')" :text="$t(`curious.worlds.${world.id}`)" :color="world.color" icon="history_edu" />
+
+      <!-- Пътеводител: откъде идваш, къде си, накъде отиваш -->
+      <div class="guide q-mb-lg" :style="{ '--wc': world.color }">
+        <router-link v-if="pWorld" :to="{ name: 'world', params: { worldId: pWorld.id } }" class="side prev">
+          <q-icon name="arrow_back" size="18px" />
+          <div><div class="k">{{ $t('journey.worldPrev') }}</div><div class="v"><q-icon :name="pWorld.icon" :style="{ color: pWorld.color }" class="q-mr-xs" />{{ $t(`worlds.${pWorld.id}.name`) }}</div></div>
+        </router-link>
+        <router-link v-else :to="{ name: 'atlas' }" class="side prev">
+          <q-icon name="arrow_back" size="18px" />
+          <div><div class="k">{{ $t('journey.from') }}</div><div class="v"><q-icon name="map" class="q-mr-xs text-gold" />{{ $t('journey.atlas') }}</div></div>
+        </router-link>
+        <div class="center">
+          <div class="k"><q-icon name="my_location" size="15px" class="q-mr-xs" />{{ here ? $t('journey.here') : $t('journey.worldDone') }}</div>
+          <div class="row no-wrap items-center q-gutter-sm">
+            <div class="col v ellipsis">{{ here ? `${here.index + 1}. ${$t(`chapters.${here.id}.title`)}` : $t('journey.bossOpen') }}</div>
+            <q-btn unelevated rounded no-caps dense color="primary" text-color="dark" icon-right="arrow_forward" class="q-px-md" :label="$t('journey.continue')"
+              :to="here ? { name: 'chapter', params: { worldId: world.id, chapterId: here.id } } : { name: 'boss', params: { worldId: world.id } }" />
+          </div>
+          <q-linear-progress rounded size="6px" class="q-mt-sm" :value="progress.worldProgress(world.id).ratio" :style="{ color: world.color }" track-color="grey-9" />
+          <div class="text-faint q-mt-xs" style="font-size:.78rem">{{ $t('journey.progress', { done: progress.worldProgress(world.id).done, total: world.chapters.length }) }}</div>
+        </div>
+        <router-link v-if="nWorld" :to="{ name: 'world', params: { worldId: nWorld.id } }" class="side next">
+          <div class="text-right"><div class="k">{{ $t('journey.worldNext') }}</div><div class="v">{{ $t(`worlds.${nWorld.id}.name`) }}<q-icon :name="nWorld.icon" :style="{ color: nWorld.color }" class="q-ml-xs" /></div></div>
+          <q-icon name="arrow_forward" size="18px" />
+        </router-link>
+        <div v-else class="side next disabled">
+          <div class="text-right"><div class="k">{{ $t('journey.to') }}</div><div class="v">{{ $t('journey.end') }}</div></div>
+          <q-icon name="flag" size="18px" />
+        </div>
+      </div>
 
       <!-- Карта на света -->
       <div class="world-map glass" :style="{ '--wc': world.color, '--wg': world.glow, aspectRatio: `1000 / ${H}` }">
@@ -31,8 +61,9 @@
             :style="{ strokeDasharray: trailLen, strokeDashoffset: trailLen * (1 - doneRatio) }" ref="trailEl" />
         </svg>
 
-        <button v-for="(c, i) in world.chapters" :key="c.id" class="node" :class="[state(i), { peek: state(i) === 'locked' && canPeek }]" :style="{ left: c.node.x + '%', top: c.node.y + '%', animationDelay: Math.min(i, 14) * 0.08 + 's' }"
+        <button v-for="(c, i) in world.chapters" :key="c.id" class="node" :class="[state(i), { peek: state(i) === 'locked' && canPeek, frontier: frontierId === c.id, here: here && here.id === c.id }]" :style="{ left: c.node.x + '%', top: c.node.y + '%', animationDelay: Math.min(i, 14) * 0.08 + 's' }"
           :disabled="state(i) === 'locked' && !canPeek" @click="go(c, i)">
+          <span v-if="here && here.id === c.id" class="pin"><q-icon name="near_me" size="14px" />{{ $t('journey.here') }}</span>
           <span class="disc"><q-icon :name="state(i) === 'locked' ? 'lock' : c.icon" size="30px" /></span>
           <span class="grade">{{ $t('ui.grade', { n: c.grade }) }}</span>
           <span class="label">{{ i + 1 }}. {{ $t(`chapters.${c.id}.title`) }}</span>
@@ -48,7 +79,7 @@
           <div class="glass chapter-card q-pa-md row no-wrap items-center" :class="[state(i), { peek: state(i) === 'locked' && canPeek }]" @click="go(c, i)">
             <div class="num font-title">{{ i + 1 }}</div>
             <div class="col q-ml-md">
-              <div class="text-weight-bold">{{ $t(`chapters.${c.id}.title`) }} <span v-if="foggy(c)" class="fog-badge q-ml-xs"><q-icon name="cloud" /> {{ $t('play.fog') }}</span></div>
+              <div class="text-weight-bold">{{ $t(`chapters.${c.id}.title`) }} <q-badge v-if="here && here.id === c.id" rounded color="primary" text-color="dark" class="q-ml-xs"><q-icon name="near_me" size="12px" class="q-mr-xs" />{{ $t('journey.here') }}</q-badge> <span v-if="foggy(c)" class="fog-badge q-ml-xs"><q-icon name="cloud" /> {{ $t('play.fog') }}</span></div>
               <div class="text-soft" style="font-size:.92rem"><q-badge outline :style="{ color: world.color }" class="q-mr-xs">{{ $t('ui.grade', { n: c.grade }) }}</q-badge> {{ $t(`chapters.${c.id}.idea.title`) }} · <span class="text-gold">{{ $t(`chapters.${c.id}.idea.formula`) }}</span></div>
             </div>
             <q-icon v-if="state(i) === 'locked' && canPeek" name="satellite_alt" size="24px" color="light-blue-2" class="q-mr-sm"><q-tooltip>{{ $t('shop.peek') }}</q-tooltip></q-icon>
@@ -80,6 +111,7 @@ import { useProfile } from 'stores/profile'
 import { usePlay } from 'stores/play'
 import { blobPath } from 'src/composables/svg'
 import CuriosityCard from 'components/ui/CuriosityCard.vue'
+import { useJourney, worldNo, WORLD_COUNT, prevWorld, nextWorld } from 'src/composables/journey'
 
 const props = defineProps({ worldId: String })
 const router = useRouter()
@@ -96,6 +128,11 @@ const GLYPHS = {
   advanced: ['∫', 'dx', 'ħ', 'ψ', 'i', 'e', 'γ', '∞', 'det'],
   chemistry: ['H₂O', 'pH', 'Na⁺', 'O₂', 'mol', 'Cl⁻', 'CO₂', 'e⁻', '⚗']
 }
+const journey = useJourney()
+const here = computed(() => journey.hereIn(props.worldId))
+const frontierId = computed(() => journey.frontier(props.worldId)?.id)
+const pWorld = computed(() => prevWorld(props.worldId))
+const nWorld = computed(() => nextWorld(props.worldId))
 const glyphs = computed(() => GLYPHS[props.worldId] || [])
 const rows = computed(() => Math.ceil(world.value.chapters.length / 4))
 const H = computed(() => Math.max(420, rows.value * 200))
@@ -157,7 +194,24 @@ function go (c, i) {
 .node .disc { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; transition: transform .35s var(--ease-spring), box-shadow .3s;
   background: radial-gradient(circle at 35% 30%, #fff8, transparent 60%), var(--wc); color: #141731; box-shadow: 0 8px 20px rgba(0,0,0,.4); }
 .node:hover .disc { transform: scale(1.12) translateY(-3px); }
-.node.open .disc { animation: ring 2s infinite; }
+.node.frontier .disc { animation: ring 2s infinite; }
+.node.here .disc { outline: 3px solid #fff; outline-offset: 3px; }
+.pin { position: absolute; bottom: calc(100% - 2px); left: 50%; translate: -50% 0; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px;
+  background: #fff; color: #141731; font-weight: 900; font-size: .75rem; box-shadow: 0 4px 14px rgba(0,0,0,.4); animation: pinBob 1.4s ease-in-out infinite alternate; z-index: 2; }
+.pin::after { content: ''; position: absolute; top: 100%; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top-color: #fff; }
+@keyframes pinBob { from { transform: translateY(0) } to { transform: translateY(-5px) } }
+.guide { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 10px; align-items: stretch; }
+.guide .side, .guide .center { padding: 10px 14px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: inherit; text-decoration: none; min-width: 0; }
+.guide .side { display: flex; align-items: center; gap: 10px; transition: border-color .15s, transform .15s; color: var(--ink-soft); }
+.guide .side.next { justify-content: flex-end; }
+.guide a.side:hover { border-color: rgba(255,255,255,.3); transform: translateY(-2px); }
+.guide .side.disabled { opacity: .55; }
+.guide .center { border-color: var(--wc); background: color-mix(in srgb, var(--wc) 10%, transparent); }
+.guide .k { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-faint); font-weight: 700; display: flex; align-items: center; }
+.guide .center .k { color: var(--wc); }
+.guide .v { font-weight: 800; color: var(--ink); display: flex; align-items: center; }
+.guide .side.next .v { justify-content: flex-end; }
+@media (max-width: 760px) { .guide { grid-template-columns: 1fr 1fr; } .guide .center { grid-column: 1 / -1; order: -1; } }
 .node.done .disc { background: radial-gradient(circle at 35% 30%, #fff, var(--wg) 50%, var(--wc)); box-shadow: 0 0 24px var(--wg); }
 .node.locked { cursor: not-allowed; }
 .node.locked .disc { background: #2a2e5c; color: #6f6ca3; box-shadow: none; }

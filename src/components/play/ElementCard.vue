@@ -6,7 +6,13 @@
       <div v-if="!small" class="nm">{{ el[locale === 'en' ? 'en' : 'bg'] }}</div>
       <div v-if="!small" class="rar">{{ $t('play.rarity.' + rarity) }}</div>
     </template>
-    <template v-else><span class="z">{{ el.Z }}</span><div class="sym q">?</div></template>
+    <!-- още неспечелена: вижда се, но е сива и неактивна -->
+    <template v-else>
+      <div class="row items-start justify-between"><span class="z">{{ el.Z }}</span><q-icon v-if="!small" name="lock" size="14px" class="lk" /></div>
+      <div class="sym q">{{ el.sym }}</div>
+      <div v-if="!small" class="nm">{{ el[locale === 'en' ? 'en' : 'bg'] }}</div>
+      <div v-if="!small" class="rar">{{ $t('play.rarity.' + rarity) }}</div>
+    </template>
   </div>
 </template>
 
@@ -37,7 +43,11 @@ const rarity = computed(() => rarityOf(el.value))
 .cnt { font-size: .7rem; font-weight: 800; color: var(--gold-hi); }
 .sym { font-family: 'Philosopher', serif; font-size: 2.6rem; font-weight: 700; text-align: center; margin: auto 0; line-height: 1; color: var(--c); }
 .small .sym { font-size: 1rem; }
-.sym.q { color: rgba(255,255,255,.18); }
+.sym.q { color: rgba(200,200,220,.32); }
+.empty .z { opacity: .45; }
+.empty .nm { color: rgba(200,200,220,.4); }
+.empty .rar { color: rgba(200,200,220,.35); }
+.empty .lk { color: rgba(200,200,220,.35); }
 .nm { text-align: center; font-weight: 800; font-size: .95rem; }
 .rar { text-align: center; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--r); margin-top: 2px; }
 </style>

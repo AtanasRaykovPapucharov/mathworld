@@ -31,14 +31,17 @@
       <h1 class="title">{{ $t('app.title') }}</h1>
       <p class="subtitle text-soft">{{ $t('app.subtitle') }}</p>
 
-      <div class="prologue glass q-pa-lg q-mt-lg text-left">
-        <p v-for="(p, i) in prologue" :key="i" class="para" :style="{ animationDelay: 0.25 + i * 0.35 + 's' }">{{ p }}</p>
-      </div>
-
-      <div class="row q-gutter-md justify-center q-mt-xl">
+      <!-- главното действие е веднага под заглавието, без да се превърта -->
+      <div class="row q-gutter-md justify-center q-mt-lg">
         <q-btn unelevated rounded size="lg" color="primary" text-color="dark" no-caps icon="auto_stories" class="btn-glow"
           :label="progress.crystals ? $t('cover.continue') : $t('cover.start')" @click="start" />
         <q-btn outline rounded size="lg" color="grey-4" no-caps icon="science" :label="$t('cover.lab')" :to="{ name: 'lab' }" />
+      </div>
+      <p v-if="progress.crystals && resumeTitle" class="text-soft q-mt-sm q-mb-none" style="font-size:.95rem"><q-icon name="near_me" color="primary" class="q-mr-xs" />{{ $t('ux.resumeAt', { title: resumeTitle }) }}</p>
+
+      <div class="prologue glass q-pa-lg q-mt-xl text-left">
+        <div class="text-overline text-gold q-mb-sm"><q-icon name="history_edu" class="q-mr-xs" />{{ $t('ux.prologue') }}</div>
+        <p v-for="(p, i) in prologue" :key="i" class="para" :style="{ animationDelay: 0.25 + i * 0.35 + 's' }">{{ p }}</p>
       </div>
       <p class="text-faint q-mt-lg" style="font-size:.9rem">{{ $t('cover.howto') }}</p>
     </div>
@@ -51,13 +54,27 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useProgress } from 'stores/progress'
 import NulaOrb from 'components/ui/NulaOrb.vue'
+import { useJourney } from 'src/composables/journey'
 
-const { tm, rt } = useI18n()
+const { t, tm, rt } = useI18n()
 const router = useRouter()
 const progress = useProgress()
 const prologue = computed(() => tm('cover.prologue').map(p => rt(p)))
+const journey = useJourney()
+const resumeTitle = computed(() => {
+  const r = journey.resume.value
+  if (r.kind === 'chapter' && r.chapter) return `${t(`worlds.${r.chapter.worldId}.name`)} › ${t(`chapters.${r.chapter.id}.title`)}`
+  if (r.kind === 'boss') return t('journey.boss')
+  if (r.kind === 'world') return t(`worlds.${r.worldId}.name`)
+  return ''
+})
 
-function start () { progress.prologueSeen = true; router.push({ name: 'atlas' }) }
+// „Продължи“ води направо там, където си спрял; първият път — към Атласа
+function start () {
+  const first = !progress.prologueSeen || !progress.crystals
+  progress.prologueSeen = true
+  router.push(first ? { name: 'atlas' } : journey.routeOf(journey.resume.value))
+}
 </script>
 
 <style scoped>

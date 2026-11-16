@@ -13,7 +13,7 @@
         <q-space />
 
         <q-btn flat round dense icon="search" class="q-mr-xs" @click="searchOpen = true"><q-tooltip>{{ $t('search.title') }} (Ctrl+K)</q-tooltip></q-btn>
-        <router-link :to="{ name: 'atlas' }" class="streak row items-center no-wrap q-mr-sm" :class="{ cold: !play.streakAlive }">
+        <router-link :to="{ name: 'atlas' }" class="streak row items-center no-wrap q-mr-sm gt-xs" :class="{ cold: !play.streakAlive }">
           <span class="fire">🔥</span><span class="q-ml-xs text-weight-bold">{{ play.streakAlive ? play.streak.count : 0 }}</span>
           <q-tooltip>{{ $t('play.streakTip', { n: play.streak.best }) }}</q-tooltip>
         </router-link>
@@ -29,17 +29,36 @@
         </q-btn>
 
         <q-btn-toggle :model-value="locale" @update:model-value="setLocale" dense rounded unelevated no-caps
-          toggle-color="primary" toggle-text-color="dark" color="dark" text-color="grey-4" class="lang"
+          toggle-color="primary" toggle-text-color="dark" color="dark" text-color="grey-4" class="lang gt-xs"
           :options="[{ label: 'БГ', value: 'bg' }, { label: 'EN', value: 'en' }]" />
 
-        <q-btn flat round dense :icon="settings.volume > 0 ? 'volume_up' : 'volume_off'" class="q-ml-sm" @click="toggleMute">
+        <q-btn flat round dense :icon="settings.volume > 0 ? 'volume_up' : 'volume_off'" class="q-ml-sm gt-xs" :aria-label="$t('settings.mute')" @click="toggleMute">
           <q-tooltip>{{ $t('settings.mute') }}</q-tooltip>
         </q-btn>
-        <q-btn flat round dense icon="settings" class="q-ml-xs">
+        <q-btn flat round dense icon="settings" class="q-ml-xs" :aria-label="$t('settings.title')">
           <q-tooltip>{{ $t('settings.title') }}</q-tooltip>
           <q-menu anchor="bottom right" self="top right" class="bg-dark">
             <q-list style="min-width: 300px">
               <q-item-label header class="text-gold">{{ $t('settings.title') }}</q-item-label>
+              <q-item>
+                <q-item-section avatar><q-icon name="translate" color="primary" /></q-item-section>
+                <q-item-section>{{ $t('ux.language') }}</q-item-section>
+                <q-item-section side>
+                  <q-btn-toggle :model-value="locale" @update:model-value="setLocale" dense rounded unelevated no-caps toggle-color="primary" toggle-text-color="dark" color="dark" text-color="grey-4"
+                    :options="[{ label: 'БГ', value: 'bg' }, { label: 'EN', value: 'en' }]" />
+                </q-item-section>
+              </q-item>
+              <q-item tag="label">
+                <q-item-section avatar><q-icon name="format_size" /></q-item-section>
+                <q-item-section><q-item-label>{{ $t('ux.bigText') }}</q-item-label><q-item-label caption>{{ $t('ux.bigTextHint') }}</q-item-label></q-item-section>
+                <q-item-section side><q-toggle v-model="settings.bigText" color="primary" /></q-item-section>
+              </q-item>
+              <q-item tag="label">
+                <q-item-section avatar><q-icon name="motion_photos_paused" /></q-item-section>
+                <q-item-section><q-item-label>{{ $t('ux.calm') }}</q-item-label><q-item-label caption>{{ $t('ux.calmHint') }}</q-item-label></q-item-section>
+                <q-item-section side><q-toggle :model-value="calm" color="primary" @update:model-value="v => (settings.calm = v)" /></q-item-section>
+              </q-item>
+              <q-separator dark />
               <q-item>
                 <q-item-section avatar><q-icon :name="settings.volume > 0 ? 'volume_up' : 'volume_off'" color="primary" /></q-item-section>
                 <q-item-section>
@@ -79,23 +98,30 @@
           </q-menu>
         </q-btn>
       </q-toolbar>
+      <JourneyBar />
     </q-header>
 
     <q-drawer v-model="drawer" side="left" show-if-above :width="248" :breakpoint="1024" class="side-nav">
       <nav class="column no-wrap full-height q-py-md">
-        <q-list class="q-px-sm">
-          <q-item v-for="l in links.filter(x => !x.owned || profile.has(x.owned))" :key="l.name" clickable v-ripple :to="{ name: l.name }" exact active-class="nav-active" class="nav-item">
-            <q-item-section avatar><q-icon :name="l.icon" /></q-item-section>
-            <q-item-section>{{ $t(l.label) }}</q-item-section>
-          </q-item>
-        </q-list>
+        <template v-for="(sec, si) in SECTIONS" :key="sec">
+          <div class="nav-sec text-overline text-faint q-px-lg" :class="{ 'q-mt-sm': si }">{{ $t('ux.sections.' + sec) }}</div>
+          <q-list class="q-px-sm">
+            <q-item v-for="l in links.filter(x => x.sec === sec && (!x.owned || profile.has(x.owned)))" :key="l.name" clickable v-ripple dense :to="{ name: l.name }" exact active-class="nav-active" class="nav-item">
+              <q-item-section avatar><q-icon :name="l.icon" size="20px" /></q-item-section>
+              <q-item-section>{{ $t(l.label) }}</q-item-section>
+            </q-item>
+          </q-list>
+        </template>
         <q-separator dark class="q-my-md q-mx-md" />
-        <div class="text-overline text-faint q-px-lg">{{ $t('nav.worlds') }}</div>
+        <div class="nav-sec text-overline text-faint q-px-lg">{{ $t('nav.worlds') }}</div>
         <q-list dense class="q-px-sm">
-          <q-item v-for="w in PLAYABLE_WORLDS" :key="w.id" clickable v-ripple :to="{ name: 'world', params: { worldId: w.id } }" active-class="nav-active" class="nav-item">
+          <q-item v-for="w in PLAYABLE_WORLDS" :key="w.id" clickable v-ripple :to="{ name: 'world', params: { worldId: w.id } }" active-class="nav-active" class="nav-item world-item" :style="{ '--wc': w.color }">
             <q-item-section avatar><q-icon :name="w.icon" :style="{ color: w.color }" size="20px" /></q-item-section>
-            <q-item-section>{{ $t(`worlds.${w.id}.name`) }}</q-item-section>
-            <q-item-section side class="text-faint" style="font-size:.75rem">{{ progress.worldProgress(w.id).done }}/{{ w.chapters.length }}</q-item-section>
+            <q-item-section style="min-width: 0">
+              <div class="row no-wrap items-center"><span class="col ellipsis">{{ shortWorld(w.id) }}</span><span class="cnt">{{ progress.worldProgress(w.id).done }}/{{ w.chapters.length }}</span></div>
+              <div class="wbar"><i :style="{ width: progress.worldProgress(w.id).ratio * 100 + '%' }" /></div>
+              <q-tooltip anchor="center right" self="center left">{{ $t(`worlds.${w.id}.name`) }}</q-tooltip>
+            </q-item-section>
           </q-item>
         </q-list>
         <!-- помагала от Магазина: компас, глобус, раница -->
@@ -126,28 +152,41 @@
     <SearchDialog v-model="searchOpen" />
     <CardDropDialog />
     <q-page-container>
-      <router-view v-slot="{ Component, route }">
+      <router-view v-slot="{ Component, route: r }">
         <transition name="page" mode="out-in">
-          <component :is="Component" :key="route.fullPath" />
+          <component :is="Component" :key="r.fullPath" />
         </transition>
       </router-view>
+      <q-page-scroller v-if="route.name !== 'chapter'" position="bottom-right" :scroll-offset="900" :offset="[18, 18]">
+        <q-btn round color="primary" text-color="dark" icon="keyboard_arrow_up" :aria-label="$t('ux.toTop')"><q-tooltip>{{ $t('ux.toTop') }}</q-tooltip></q-btn>
+      </q-page-scroller>
     </q-page-container>
+
+    <!-- долна навигация на телефон -->
+    <q-footer v-if="$q.screen.lt.sm && route.name !== 'cover'" class="bottom-nav">
+      <nav class="row no-wrap">
+        <router-link v-for="tb in TABS" :key="tb.name" :to="{ name: tb.name }" class="tab col" :class="{ on: tb.match.includes(route.name) }">
+          <q-icon :name="tb.icon" size="22px" /><span>{{ $t(tb.label) }}</span>
+        </router-link>
+      </nav>
+    </q-footer>
   </q-layout>
 </template>
 
 <script setup>
 import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { setLocale } from 'boot/i18n'
 import { useProgress } from 'stores/progress'
 import { useSettings } from 'stores/settings'
 import { useProfile } from 'stores/profile'
 import { initSound, sfx } from 'src/composables/sound'
-import { onMounted, ref, computed } from 'vue'
+import { onMounted, ref, computed, watchEffect } from 'vue'
 import StarField from 'components/ui/StarField.vue'
 import UserAvatar from 'components/avatar/UserAvatar.vue'
 import SearchDialog from 'components/ui/SearchDialog.vue'
+import JourneyBar from 'components/ui/JourneyBar.vue'
 import CardDropDialog from 'components/play/CardDropDialog.vue'
 import { usePlay } from 'stores/play'
 import { PLAYABLE_WORLDS, ALL_CHAPTERS } from 'src/data/worlds'
@@ -172,18 +211,38 @@ function randomChapter () {
   const open = ALL_CHAPTERS.filter(c => progress.isUnlocked(c.worldId, c.index))
   goChapter(open[Math.floor(Math.random() * open.length)])
 }
+const SECTIONS = ['journey', 'play', 'me']
+// в менюто „Светът на Числата“ → „Числата“ (заглавието „Светове“ стои отгоре)
+const shortWorld = id => t(`worlds.${id}.name`).replace(/^(Светът на|The World of|World of)\s+/, '').replace(/^./, c => c.toUpperCase())
 const links = [
-  { name: 'cover', icon: 'home', label: 'nav.home' },
-  { name: 'atlas', icon: 'map', label: 'nav.atlas' },
-  { name: 'path', icon: 'route', label: 'nav.path' },
-  { name: 'lab', icon: 'science', label: 'nav.lab' },
-  { name: 'arcade', icon: 'sports_esports', label: 'play.arcade.title' },
-  { name: 'album', icon: 'collections_bookmark', label: 'play.album.title' },
-  { name: 'scientists', icon: 'school', label: 'sci.nav' },
-  { name: 'shop', icon: 'storefront', label: 'nav.shop' },
-  { name: 'formulas', icon: 'menu_book', label: 'nav.formulas', owned: 'formulas' },
-  { name: 'profile', icon: 'person', label: 'nav.profile' }
+  { sec: 'journey', name: 'cover', icon: 'home', label: 'nav.home' },
+  { sec: 'journey', name: 'atlas', icon: 'map', label: 'nav.atlas' },
+  { sec: 'journey', name: 'path', icon: 'route', label: 'nav.path' },
+  { sec: 'play', name: 'lab', icon: 'science', label: 'nav.lab' },
+  { sec: 'play', name: 'arcade', icon: 'sports_esports', label: 'play.arcade.title' },
+  { sec: 'play', name: 'album', icon: 'collections_bookmark', label: 'play.album.title' },
+  { sec: 'play', name: 'scientists', icon: 'school', label: 'sci.nav' },
+  { sec: 'me', name: 'shop', icon: 'storefront', label: 'nav.shop' },
+  { sec: 'me', name: 'formulas', icon: 'menu_book', label: 'nav.formulas', owned: 'formulas' },
+  { sec: 'me', name: 'profile', icon: 'person', label: 'nav.profile' }
 ]
+// долна лента на телефон: най-честите места
+const TABS = [
+  { name: 'atlas', icon: 'map', label: 'ux.short.atlas', match: ['atlas', 'world', 'chapter', 'boss'] },
+  { name: 'path', icon: 'route', label: 'ux.short.path', match: ['path'] },
+  { name: 'lab', icon: 'science', label: 'ux.short.lab', match: ['lab'] },
+  { name: 'arcade', icon: 'sports_esports', label: 'ux.short.arcade', match: ['arcade', 'album', 'scientists'] },
+  { name: 'profile', icon: 'person', label: 'ux.short.profile', match: ['profile', 'shop', 'formulas'] }
+]
+const route = useRoute()
+// изглед: по-едър текст и по-малко движение (по подразбиране — според устройството)
+const prefersCalm = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false
+const calm = computed(() => settings.calm ?? prefersCalm)
+watchEffect(() => {
+  const el = document.documentElement
+  el.classList.toggle('big-text', !!settings.bigText)
+  el.classList.toggle('calm', !!calm.value)
+})
 let lastVol = 0.6
 function toggleMute () { if (settings.volume > 0) { lastVol = settings.volume; settings.volume = 0 } else settings.volume = lastVol || 0.6 }
 onMounted(() => initSound(settings))
@@ -211,6 +270,17 @@ function confirmReset () {
 .q-list--dense .nav-item { font-size: .9rem; line-height: 1.2; }
 .nav-item :deep(.q-item__section--avatar) { min-width: 40px; }
 .nav-active { color: var(--gold-hi); background: rgba(245,196,81,.1); box-shadow: inset 3px 0 0 var(--gold); }
+.nav-sec { line-height: 1.6; margin-bottom: 2px; font-size: .68rem; }
+.nav-item { min-height: 38px; }
+.world-item :deep(.q-item__section--main) { min-width: 0; }
+.world-item .row { min-width: 0; }
+.world-item .cnt { font-size: .72rem; color: var(--ink-faint); margin-left: 6px; flex: none; }
+.wbar { height: 3px; border-radius: 2px; background: rgba(255,255,255,.08); margin-top: 3px; overflow: hidden; }
+.wbar i { display: block; height: 100%; background: var(--wc); border-radius: 2px; transition: width .6s var(--ease-out); }
+.bottom-nav { background: rgba(11, 13, 34, .94); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 0 6px; color: var(--ink-faint); text-decoration: none; font-size: .7rem; font-weight: 800; transition: color .2s; }
+.tab.on { color: var(--gold-hi); }
+.tab.on .q-icon { filter: drop-shadow(0 0 6px rgba(245,196,81,.6)); }
 :deep(.q-page-container) { position: relative; z-index: 1; }
 .page-enter-active, .page-leave-active { transition: opacity .35s, transform .35s var(--ease-out); }
 .page-enter-from { opacity: 0; transform: translateY(14px); }

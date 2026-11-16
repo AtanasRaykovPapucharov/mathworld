@@ -54,7 +54,9 @@
           <div class="font-title" style="font-size:2rem">{{ phase === 'win' ? $t('play.boss.won') : $t('play.boss.lost') }}</div>
           <p class="text-soft q-mt-sm">{{ phase === 'win' ? $t('play.boss.wonText') : $t('play.boss.lostText') }}</p>
           <div class="row justify-center q-gutter-md q-mt-md">
-            <q-btn unelevated rounded color="primary" text-color="dark" no-caps icon="replay" :label="$t('play.boss.again')" @click="start" />
+            <q-btn v-if="phase === 'win' && afterWin.kind !== 'end'" unelevated rounded color="primary" text-color="dark" no-caps icon-right="arrow_forward"
+              :label="$t('chapter.next', { title: $t(`worlds.${afterWin.worldId}.name`) })" :to="journey.routeOf(afterWin)" />
+            <q-btn :unelevated="phase !== 'win'" :outline="phase === 'win'" rounded :color="phase === 'win' ? 'grey-4' : 'primary'" :text-color="phase === 'win' ? undefined : 'dark'" no-caps icon="replay" :label="$t('play.boss.again')" @click="start" />
             <q-btn outline rounded color="grey-4" no-caps icon="map" :label="$t('nav.atlas')" :to="{ name: 'atlas' }" />
           </div>
         </div>
@@ -64,6 +66,7 @@
 </template>
 
 <script setup>
+import { useJourney } from 'src/composables/journey'
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getWorld } from 'src/data/worlds'
@@ -75,6 +78,8 @@ import { sfx } from 'src/composables/sound'
 
 /* Бос в края на всеки свят: задачи от всички глави, босът има 5 живота, ти — 3. */
 const props = defineProps({ worldId: String })
+const journey = useJourney()
+const afterWin = computed(() => journey.afterBoss(props.worldId))
 const { t, locale } = useI18n()
 const progress = useProgress(); const play = usePlay()
 const world = computed(() => getWorld(props.worldId))

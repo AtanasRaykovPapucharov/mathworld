@@ -2,7 +2,7 @@
 :root {
   --ink: #e9e6ff;
   --ink-soft: #a9a6d6;
-  --ink-faint: #6f6ca3;
+  --ink-faint: #8784bd; // по-светло — по-четимо върху тъмния фон (контраст ≈ 4.5:1)
   --bg-0: #0b0d22;
   --bg-1: #141731;
   --bg-2: #1c2045;
@@ -144,3 +144,27 @@ h3 { font-size: 1.35rem; font-weight: 700; }
 .q-scrollarea__thumb:hover { opacity: .6; }
 .q-scrollarea__thumb--h { height: 4px !important; width: auto !important; }
 .q-scrollarea__bar { background: transparent !important; }
+
+/* ───────────── Достъпност и удобство ───────────── */
+// Ясна рамка при навигация с клавиатура (не се показва при клик с мишка)
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+.q-btn:focus-visible, .q-item:focus-visible { outline-offset: 3px; }
+::selection { background: rgba(245, 196, 81, .35); color: #fff; }
+
+// По-едър текст (Настройки → По-едър текст)
+html.big-text { font-size: 18px; }
+html.big-text body { font-size: 19px; }
+
+// По-малко движение: изключва декоративните анимации и преходи
+html.calm *, html.calm *::before, html.calm *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+
+// По-големи зони за докосване на телефон
+@media (max-width: 599px) {
+  .q-btn.q-btn--dense.q-btn--round { min-width: 38px; min-height: 38px; }
+  .page-wrap { padding: 16px 14px 40px; }
+}
