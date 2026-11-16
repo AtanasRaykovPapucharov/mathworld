@@ -341,6 +341,33 @@ export const CHALLENGES = {
   gas (d1, d2) {
     const p = 50 * d2; const k = (d1 % 3) + 2
     return { type: 'number', params: { p, k }, answer: p * k, solution: `p₁V₁ = p₂V₂  →  p₂ = ${p} · ${k} = ${p * k} kPa` }
+  },
+
+  // ───────── Вероятности (по записките на Л. Цанков, гл. 1–2.1) ─────────
+  coins (d1, d2, nf = n => String(n)) {
+    const n = [10, 20, 50, 100, 40, 25][d1 - 1]; const m = Math.round(n * [0.3, 0.45, 0.5, 0.55, 0.6, 0.4][d2 - 1])
+    return { type: 'number', params: { n, m }, answer: m / n, tol: 0.006, solution: `ν = m / n = ${m} / ${n} = ${nf(m / n, 2)}` }
+  },
+  darts (d1, d2, nf = n => String(n)) {
+    const a = d1 - 1; const b = Math.min(10, a + d2 + 1)
+    return { type: 'number', params: { a, b }, answer: (b - a) / 10, tol: 0.006, solution: `P = (${b} − ${a}) / (10 − 0) = ${nf((b - a) / 10, 2)}` }
+  },
+  events (d1, d2) {
+    const k = (d1 % 4) + 2; const even = d2 % 2 === 0
+    const A = [1, 2, 3, 4, 5, 6].filter(x => (x % 2 === 0) === even); const B = [1, 2, 3, 4, 5, 6].filter(x => x > k)
+    const U = [...new Set([...A, ...B])].sort()
+    return { type: 'number', params: { A: even ? '{2, 4, 6}' : '{1, 3, 5}', k }, answer: U.length, solution: `A ∪ B = {${U.join(', ')}}  →  ${U.length}` }
+  },
+  urn (d1, d2) {
+    const n = d1 + 4; const k = d2 % 2 ? 2 : 3; const ordered = d2 > 3
+    const f = m => (m <= 1 ? 1 : m * f(m - 1))
+    const ans = ordered ? f(n) / f(n - k) : f(n) / (f(k) * f(n - k))
+    return { type: 'number', params: { n, k, how: ordered ? 't:chapters.urn.challenge.ordered' : 't:chapters.urn.challenge.unordered' }, answer: ans, solution: ordered ? `V = ${n}!/${n - k}! = ${ans}` : `C(${n}, ${k}) = ${n}!/(${k}!·${n - k}!) = ${ans}` }
+  },
+  lotto (d1) {
+    const n = [10, 12, 15, 20, 8, 9][d1 - 1]; const k = 3
+    const ans = (n * (n - 1) * (n - 2)) / 6
+    return { type: 'number', params: { n, k }, answer: ans, solution: `C(${n}, 3) = ${n}·${n - 1}·${n - 2} / 6 = ${ans}` }
   }
 }
 

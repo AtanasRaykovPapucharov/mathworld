@@ -67,7 +67,12 @@ export const WORLDS = [
     island: { x: 500, y: 532, r: 80, seed: 23 },
     chapters: [
       ch('average', 'StatsSim', 'bar_chart', 5),
+      ch('coins', 'CoinSim', 'toll', 6),
       ch('dice', 'DiceProbSim', 'casino', 6),
+      ch('darts', 'DartsSim', 'gps_fixed', 8),
+      ch('events', 'EventsSim', 'join_inner', 9),
+      ch('urn', 'CountingSim', 'shopping_basket', 10),
+      ch('lotto', 'LottoSim', 'confirmation_number', 10),
       ch('galton', 'GaltonSim', 'scatter_plot', 10),
       ch('regression', 'RegressionSim', 'trending_up', 11)
     ]

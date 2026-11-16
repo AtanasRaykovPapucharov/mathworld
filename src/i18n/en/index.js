@@ -3,6 +3,7 @@ import more from './more.js'
 import chem from './chemistry.js'
 import extra from './extra.js'
 import shop from './shop.js'
+import prob from './prob.js'
 
 const base = {
   app: {
@@ -465,12 +466,12 @@ export default {
   ...base,
   nav: { ...base.nav, ...extra.nav, ...shop.nav },
   ui: { ...base.ui, ...shop.ui },
-  shop: shop.shop,
+  shop: { ...shop.shop, items: { ...shop.shop.items, ...prob.books } },
   profile: shop.profile,
   formulas: shop.formulas,
   settings: extra.settings,
   search: extra.search,
   worlds: { ...base.worlds, chemistry: chem.world },
-  chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters },
-  sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims }
+  chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters },
+  sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims }
 }

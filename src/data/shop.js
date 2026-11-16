@@ -19,6 +19,8 @@ export const SHOP = [
   { id: 'lavoisier', cat: 'books', price: 80, icon: 'scale', color: '#ffb86b', effect: 'book' },
   { id: 'gauss', cat: 'books', price: 90, icon: 'tag', color: '#f5c451', effect: 'book' },
   { id: 'mendeleev', cat: 'books', price: 80, icon: 'grid_on', color: '#5be39b', effect: 'book' },
+  { id: 'bernoulli', cat: 'books', price: 80, icon: 'casino', color: '#ff8fa0', effect: 'book' },
+  { id: 'kolmogorov', cat: 'books', price: 90, icon: 'join_inner', color: '#d4ccff', effect: 'book' },
   { id: 'nula-gold', cat: 'avatars', price: 0, icon: 'circle', color: '#f5c451', effect: 'avatar' },
   { id: 'nula-teal', cat: 'avatars', price: 40, icon: 'circle', color: '#3dd6c6', effect: 'avatar' },
   { id: 'nula-violet', cat: 'avatars', price: 40, icon: 'circle', color: '#9d8cff', effect: 'avatar' },

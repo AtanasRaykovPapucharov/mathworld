@@ -26,7 +26,7 @@
         <div class="row items-center q-gutter-sm q-mb-sm text-faint">
           <q-icon name="casino" /> <span>{{ dice[0] }} · {{ dice[1] }}</span>
         </div>
-        <p class="question">{{ $t(`chapters.${chapterId}.challenge.q`, challenge.params) }}</p>
+        <p class="question">{{ $t(`chapters.${chapterId}.challenge.q`, qp) }}</p>
 
         <div v-if="challenge.type === 'number'" class="row q-gutter-md items-center">
           <q-input v-model="answer" outlined dark autofocus color="primary" class="answer-input" inputmode="decimal"
@@ -46,7 +46,7 @@
             <NulaOrb :size="46" :mood="feedback === 'ok' ? 'happy' : 'worried'" class="q-mr-md" />
             <div>
               <div class="text-weight-bold">{{ feedback === 'ok' ? $t('ui.correct') : $t('ui.wrong') }}</div>
-              <div v-if="feedback === 'bad'" class="text-soft">{{ $t(`chapters.${chapterId}.challenge.hint`, challenge.params) }}</div>
+              <div v-if="feedback === 'bad'" class="text-soft">{{ $t(`chapters.${chapterId}.challenge.hint`, qp) }}</div>
             </div>
           </div>
         </transition>
@@ -66,7 +66,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DiceRoll from './DiceRoll.vue'
 import NulaOrb from './NulaOrb.vue'
@@ -77,7 +77,9 @@ import CalcPad from './CalcPad.vue'
 
 const props = defineProps({ chapterId: { type: String, required: true } })
 const emit = defineEmits(['solved'])
-const { locale } = useI18n()
+const { locale, t } = useI18n()
+// параметри със стойност „t:ключ“ се превеждат (напр. „наредени“ / „ненаредени“)
+const qp = computed(() => Object.fromEntries(Object.entries(challenge.value?.params || {}).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('t:') ? t(v.slice(2)) : v])))
 const profile = useProfile()
 function joker () { if (profile.useJoker()) { showSolution.value = true; sfx('zap') } }
 
