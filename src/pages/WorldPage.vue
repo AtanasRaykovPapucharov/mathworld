@@ -48,7 +48,7 @@
           <div class="glass chapter-card q-pa-md row no-wrap items-center" :class="[state(i), { peek: state(i) === 'locked' && canPeek }]" @click="go(c, i)">
             <div class="num font-title">{{ i + 1 }}</div>
             <div class="col q-ml-md">
-              <div class="text-weight-bold">{{ $t(`chapters.${c.id}.title`) }}</div>
+              <div class="text-weight-bold">{{ $t(`chapters.${c.id}.title`) }} <span v-if="foggy(c)" class="fog-badge q-ml-xs"><q-icon name="cloud" /> {{ $t('play.fog') }}</span></div>
               <div class="text-soft" style="font-size:.92rem"><q-badge outline :style="{ color: world.color }" class="q-mr-xs">{{ $t('ui.grade', { n: c.grade }) }}</q-badge> {{ $t(`chapters.${c.id}.idea.title`) }} · <span class="text-gold">{{ $t(`chapters.${c.id}.idea.formula`) }}</span></div>
             </div>
             <q-icon v-if="state(i) === 'locked' && canPeek" name="satellite_alt" size="24px" color="light-blue-2" class="q-mr-sm"><q-tooltip>{{ $t('shop.peek') }}</q-tooltip></q-icon>
@@ -56,6 +56,16 @@
               :style="{ color: state(i) === 'locked' ? '#555a8a' : world.color }" />
           </div>
         </div>
+      </div>
+      <!-- бос в края на света -->
+      <div class="boss-card glass q-pa-lg q-mt-lg row no-wrap items-center" :class="{ locked: !bossOpen }" :style="{ '--wc': world.color }" @click="bossOpen && router.push({ name: 'boss', params: { worldId: world.id } })">
+        <q-icon :name="play.bosses[world.id] ? 'emoji_events' : bossOpen ? 'whatshot' : 'lock'" size="44px" :style="{ color: bossOpen ? world.color : '#555a8a' }" />
+        <div class="col q-ml-md">
+          <div class="text-overline" :style="{ color: world.color }">{{ $t('play.boss.kicker') }}</div>
+          <div class="font-title" style="font-size:1.4rem">{{ $t(`play.boss.names.${world.id}`) }}</div>
+          <div class="text-soft">{{ play.bosses[world.id] ? $t('play.boss.beaten') : bossOpen ? $t('play.boss.ready') : $t('play.boss.locked') }}</div>
+        </div>
+        <q-icon v-if="bossOpen" name="arrow_forward" size="28px" :style="{ color: world.color }" />
       </div>
     </div>
   </q-page>
@@ -67,6 +77,7 @@ import { useRouter } from 'vue-router'
 import { getWorld } from 'src/data/worlds'
 import { useProgress } from 'stores/progress'
 import { useProfile } from 'stores/profile'
+import { usePlay } from 'stores/play'
 import { blobPath } from 'src/composables/svg'
 import CuriosityCard from 'components/ui/CuriosityCard.vue'
 
@@ -127,6 +138,9 @@ function state (i) {
 // телескоп от Магазина: заключените глави могат да се разгледат в Лабораторията (без изпитание и кристал)
 const profile = useProfile()
 const canPeek = computed(() => profile.has('telescope'))
+const play = usePlay()
+const foggy = c => { const d = progress.done[c.id]; return d && d.at && Date.now() - d.at > 7 * 86400000 }
+const bossOpen = computed(() => progress.freeMode || world.value.chapters.every(c => progress.isDone(c.id)))
 function go (c, i) {
   if (state(i) === 'locked') { if (canPeek.value) router.push({ name: 'lab', query: { sim: c.id } }); return }
   router.push({ name: 'chapter', params: { worldId: world.value.id, chapterId: c.id } })
@@ -153,6 +167,11 @@ function go (c, i) {
 .chapter-card { cursor: pointer; transition: transform .3s var(--ease-spring), border-color .3s; }
 .chapter-card:hover { transform: translateY(-3px); border-color: rgba(245,196,81,.4); }
 .chapter-card.locked { opacity: .5; cursor: not-allowed; }
+.boss-card { cursor: pointer; border: 1px solid color-mix(in srgb, var(--wc) 45%, transparent); background: radial-gradient(500px 120px at 0% 50%, color-mix(in srgb, var(--wc) 16%, transparent), transparent); transition: transform .2s; }
+.boss-card:hover { transform: translateY(-2px); }
+.boss-card.locked { cursor: not-allowed; opacity: .6; }
+.chapter-card.fog { box-shadow: inset 0 0 0 1px rgba(169,166,214,.4); }
+.fog-badge { font-size: .75rem; color: #a9a6d6; }
 .chapter-card.locked.peek, .node.locked.peek { cursor: zoom-in; opacity: .8; }
 .num { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem; background: rgba(255,255,255,.06); }
 @keyframes ring { 0% { box-shadow: 0 0 0 0 var(--wc) } 70% { box-shadow: 0 0 0 18px transparent } 100% { box-shadow: 0 0 0 0 transparent } }

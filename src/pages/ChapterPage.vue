@@ -21,6 +21,7 @@
         <!-- 1. История -->
         <section v-if="stage === 'story'" key="story" class="story-grid">
           <CuriosityCard class="q-mb-md" :kicker="$t('curious.kicker')" :text="$t(`curious.chapters.${chapterId}`)" :color="world.color" icon="lightbulb_circle" />
+          <ScientistStrip :chapter-id="chapterId" />
           <div class="glass q-pa-lg story-card">
             <div class="row no-wrap items-start">
               <NulaOrb :size="58" class="q-mr-md gt-xs" />
@@ -55,6 +56,7 @@
           <div class="row q-col-gutter-lg">
             <div class="col-12 col-lg-8"><component :is="SIMS[chapter.sim]" /></div>
             <div class="col-12 col-lg-4">
+              <MissionPanel :sim="chapter.sim" class="q-mb-md" />
               <KeyIdea v-bind="idea" />
               <q-btn unelevated rounded color="primary" text-color="dark" no-caps size="lg" icon-right="emoji_events" class="full-width q-mt-lg btn-glow"
                 :label="$t('chapter.toChallenge')" @click="next('challenge')" />
@@ -99,9 +101,12 @@ import { getChapter } from 'src/data/worlds'
 import { SIMS } from 'src/data/sims'
 import { useProgress } from 'stores/progress'
 import { useProfile } from 'stores/profile'
+import { usePlay } from 'stores/play'
 import NulaOrb from 'components/ui/NulaOrb.vue'
 import KeyIdea from 'components/ui/KeyIdea.vue'
+import MissionPanel from 'components/play/MissionPanel.vue'
 import CuriosityCard from 'components/ui/CuriosityCard.vue'
+import ScientistStrip from 'components/play/ScientistStrip.vue'
 import ChallengeCard from 'components/ui/ChallengeCard.vue'
 import CrystalReward from 'components/ui/CrystalReward.vue'
 import { sfx } from 'src/composables/sound'
@@ -136,7 +141,11 @@ const idea = computed(() => {
 const nextChapter = computed(() => world.value.chapters[chapter.value.index + 1])
 
 function next (s) { stage.value = s }
-function onSolved ({ stars }) { earned.value = stars; progress.complete(props.chapterId, stars); stage.value = 'done' }
+function onSolved ({ stars }) {
+  const prevAt = progress.done[props.chapterId]?.at
+  earned.value = stars; progress.complete(props.chapterId, stars); stage.value = 'done'
+  usePlay().onChapterSolved(props.chapterId, stars, prevAt)
+}
 function goNext () { router.push({ name: 'chapter', params: { worldId: props.worldId, chapterId: nextChapter.value.id } }) }
 function replay () { choice.value = null; stage.value = 'story' }
 </script>

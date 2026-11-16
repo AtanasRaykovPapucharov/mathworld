@@ -6,6 +6,7 @@
         <h2>{{ $t('atlas.title') }}</h2>
         <p class="text-soft q-mt-sm" style="max-width:640px;margin-inline:auto">{{ $t('atlas.intro') }}</p>
       </div>
+      <DailyBar />
 
       <div class="map glass">
         <svg viewBox="0 0 1000 745" class="sim-svg atlas-svg" role="img" :aria-label="$t('atlas.title')">
@@ -119,6 +120,7 @@ import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { WORLDS } from 'src/data/worlds'
 import { useProgress } from 'stores/progress'
+import DailyBar from 'components/play/DailyBar.vue'
 import { blobPath, blobPoints, insideWithMargin } from 'src/composables/svg'
 
 const router = useRouter()

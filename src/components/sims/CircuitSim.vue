@@ -36,6 +36,7 @@
 </template>
 
 <script setup>
+import { useReport } from 'src/composables/report'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
@@ -47,6 +48,7 @@ const mode = ref('s'); const U = ref(12); const R1 = ref(6); const R2 = ref(3)
 watch(mode, () => sfx('click'))
 const Req = computed(() => mode.value === 's' ? R1.value + R2.value : (R1.value * R2.value) / (R1.value + R2.value))
 const I = computed(() => U.value / Req.value)
+useReport('CircuitSim', () => ({ mode: mode.value, Req: Req.value, I: I.value }))
 // контури (полилинии), по които текат електроните
 const loops = computed(() => mode.value === 's'
   ? [{ pts: [[110, 190], [110, 80], [650, 80], [650, 320], [110, 320], [110, 210]], I: I.value }]

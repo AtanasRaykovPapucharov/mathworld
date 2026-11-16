@@ -42,8 +42,9 @@ export const useProgress = defineStore('progress', () => {
   }
 
   function complete (chapterId, newStars) {
+    // звездите се пазят най-добрите, а датата се обновява винаги (за „връщащата се мъгла“)
     const prev = done.value[chapterId]
-    if (!prev || prev.stars < newStars) done.value = { ...done.value, [chapterId]: { stars: newStars, at: Date.now() } }
+    done.value = { ...done.value, [chapterId]: { stars: Math.max(prev?.stars || 0, newStars), at: Date.now() } }
   }
 
   function reset () { done.value = {}; prologueSeen.value = false }

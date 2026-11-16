@@ -42,6 +42,7 @@
 </template>
 
 <script setup>
+import { useReport } from 'src/composables/report'
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
@@ -104,6 +105,7 @@ function cnt (side, el) {
 const mass = side => { const L = r.value.left.length; return all.value.reduce((s, f, i) => ((side === 0 ? i < L : i >= L) ? s + molarMass(f) * coef.value[i] : s), 0) }
 const balanced = computed(() => elems.value.every(el => cnt(0, el) === cnt(1, el)))
 watch(balanced, v => { if (v) sfx('ding') })
+useReport('EquationSim', () => ({ balanced: balanced.value, key: r.value.left.join('+') }))
 function reset () { pick(ri.value) }
 </script>
 

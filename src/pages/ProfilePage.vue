@@ -20,6 +20,26 @@
         </div>
       </div>
 
+      <!-- игрова статистика -->
+      <div class="glass q-pa-lg q-mb-lg">
+        <div class="row items-center q-mb-md">
+          <q-icon name="military_tech" color="primary" size="30px" class="q-mr-sm" />
+          <div class="col">
+            <div class="font-title" style="font-size:1.4rem">{{ $t('play.titles.' + play.title) }}</div>
+            <div class="text-faint">{{ $t('play.level', { n: play.level }) }} · {{ play.xp }} XP</div>
+          </div>
+        </div>
+        <q-linear-progress rounded size="10px" :value="play.levelProgress" color="primary" track-color="grey-9" class="q-mb-md" />
+        <div class="row q-gutter-md">
+          <div class="stat"><span class="em">🔥</span><b>{{ play.streak.best }}</b><span>{{ $t('play.stats.streak') }}</span></div>
+          <div class="stat"><q-icon name="flag" color="positive" size="24px" /><b>{{ play.missionCount }}/{{ allMissionIds().length }}</b><span>{{ $t('play.stats.missions') }}</span></div>
+          <router-link :to="{ name: 'album' }" class="stat"><q-icon name="collections_bookmark" color="accent" size="24px" /><b>{{ play.cardCount }}/118</b><span>{{ $t('play.stats.cards') }}</span></router-link>
+          <div class="stat"><q-icon name="whatshot" color="negative" size="24px" /><b>{{ Object.keys(play.bosses).length }}/{{ PLAYABLE_WORLDS.length }}</b><span>{{ $t('play.stats.bosses') }}</span></div>
+          <div class="stat"><span class="em">⚡</span><b>×{{ play.bestCombo }}</b><span>{{ $t('play.stats.combo') }}</span></div>
+          <router-link :to="{ name: 'arcade' }" class="stat"><q-icon name="sports_esports" color="info" size="24px" /><b>{{ play.arcade.est || 0 }} · {{ play.arcade.blitz || 0 }}</b><span>{{ $t('play.stats.arcade') }}</span></router-link>
+        </div>
+      </div>
+
       <div class="row q-col-gutter-lg">
         <div class="col-12 col-md-6">
           <h3 class="q-mb-md">{{ $t('profile.worlds') }}</h3>
@@ -77,9 +97,11 @@ import NulaOrb from 'components/ui/NulaOrb.vue'
 import BookDialog from 'components/ui/BookDialog.vue'
 import UserAvatar from 'components/avatar/UserAvatar.vue'
 import AvatarBuilder from 'components/avatar/AvatarBuilder.vue'
+import { usePlay } from 'stores/play'
+import { allMissionIds } from 'src/data/missions'
 
 const { t, locale } = useI18n(); const router = useRouter(); const $q = useQuasar()
-const progress = useProgress(); const profile = useProfile()
+const progress = useProgress(); const profile = useProfile(); const play = usePlay()
 const bag = computed(() => SHOP.filter(i => profile.has(i.id)))
 const bookOpen = ref(false); const bookId = ref(''); const editFace = ref(false)
 function actionLabel (it) {
@@ -119,6 +141,8 @@ const achievements = computed(() => [
 .face-edit { position: absolute; right: 2px; bottom: 2px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
   background: var(--gold); color: #141731; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
 .name :deep(input) { font-family: 'Philosopher', serif; font-size: 2rem; font-weight: 700; color: var(--gold-hi); }
+.stat .em { font-size: 1.3rem; line-height: 1; }
+a.stat { text-decoration: none; color: inherit; }
 .stat { display: flex; flex-direction: column; align-items: center; min-width: 90px; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.04); }
 .stat b { font-size: 1.3rem; } .stat span { font-size: .72rem; color: var(--ink-faint); text-align: center; }
 .wrow { text-decoration: none; color: var(--ink); padding: 6px 10px; border-radius: 12px; transition: background .2s; }

@@ -54,6 +54,7 @@
 </template>
 
 <script setup>
+import { useReport } from 'src/composables/report'
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
@@ -68,6 +69,7 @@ const rad = computed(() => (deg.value * Math.PI) / 180)
 const sn = computed(() => Math.sin(rad.value)); const cs = computed(() => Math.cos(rad.value))
 const tg = computed(() => sn.value / cs.value); const ctg = computed(() => cs.value / sn.value)
 const P = computed(() => ({ x: CX + R * cs.value, y: CY - R * sn.value }))
+useReport('UnitCircleSim', () => ({ deg: deg.value }))
 const clampT = v => Math.max(-1.5, Math.min(1.5, v))
 const arc = computed(() => { const r = 34; const a = rad.value; if (a < 1e-6) return ''; return `M${CX} ${CY} L${CX + r} ${CY} A${r} ${r} 0 ${a > Math.PI ? 1 : 0} 0 ${CX + r * Math.cos(a)} ${CY - r * Math.sin(a)} Z` })
 const curve = fn => Array.from({ length: 121 }, (_, i) => { const x = (i / 120) * 2 * Math.PI; return `${(GX0 + (i / 120) * GW).toFixed(1)},${(CY - fn(x) * 110).toFixed(1)}` }).join(' ')

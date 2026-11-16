@@ -19,7 +19,7 @@ const GROUPS = [
   { key: 'skin', parts: ['skin'] },
   { key: 'hair', parts: ['hair', 'hairColor'] },
   { key: 'eyes', parts: ['eyes', 'eyeColor'] },
-  { key: 'face', parts: ['brows', 'browColor', 'nose', 'mouth'] },
+  { key: 'face', parts: ['brows', 'browColor', 'nose', 'mouth', 'facial'] },
   { key: 'accessory', parts: ['headwear', 'eyewear', 'ears', 'extras'] }, // четири групи — шапка и очила заедно
   { key: 'clothes', parts: ['shirt', 'background'] }
 ]

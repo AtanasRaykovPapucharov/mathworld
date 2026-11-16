@@ -13,6 +13,10 @@
         <q-space />
 
         <q-btn flat round dense icon="search" class="q-mr-xs" @click="searchOpen = true"><q-tooltip>{{ $t('search.title') }} (Ctrl+K)</q-tooltip></q-btn>
+        <router-link :to="{ name: 'atlas' }" class="streak row items-center no-wrap q-mr-sm" :class="{ cold: !play.streakAlive }">
+          <span class="fire">🔥</span><span class="q-ml-xs text-weight-bold">{{ play.streakAlive ? play.streak.count : 0 }}</span>
+          <q-tooltip>{{ $t('play.streakTip', { n: play.streak.best }) }}</q-tooltip>
+        </router-link>
         <router-link :to="{ name: 'shop' }" class="crystals row items-center no-wrap q-mr-sm">
           <q-icon name="diamond" color="accent" size="20px" />
           <span class="q-ml-xs text-weight-bold">{{ profile.diamonds }}</span>
@@ -20,7 +24,8 @@
         </router-link>
         <q-btn flat round dense :to="{ name: 'profile' }" class="q-mr-sm">
           <UserAvatar :size="32" :alt="$t('nav.profile')" />
-          <q-tooltip>{{ $t('nav.profile') }}</q-tooltip>
+          <span class="lvl">{{ play.level }}</span>
+          <q-tooltip>{{ $t('nav.profile') }} · {{ $t('play.titles.' + play.title) }} ({{ $t('play.level', { n: play.level }) }})</q-tooltip>
         </q-btn>
 
         <q-btn-toggle :model-value="locale" @update:model-value="setLocale" dense rounded unelevated no-caps
@@ -119,6 +124,7 @@
     </q-drawer>
 
     <SearchDialog v-model="searchOpen" />
+    <CardDropDialog />
     <q-page-container>
       <router-view v-slot="{ Component, route }">
         <transition name="page" mode="out-in">
@@ -142,6 +148,8 @@ import { onMounted, ref, computed } from 'vue'
 import StarField from 'components/ui/StarField.vue'
 import UserAvatar from 'components/avatar/UserAvatar.vue'
 import SearchDialog from 'components/ui/SearchDialog.vue'
+import CardDropDialog from 'components/play/CardDropDialog.vue'
+import { usePlay } from 'stores/play'
 import { PLAYABLE_WORLDS, ALL_CHAPTERS } from 'src/data/worlds'
 
 const { locale, t } = useI18n()
@@ -152,6 +160,7 @@ const settings = useSettings()
 const profile = useProfile()
 const searchOpen = ref(false)
 const drawer = ref(false)
+const play = usePlay()
 // компас: следващата незавършена (и отключена) глава по Учебния път
 const PATH = [...ALL_CHAPTERS].sort((a, b) => a.grade - b.grade)
 const colorOf = w => PLAYABLE_WORLDS.find(x => x.id === w)?.color
@@ -168,6 +177,9 @@ const links = [
   { name: 'atlas', icon: 'map', label: 'nav.atlas' },
   { name: 'path', icon: 'route', label: 'nav.path' },
   { name: 'lab', icon: 'science', label: 'nav.lab' },
+  { name: 'arcade', icon: 'sports_esports', label: 'play.arcade.title' },
+  { name: 'album', icon: 'collections_bookmark', label: 'play.album.title' },
+  { name: 'scientists', icon: 'school', label: 'sci.nav' },
   { name: 'shop', icon: 'storefront', label: 'nav.shop' },
   { name: 'formulas', icon: 'menu_book', label: 'nav.formulas', owned: 'formulas' },
   { name: 'profile', icon: 'person', label: 'nav.profile' }
@@ -178,7 +190,7 @@ onMounted(() => initSound(settings))
 
 function confirmReset () {
   $q.dialog({ title: t('nav.reset'), message: t('nav.resetConfirm'), cancel: { flat: true, label: t('ui.cancel') }, ok: { color: 'negative', label: t('ui.yes') }, dark: true })
-    .onOk(() => { progress.reset(); profile.reset(); router.push({ name: 'cover' }) })
+    .onOk(() => { progress.reset(); profile.reset(); play.reset(); router.push({ name: 'cover' }) })
 }
 </script>
 
@@ -189,6 +201,11 @@ function confirmReset () {
 .lang { border: 1px solid rgba(255,255,255,.12); }
 .logo { display: block; border-radius: 9px; filter: drop-shadow(0 0 8px rgba(245, 196, 81, .35)); transition: transform .4s var(--ease-spring, ease); }
 .brand:hover .logo { transform: rotate(-12deg) scale(1.06); }
+.streak { padding: 4px 10px; border-radius: 999px; background: rgba(255,138,61,.12); border: 1px solid rgba(255,138,61,.35); color: #ffd0a8; text-decoration: none; }
+.streak.cold { filter: grayscale(1); opacity: .6; }
+.fire { display: inline-block; animation: fire 1.2s ease-in-out infinite alternate; }
+@keyframes fire { from { transform: scale(1) rotate(-4deg); } to { transform: scale(1.15) rotate(4deg); } }
+.lvl { position: absolute; right: -4px; bottom: -4px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px; background: var(--gold); color: #141731; font-size: 10px; font-weight: 900; line-height: 16px; text-align: center; }
 .side-nav { background: rgba(11, 13, 34, .82); backdrop-filter: blur(12px); border-right: 1px solid var(--line); }
 .nav-item { border-radius: 12px; margin-bottom: 2px; color: var(--ink-soft); font-weight: 700; }
 .q-list--dense .nav-item { font-size: .9rem; line-height: 1.2; }

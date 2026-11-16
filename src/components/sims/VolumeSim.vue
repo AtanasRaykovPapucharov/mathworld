@@ -29,7 +29,7 @@
         <div class="ctl"><div class="ctl-label">a <b>{{ a }}</b></div><q-slider v-model="a" :min="1" :max="6" markers color="primary" :disable="busy" @update:model-value="k = 0" /></div>
         <div class="ctl"><div class="ctl-label">b <b style="color:#3dd6c6">{{ b }}</b></div><q-slider v-model="b" :min="1" :max="6" markers color="accent" :disable="busy" @update:model-value="k = 0" /></div>
         <div class="ctl"><div class="ctl-label">c <b style="color:#ff8fa0">{{ c }}</b></div><q-slider v-model="c" :min="1" :max="6" markers color="pink-3" :disable="busy" @update:model-value="k = 0" /></div>
-        <q-btn unelevated rounded color="primary" text-color="dark" no-caps icon="deployed_code" :label="$t('sims.volume.fill')" :disable="busy" @click="fill" />
+        <q-btn unelevated rounded color="primary" text-color="dark" no-caps icon="view_in_ar" :label="$t('sims.volume.fill')" :disable="busy" @click="fill" />
         <q-btn outline rounded color="grey-4" no-caps icon="layers" :label="$t('sims.volume.layer')" :disable="busy || k >= a * b * c" @click="layer" />
       </div>
     </template>

@@ -61,6 +61,7 @@
 </template>
 
 <script setup>
+import { useReport } from 'src/composables/report'
 import { ref, reactive, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
@@ -77,6 +78,7 @@ const a = reactive({ x: 4, y: 1 }); const b = reactive({ x: 1, y: 3 })
 const la = computed(() => Math.hypot(a.x, a.y)); const lb = computed(() => Math.hypot(b.x, b.y))
 const dot = computed(() => a.x * b.x + a.y * b.y)
 const cross = computed(() => a.x * b.y - a.y * b.x)
+useReport('VectorOpsSim', () => ({ mode: mode.value, dot: dot.value, cross: cross.value, la: la.value, lb: lb.value, sx: a.x + b.x, sy: a.y + b.y }))
 const phi = computed(() => (la.value && lb.value ? (Math.acos(Math.max(-1, Math.min(1, dot.value / (la.value * lb.value)))) * 180) / Math.PI : 0))
 const proj = computed(() => { const t = la.value ? dot.value / (la.value * la.value) : 0; return { x: a.x * t, y: a.y * t } })
 const angArc = computed(() => {

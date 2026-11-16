@@ -41,6 +41,7 @@
 </template>
 
 <script setup>
+import { useReport } from 'src/composables/report'
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
@@ -59,6 +60,7 @@ const parsed = computed(() => parseAnyFormula(typed.value))
 const counts = ref({ H: 2, O: 1 }); const f = ref('H2O')
 watch(parsed, v => { if (v) { counts.value = v; f.value = typed.value.replace(/\s+/g, '') } })
 const M = computed(() => Object.entries(counts.value).reduce((s, [el, k]) => s + schoolMass(el) * k, 0))
+useReport('MoleSim', () => ({ M: M.value, f: f.value }))
 const S = computed(() => Math.min(8.5, 600 / M.value)) // мащаб: блокчетата винаги се побират
 const bricks = computed(() => {
   const out = []; let x = 0

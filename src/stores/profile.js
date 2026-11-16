@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { WORLDS } from 'src/data/worlds'
 import { getItem } from 'src/data/shop'
 import { useProgress } from './progress'
+import { usePlay } from './play'
 import { sanitizeAvatar } from 'components/avatar/avatar'
 
 const KEY = 'atlas.profile.v1'
@@ -30,7 +31,8 @@ export const useProfile = defineStore('profile', () => {
 
   const progress = useProgress()
   const worldsDone = computed(() => WORLDS.filter(w => w.chapters.length && w.chapters.every(c => progress.isDone(c.id))).length)
-  const earned = computed(() => WELCOME + progress.stars * PER_STAR + worldsDone.value * PER_WORLD)
+  const play = usePlay()
+  const earned = computed(() => WELCOME + progress.stars * PER_STAR + worldsDone.value * PER_WORLD + play.bonus)
   const diamonds = computed(() => earned.value - spent.value)
   const has = id => (owned.value[id] || 0) > 0
   const avatarColor = computed(() => getItem(avatar.value)?.color || '#f5c451')

@@ -49,6 +49,7 @@
 </template>
 
 <script setup>
+import { useReport } from 'src/composables/report'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
@@ -87,6 +88,7 @@ const erf = x => { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0
 const Phi = x => 0.5 * (1 + erf((x - mu.value) / (sigma.value * Math.SQRT2)))
 const pk = computed(() => C(N, sel.value) * p.value ** sel.value * (1 - p.value) ** (N - sel.value))
 const area = computed(() => Phi(sel.value + 0.5) - Phi(sel.value - 0.5))
+useReport('GaltonSim', () => ({ total: total.value, p: p.value, sel: sel.value }))
 let uid = 0; let raf = 0; let last = 0; let spawnT = 0
 function loop (now) {
   const dt = Math.min(50, now - (last || now)); last = now

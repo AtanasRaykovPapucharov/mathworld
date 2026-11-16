@@ -11,6 +11,8 @@ import curious from './curious.js'
 import avatar from './avatar.js'
 import math2 from './math2.js'
 import essence from './essence.js'
+import play from './play.js'
+import sci from './scientists.js'
 
 const base = {
   app: {
@@ -481,6 +483,8 @@ export default {
   curious: { ...curious, chapters: { ...curious.chapters, ...math2.curious } },
   avatar,
   essence,
+  play,
+  sci,
   worlds: { ...base.worlds, chemistry: chem.world, advanced: g12.world },
   chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters },
   sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims, ...g12.sims, ...quantum.sims, ...math2.sims }

@@ -20,14 +20,15 @@ export default {
   colorN: 'Colour {n}',
   rollPart: 'Random: {part}',
   groups: { skin: 'Skin', hair: 'Hair', eyes: 'Eyes', face: 'Face', accessory: 'Accessories', clothes: 'Clothes and background' },
-  parts: { skin: 'Skin', hair: 'Hairstyle', hairColor: 'Colour', eyes: 'Look', eyeColor: 'Colour', nose: 'Nose', mouth: 'Mouth', brows: 'Eyebrows', browColor: 'Brow colour', headwear: 'Hat', eyewear: 'Glasses', ears: 'Ears', extras: 'Extras', shirt: 'Top', background: 'Background' },
+  parts: { skin: 'Skin', hair: 'Hairstyle', hairColor: 'Colour', eyes: 'Look', eyeColor: 'Colour', nose: 'Nose', mouth: 'Mouth', brows: 'Eyebrows', browColor: 'Brow colour', headwear: 'Hat', eyewear: 'Glasses', ears: 'Ears', extras: 'Extras', facial: 'Beard', shirt: 'Top', background: 'Background' },
   options: {
-    hair: { short: 'Short', wave: 'Wavy', long: 'Long', curly: 'Curly', bun: 'Bun', bald: 'No hair' },
+    hair: { short: 'Short', wave: 'Wavy', long: 'Long', curly: 'Curly', bun: 'Bun', bald: 'No hair', wig: 'Wig', wild: 'Wild', side: 'Sides only' },
+    facial: { none: 'None', mustache: 'Moustache', goatee: 'Goatee', beard: 'Beard', longBeard: 'Long beard' },
     eyes: { calm: 'Calm', bright: 'Bright', focus: 'Focused', wink: 'Wink' },
     nose: { soft: 'Soft', round: 'Round', sharp: 'Sharp' },
     mouth: { smile: 'Smile', grin: 'Grin', line: 'Serious', open: 'Surprised' },
     brows: { soft: 'Soft', straight: 'Straight', thick: 'Thick', raised: 'Raised', worried: 'Worried', none: 'None' },
-    headwear: { none: 'None', cap: 'Cap', capBack: 'Cap backwards', beanie: 'Beanie', bandana: 'Bandana', headband: 'Headband', hat: 'Hat', beret: 'Beret', flower: 'Flower' },
+    headwear: { laurel: 'Laurel wreath', none: 'None', cap: 'Cap', capBack: 'Cap backwards', beanie: 'Beanie', bandana: 'Bandana', headband: 'Headband', hat: 'Hat', beret: 'Beret', flower: 'Flower' },
     eyewear: { none: 'None', glasses: 'Glasses', round: 'Round', shades: 'Shades' },
     ears: { none: 'None', headphones: 'Headphones', studs: 'Studs', hoops: 'Hoops', oneHoop: 'One hoop' },
     extras: { none: 'None', stars: 'Stars', freckles: 'Freckles', pi: 'π badge', scarf: 'Scarf' }

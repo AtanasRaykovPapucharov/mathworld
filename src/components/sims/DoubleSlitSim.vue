@@ -21,6 +21,7 @@
 </template>
 
 <script setup>
+import { useReport } from 'src/composables/report'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { sfx } from 'src/composables/sound'
@@ -28,6 +29,7 @@ import { sfx } from 'src/composables/sound'
 const W = 760; const H = 400; const BX = 300; const SX = 600; const HY = H / 2
 const cv = ref(null); const slits = ref(2); const particle = ref('e'); const detector = ref(false); const rate = ref(40); const curve = ref(false); const count = ref(0)
 let ctx = null; let raf = 0; let last = 0; let acc = 0
+useReport('DoubleSlitSim', () => ({ count: count.value, slits: slits.value, detector: detector.value }))
 let hits = []; let flying = []; let bins = new Array(100).fill(0)
 const sinc2 = u => (Math.abs(u) < 1e-6 ? 1 : (Math.sin(u) / u) ** 2)
 // u ∈ [−1, 1] — позиция по екрана; връща относителна вероятност 0..1

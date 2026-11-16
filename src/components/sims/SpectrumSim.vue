@@ -83,6 +83,7 @@
 </template>
 
 <script setup>
+import { useReport } from 'src/composables/report'
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
@@ -135,6 +136,7 @@ const SPEC = {
 const KEYS = Object.keys(SPEC)
 const BAND = [[0, '#7a00ff'], [0.19, '#0050ff'], [0.32, '#00d0a0'], [0.51, '#e8f000'], [0.65, '#ff8800'], [1, '#c00000']]
 const mode = ref('h'); const shown = ref('Na'); const mystery = ref(false); const score = ref(0)
+useReport('SpectrumSim', () => ({ seen: seen.value.length, score: score.value }))
 const lx = l => 40 + ((l - 380) / (780 - 380)) * 680
 const glowColor = computed(() => (mystery.value ? '#a9a6d6' : SPEC[shown.value].glow))
 const elName = k => { const e = PERIODIC.find(x => x.sym === k); return e ? e[locale.value === 'en' ? 'en' : 'bg'] : k }

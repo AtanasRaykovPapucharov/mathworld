@@ -54,7 +54,8 @@
           <div v-if="feedback" class="feedback q-mt-md row items-start no-wrap" :class="feedback">
             <NulaOrb :size="46" :mood="feedback === 'ok' ? 'happy' : 'worried'" class="q-mr-md" />
             <div>
-              <div class="text-weight-bold">{{ feedback === 'ok' ? $t('ui.correct') : $t('ui.wrong') }}</div>
+              <div class="text-weight-bold">{{ feedback === 'ok' ? $t('ui.correct') : $t('ui.wrong') }} <span class="text-soft text-weight-regular">{{ nulaLine }}</span></div>
+              <div v-if="feedback === 'ok' && play.combo >= 2" class="combo">🔥 {{ $t('play.combo', { n: play.combo }) }}</div>
               <div v-if="feedback === 'bad'" class="text-soft">{{ $t(`chapters.${chapterId}.challenge.hint`, qp) }}</div>
               <div v-if="feedback === 'bad' && closeness" class="q-mt-xs text-info"><q-icon name="biotech" class="q-mr-xs" />{{ closeness }}</div>
             </div>
@@ -83,6 +84,7 @@ import NulaOrb from './NulaOrb.vue'
 import { makeChallenge, parseAnswer } from 'src/data/challenges'
 import { sfx } from 'src/composables/sound'
 import { useProfile } from 'stores/profile'
+import { usePlay } from 'stores/play'
 import CalcPad from './CalcPad.vue'
 
 const props = defineProps({ chapterId: { type: String, required: true } })
@@ -91,6 +93,8 @@ const { locale, t } = useI18n()
 // параметри със стойност „t:ключ“ се превеждат (напр. „наредени“ / „ненаредени“)
 const qp = computed(() => Object.fromEntries(Object.entries(challenge.value?.params || {}).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('t:') ? t(v.slice(2)) : v])))
 const profile = useProfile()
+const play = usePlay()
+const nulaLine = ref('')
 function joker () { if (profile.useJoker()) { showSolution.value = true; sfx('zap') } }
 
 const challenge = ref(null)
@@ -127,6 +131,8 @@ function onRolled (d) {
 function reroll () { challenge.value = null }
 
 function verdict (ok) {
+  play.onAnswer(ok, attempts.value === 0)
+  nulaLine.value = t(`play.nula.${ok ? 'good' : 'bad'}${1 + Math.floor(Math.random() * 6)}`)
   if (ok) {
     solved.value = true; feedback.value = 'ok'; sfx('success')
     const stars = attempts.value === 0 ? 3 : attempts.value === 1 ? 2 : 1
@@ -161,6 +167,8 @@ function pick (i) { picked.value = i; verdict(i === challenge.value.answer) }
 .feedback { padding: 12px 16px; border-radius: 14px; }
 .feedback.ok { background: rgba(91,227,155,.1); border: 1px solid rgba(91,227,155,.35); }
 .feedback.bad { background: rgba(255,107,129,.08); border: 1px solid rgba(255,107,129,.3); }
+.combo { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-weight: 900; color: #141731; background: linear-gradient(90deg, #ffb86b, #ff6b81); animation: comboPop .5s var(--ease-spring) both; }
+@keyframes comboPop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 .aid { padding: 8px 12px; border-radius: 10px; background: rgba(245,196,81,.07); border: 1px dashed rgba(245,196,81,.35); color: var(--ink); }
 .solution { padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.04); }
 </style>

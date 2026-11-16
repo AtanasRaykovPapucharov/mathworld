@@ -66,6 +66,7 @@
 </template>
 
 <script setup>
+import { useReport } from 'src/composables/report'
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
@@ -95,6 +96,7 @@ const PLANETS = [
 const mode = ref('one'); const selP = ref('earth'); const rate = ref(1); const years = ref(0)
 const orbR = a => 26 + 34 * Math.sqrt(a)
 const pos = pl => { const th = (2 * Math.PI * years.value) / pl.T + pl.a * 2; return { x: CX + orbR(pl.a) * Math.cos(th), y: CY - orbR(pl.a) * Math.sin(th) } }
+useReport('OrbitSim', () => ({ escaped: escaped.value, mode: mode.value, v0: v0.value, years: Math.floor(years.value) }))
 function launch () { P.x = CX + R0; P.y = CY; V.x = 0; V.y = -v0.value; trail.value = []; sectors.value = []; escaped.value = false; secStart = null; frame = 0 }
 let raf = 0; let last = 0; let frame = 0; let secStart = null
 function acc (x, y) { const dx = CX - x; const dy = CY - y; const d2 = dx * dx + dy * dy; const d = Math.sqrt(d2); const a = GM / d2; return { ax: (a * dx) / d, ay: (a * dy) / d } }

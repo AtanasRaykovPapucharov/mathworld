@@ -53,6 +53,7 @@
 </template>
 
 <script setup>
+import { useReport } from 'src/composables/report'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
@@ -89,6 +90,7 @@ function fill (e) {
 }
 const dimmed = e => mode.value === 'val' && !valence(e)
 function pickEl (e) { sel.value = e.Z; sfx('pop') }
+useReport('PeriodicSim', () => ({ sel: sel.value }))
 function reset () { sel.value = 11; mode.value = 'cat' }
 const time = ref(0); let raf = 0
 const rot = (i, k, c) => (2 * Math.PI * k) / c + time.value / (i + 1)

@@ -12,7 +12,7 @@
 
 export const AVATAR_OPTIONS = {
   skin: ['#f7d7bc', '#f2c39b', '#d9a27a', '#c8865d', '#8d5524', '#5c3a21'],
-  hair: ['short', 'wave', 'long', 'curly', 'bun', 'bald'],
+  hair: ['short', 'wave', 'long', 'curly', 'bun', 'bald', 'wig', 'wild', 'side'],
   hairColor: [
     '#121212',
     '#2f2118',
@@ -22,6 +22,7 @@ export const AVATAR_OPTIONS = {
     '#c0c0c8',
     '#7b5cd6',
     '#2fa6c1',
+    '#f2f2f2',
   ],
   eyes: ['calm', 'bright', 'focus', 'wink'],
   eyeColor: ['#1b1b1b', '#5b3a29', '#1f5f8b', '#2e7d32', '#7e57c2'],
@@ -30,7 +31,8 @@ export const AVATAR_OPTIONS = {
   brows: ['soft', 'straight', 'thick', 'raised', 'worried', 'none'],
   browColor: ['#121212', '#2f2118', '#6f4e37', '#b36b24', '#c0c0c8', '#7b5cd6'],
   // four separate groups, so a hat and glasses can be worn together
-  headwear: ['none', 'cap', 'capBack', 'beanie', 'bandana', 'headband', 'hat', 'beret', 'flower'],
+  headwear: ['none', 'cap', 'capBack', 'beanie', 'bandana', 'headband', 'hat', 'beret', 'flower', 'laurel'],
+  facial: ['none', 'mustache', 'goatee', 'beard', 'longBeard'],
   eyewear: ['none', 'glasses', 'round', 'shades'],
   ears: ['none', 'headphones', 'studs', 'hoops', 'oneHoop'],
   extras: ['none', 'stars', 'freckles', 'pi', 'scarf'],
@@ -64,6 +66,7 @@ function hash(text) {
    reader builds it up themselves. Only the colours that have no "none"
    (skin, hair, eyes, eyebrows) follow the name, so faces still differ. */
 const STARTING = {
+  facial: 'none',
   hair: 'bald',
   brows: 'none',
   headwear: 'none',
@@ -136,6 +139,8 @@ export function avatarSvg(cfg) {
     {
       long: `<path d="M44 92c-4 40 0 72 12 96h88c12-24 16-56 12-96z" fill="${c.hairColor}"/>`,
       curly: `<g fill="${c.hairColor}"><circle cx="50" cy="128" r="14"/><circle cx="150" cy="128" r="14"/><circle cx="46" cy="104" r="15"/><circle cx="154" cy="104" r="15"/></g>`,
+      wig: `<g fill="${c.hairColor}"><circle cx="42" cy="100" r="17"/><circle cx="158" cy="100" r="17"/><circle cx="44" cy="128" r="16"/><circle cx="156" cy="128" r="16"/><circle cx="50" cy="154" r="15"/><circle cx="150" cy="154" r="15"/></g>`,
+      wild: `<path d="M38 120l-14-6 12-8-14-12 16-4-8-16 18 4 0-18 16 10 8-16 10 16 14-12 4 18 16-8-4 18 18 0-10 14 14 10-14 6z" fill="${c.hairColor}"/>`,
     }[c.hair] ?? ''
 
   const hair = {
@@ -145,6 +150,9 @@ export function avatarSvg(cfg) {
     curly: `<g fill="${c.hairColor}"><circle cx="62" cy="66" r="18"/><circle cx="86" cy="52" r="19"/><circle cx="114" cy="52" r="19"/><circle cx="138" cy="66" r="18"/><circle cx="50" cy="86" r="15"/><circle cx="150" cy="86" r="15"/></g>`,
     bun: `<circle cx="100" cy="36" r="17" fill="${c.hairColor}"/><path d="M42 90c4-34 26-54 58-54s54 20 58 54c-22-16-80-16-116 0z" fill="${c.hairColor}"/>`,
     bald: '',
+    wig: `<path d="M42 96c0-40 26-62 58-62s58 22 58 62c-10-12-20-16-30-14-10-10-46-10-56 0-10-2-20 2-30 14z" fill="${c.hairColor}"/>`,
+    wild: `<path d="M44 94c2-36 26-56 56-56s54 20 56 56c-10-16-24-22-34-18-12-10-34-10-44 0-10-4-24 2-34 18z" fill="${c.hairColor}"/>`,
+    side: `<path d="M46 108c-4-18 0-32 10-40 0 14-2 28-4 42zM154 108c4-18 0-32-10-40 0 14 2 28 4 42z" fill="${c.hairColor}"/>`,
   }[c.hair]
 
   const eyes = {
@@ -171,6 +179,15 @@ export function avatarSvg(cfg) {
       '<path d="M101 101l-7 19h12" stroke="#9b6043" stroke-width="4" stroke-linejoin="round" fill="none" opacity=".7"/>',
   }[c.nose]
 
+  // мустаци и бради — нарисувани под устата, за да се вижда тя
+  const facial = {
+    none: '',
+    mustache: `<path d="M80 127c8-7 16-7 21-1 5-6 13-6 21 1-6 7-14 7-21 3-7 4-15 4-21-3z" fill="${c.hairColor}"/>`,
+    goatee: `<path d="M86 140c4 14 26 14 30 0 2 10-4 22-15 22s-17-12-15-22z" fill="${c.hairColor}"/><path d="M82 127c8-6 15-6 19-1 4-5 11-5 19 1-6 5-13 5-19 2-6 3-13 3-19-2z" fill="${c.hairColor}"/>`,
+    beard: `<path d="M50 112c2 36 22 58 50 58s48-22 50-58c-6 12-12 18-20 20-6-10-18-12-30-12s-24 2-30 12c-8-2-14-8-20-20z" fill="${c.hairColor}"/>`,
+    longBeard: `<path d="M50 112c0 50 22 84 50 84s50-34 50-84c-6 12-12 18-20 20-6-10-18-12-30-12s-24 2-30 12c-8-2-14-8-20-20z" fill="${c.hairColor}"/>`,
+  }[c.facial]
+
   const mouth = {
     smile:
       '<path d="M84 132c10 12 24 12 34 0" stroke="#7d2f2f" stroke-width="5" stroke-linecap="round" fill="none"/>',
@@ -194,6 +211,8 @@ export function avatarSvg(cfg) {
     headband:
       '<path d="M45 80c14-10 96-10 110 0v12c-14-10-96-10-110 0z" fill="#2f7a52"/><path d="M45 86h110" stroke="#e8e6f4" stroke-width="3" opacity=".6"/>',
     hat: '<path d="M62 64c0-34 14-50 38-50s38 16 38 50z" fill="#3b2a1c"/><ellipse cx="100" cy="66" rx="78" ry="14" fill="#2f2118"/><path d="M60 56h80v10H60z" fill="#b36b24"/>',
+    laurel:
+      '<g fill="#5b9e3a"><ellipse cx="52" cy="86" rx="9" ry="4" transform="rotate(-60 52 86)"/><ellipse cx="60" cy="70" rx="9" ry="4" transform="rotate(-40 60 70)"/><ellipse cx="72" cy="58" rx="9" ry="4" transform="rotate(-20 72 58)"/><ellipse cx="88" cy="52" rx="9" ry="4" transform="rotate(-8 88 52)"/><ellipse cx="148" cy="86" rx="9" ry="4" transform="rotate(60 148 86)"/><ellipse cx="140" cy="70" rx="9" ry="4" transform="rotate(40 140 70)"/><ellipse cx="128" cy="58" rx="9" ry="4" transform="rotate(20 128 58)"/><ellipse cx="112" cy="52" rx="9" ry="4" transform="rotate(8 112 52)"/></g>',
     beret:
       '<path d="M48 76c0-28 23-44 52-44s52 16 52 44c-34 10-70 10-104 0z" fill="#7b5cd6"/><circle cx="128" cy="36" r="7" fill="#5b4a9e"/>',
     flower:
@@ -250,6 +269,7 @@ export function avatarSvg(cfg) {
     brows +
     eyes +
     nose +
+    facial +
     mouth +
     accessory +
     `</svg>`
