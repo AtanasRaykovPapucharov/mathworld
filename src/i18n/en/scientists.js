@@ -26,6 +26,10 @@ export default {
   lockedText: 'Solve one of these chapters to unlock the card:',
   lockedOther: 'Scientists are also won as rewards — from the world Guardians and from the 7-day streak chest.',
   people: {
+    leavitt: { name: 'Henrietta Swan Leavitt', known: 'standard candles', essence: 'She discovered that pulsating Cepheid stars shine more brightly the more slowly they pulse. This gave astronomers a “ruler” for huge distances.' },
+    hubble: { name: 'Edwin Hubble', known: 'the expanding universe', essence: 'He proved that the Andromeda nebula is a separate galaxy far beyond our own. Then he found that galaxies recede faster the farther away they are — the universe is expanding.' },
+    payne: { name: 'Cecilia Payne-Gaposchkin', known: 'what stars are made of', essence: 'She showed that stars are made mostly of hydrogen and helium — completely unlike the Earth. At first no one believed her, but she was right.' },
+    chandrasekhar: { name: 'Subrahmanyan Chandrasekhar', known: 'the Chandrasekhar limit', essence: 'He calculated that a dying star of more than about 1.4 solar masses cannot remain a white dwarf and keeps collapsing. He won the Nobel Prize in Physics.' },
     thales: { name: 'Thales of Miletus', known: 'the first theorem', essence: 'The first to prove a geometric statement: any angle inscribed in a semicircle is a right angle. He measured a pyramid’s height from its shadow.' },
     pythagoras: { name: 'Pythagoras', known: 'the right-triangle theorem', essence: 'In a right triangle, the square of the hypotenuse equals the sum of the squares of the legs. His followers believed that “all is number”.' },
     democritus: { name: 'Democritus', known: 'the idea of the atom', essence: 'He guessed that everything is made of tiny indivisible particles — atoms. The proof came about 2300 years later.' },

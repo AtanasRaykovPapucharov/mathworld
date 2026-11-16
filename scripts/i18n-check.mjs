@@ -18,7 +18,7 @@ ALL_CHAPTERS.forEach(c => {
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])
 for (const f of walk('src').filter(f => f.endsWith('.vue'))) {
   const s = fs.readFileSync(f, 'utf8')
-  for (const m of s.matchAll(/\$?t\('([a-zA-Z0-9_.]+)'/g)) if (!m[1].endsWith('.') && m[1].includes('.')) need.push(m[1])
+  for (const m of s.matchAll(/(?<![\w.])\$?t\('([a-zA-Z0-9_.]+)'/g)) if (!m[1].endsWith('.') && m[1].includes('.')) need.push(m[1])
   for (const m of s.matchAll(/\$t\('(sims\.[a-zA-Z]+\.)' \+ ([a-z.]+)/g)) need.push(m[1] + '*')
 }
 for (const [name, msgs] of [['bg', bg], ['en', en]]) {

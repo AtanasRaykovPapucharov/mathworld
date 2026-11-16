@@ -19,7 +19,7 @@
       <DailyBar />
 
       <div class="map glass">
-        <svg viewBox="0 0 1000 745" class="sim-svg atlas-svg" role="img" :aria-label="$t('atlas.title')">
+        <svg viewBox="0 0 1000 940" class="sim-svg atlas-svg" role="img" :aria-label="$t('atlas.title')">
           <defs>
             <radialGradient id="sea" cx="50%" cy="45%" r="75%">
               <stop offset="0" stop-color="#1b2a63" /><stop offset="1" stop-color="#0d1233" />
@@ -27,7 +27,15 @@
             <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18" /></filter>
             <filter id="fog" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22" /></filter>
           </defs>
-          <rect width="1000" height="745" fill="url(#sea)" />
+          <rect width="1000" height="940" fill="url(#sea)" />
+          <!-- роза на ветровете в празния ъгъл на картата -->
+          <g class="rose" transform="translate(165 815)" opacity=".5">
+            <circle r="58" fill="none" stroke="#f5c451" stroke-opacity=".35" stroke-width="2" />
+            <circle r="44" fill="none" stroke="#f5c451" stroke-opacity=".2" stroke-dasharray="3 6" />
+            <path d="M0 -70 L10 -10 L0 0 L-10 -10 Z M0 70 L10 10 L0 0 L-10 10 Z" fill="#f5c451" fill-opacity=".55" />
+            <path d="M-70 0 L-10 -10 L0 0 L-10 10 Z M70 0 L10 -10 L0 0 L10 10 Z" fill="#f5c451" fill-opacity=".3" />
+            <text y="-78" text-anchor="middle" class="rose-n">N</text>
+          </g>
 
           <!-- вълни -->
           <g class="waves" stroke="#62b6ff" stroke-opacity=".18" fill="none" stroke-width="2" stroke-linecap="round">
@@ -81,6 +89,11 @@
               <template v-else-if="w.id === 'chemistry'">
                 <path :d="`M${w.island.x - 30} ${w.island.y - 36} h20 v18 l18 30 a6 6 0 0 1 -5 9 h-46 a6 6 0 0 1 -5 -9 l18 -30 z`" fill="none" stroke="#141731" stroke-opacity=".55" stroke-width="4" />
                 <text :x="w.island.x + 14" :y="w.island.y + 16" font-size="26">H₂O</text>
+              </template>
+              <template v-else-if="w.id === 'space'">
+                <circle :cx="w.island.x - 18" :cy="w.island.y - 8" r="24" />
+                <ellipse :cx="w.island.x - 18" :cy="w.island.y - 8" rx="44" ry="11" fill="none" stroke="#141731" stroke-opacity=".55" stroke-width="4" transform-origin="center" :transform="`rotate(-18 ${w.island.x - 18} ${w.island.y - 8})`" />
+                <path :d="`M${w.island.x + 40} ${w.island.y - 40} l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5 l12 -5 z`" />
               </template>
               <template v-else-if="w.id === 'advanced'">
                 <text :x="w.island.x - 38" :y="w.island.y + 8" font-size="50" font-style="italic">∫</text>
@@ -205,7 +218,8 @@ function open (w) {
 .here-pin { animation: pinBob 1.4s ease-in-out infinite alternate; pointer-events: none; }
 .here-pin text { font-size: 14px; font-weight: 900; fill: #141731; }
 @keyframes pinBob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
-.atlas-svg { aspect-ratio: 1000 / 745; }
+.atlas-svg { aspect-ratio: 1000 / 940; }
+.rose-n { fill: #f5c451; font-family: 'Philosopher', serif; font-weight: 700; font-size: 18px; }
 .spark { filter: drop-shadow(0 0 6px currentColor); opacity: .9; }
 .island { cursor: pointer; transition: transform .45s var(--ease-spring), filter .3s; transform-box: fill-box; transform-origin: center; outline: none; }
 .island:hover, .island:focus-visible { transform: translateY(-8px) scale(1.03); filter: drop-shadow(0 0 18px rgba(255,231,163,.35)); }

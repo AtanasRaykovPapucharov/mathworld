@@ -511,6 +511,55 @@ export const CHALLENGES = {
     return { type: 'number', params: { a, b, how: 't:chapters.mystery.challenge.times' }, answer: x, solution: `${a} · □ = ${b}  ⇒  □ = ${b} : ${a} = ${x}` }
   },
 
+  // ───────── Светът на Звездите ─────────
+  planets (d1, d2) {
+    const P = [['mars', 1.5], ['jupiter', 5], ['saturn', 10], ['uranus', 20], ['neptune', 30], ['jupiter', 5]][(d1 + d2) % 6]
+    const ans = P[1] * 8
+    return { type: 'number', params: { p: 't:sims.orbit.planets.' + P[0], a: P[1] }, answer: ans, tol: 0.5, solution: `t ≈ ${P[1]} · 8 min = ${ans} min` }
+  },
+  moonphases (d1, d2) {
+    const KEYS = ['new', 'first', 'full', 'last']
+    const i = (d1 - 1) % 4; const j = 1 + (d2 % 3)
+    const days = [7, 15, 22][j - 1]
+    const choices = KEYS.map(k => ({ key: 'sims.moon.phases.' + k }))
+    return { type: 'choice', params: { from: 't:sims.moon.phases.' + KEYS[i], k: days }, choices, answer: (i + j) % 4, solution: `29,5 : 4 ≈ 7,4;  ${days} ≈ ${j} · 7,4` }
+  },
+  seasons (d1, d2) {
+    const phi = [36, 40, 42, 43, 45, 50][d1 - 1]
+    const D = [['eq', 0], ['summer', 23.5], ['winter', -23.5]][d2 % 3]
+    const ans = 90 - phi + D[1]
+    const sgn = D[1] > 0 ? ` + ${String(D[1]).replace('.', ',')}°` : D[1] < 0 ? ` ${M} ${String(-D[1]).replace('.', ',')}°` : ''
+    return { type: 'number', params: { phi, day: 't:sims.seasons.days.' + D[0] }, answer: ans, tol: 0.6, solution: `h = 90° ${M} ${phi}°${sgn} = ${String(ans).replace('.', ',')}°` }
+  },
+  weight (d1, d2, nf = (n, k) => n.toFixed(k)) {
+    const B = [['moon', 1.6], ['mars', 3.7], ['jupiter', 24.8], ['moon', 1.6], ['mars', 3.7], ['venus', 8.9]][d1 - 1]
+    const m = 30 + d2 * 5; const ans = m * B[1]
+    return { type: 'number', params: { m, body: 't:sims.weight.bodies.' + B[0], g: nf(B[1], 1) }, answer: ans, tol: 1, solution: `P = m · g = ${m} · ${nf(B[1], 1)} = ${nf(ans, 1)} N` }
+  },
+  parallax (d1, d2, nf = (n, k) => n.toFixed(k)) {
+    const p = [0.5, 0.25, 0.2, 0.1, 0.05, 0.4][(d1 + d2) % 6]
+    const ans = 1 / p
+    return { type: 'number', params: { p: nf(p, 2) }, answer: ans, tol: 0.05, solution: `d = 1 / ${nf(p, 2)} = ${nf(ans, 1)} pc` }
+  },
+  exoplanet (d1, d2, nf = (n, k) => n.toFixed(k)) {
+    const k = [0.1, 0.2, 0.05, 0.15, 0.3, 0.25][(d1 * 2 + d2) % 6]
+    const ans = k * k * 100
+    return { type: 'number', params: { k: nf(k, 2) }, answer: ans, tol: 0.06, solution: `(${nf(k, 2)})² · 100% = ${nf(ans, 2)}%` }
+  },
+  starcolor (d1, d2) {
+    const T = [3000, 4000, 5000, 6000, 7000, 10000][(d1 + d2 * 5) % 6]
+    const ans = 2898000 / T
+    return { type: 'number', params: { T }, answer: ans, tol: 6, solution: `λ = 2 898 000 / ${T} ≈ ${Math.round(ans)} nm` }
+  },
+  hubble (d1, d2) {
+    const d = [10, 20, 50, 100, 150, 200][(d1 + d2) % 6]
+    return { type: 'number', params: { d }, answer: 70 * d, solution: `v = 70 · ${d} = ${70 * d} km/s` }
+  },
+  blackhole (d1, d2) {
+    const m = [4, 5, 8, 10, 20, 30][(d1 * 3 + d2) % 6]
+    return { type: 'number', params: { m }, answer: 3 * m, tol: 0.5, solution: `r = 3 km · ${m} = ${3 * m} km` }
+  },
+
   // ───────── Физика 2 (по идеи от simuphysics.com) ─────────
   kinematics (d1, d2) {
     const v0 = d1 + 1; const a = [1, 2, 4, 2, 1, 4][d2 - 1]; const t = [2, 4, 3, 2, 6, 5][d2 - 1]

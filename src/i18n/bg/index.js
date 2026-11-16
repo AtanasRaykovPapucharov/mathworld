@@ -18,6 +18,8 @@ import el from './elements.js'
 import junior from './junior.js'
 import ux from './ux.js'
 import buy from './buy.js'
+import space from './space.js'
+import map from './map.js'
 
 const base = {
   app: {
@@ -71,7 +73,7 @@ const base = {
   atlas: {
     kicker: 'Великият Атлас',
     title: 'Избери свят',
-    intro: 'Седем острова чакат да бъдат върнати от мъглата. Около Физиката в центъра, по посока на часовниковата стрелка: Върхът на Знанието (12. клас), Алгебрата, Геометрията, Химията, Данните и Шанса и Числата. Започни откъдето искаш — или следвай Учебния път.',
+    intro: 'Осем острова чакат да бъдат върнати от мъглата. Около Физиката в центъра, по посока на часовниковата стрелка: Върхът на Знанието (12. клас), Алгебрата, Геометрията, Звездите, Химията, Данните и Шанса и Числата. Започни откъдето искаш — или следвай Учебния път.',
     soon: 'скоро…',
     progress: '{done} от {total} кристала'
   },
@@ -488,16 +490,17 @@ export default {
   formulas: shop.formulas,
   settings: extra.settings,
   search: extra.search,
-  curious: { ...curious, chapters: { ...curious.chapters, ...math2.curious, ...junior.curious } },
+  curious: { ...curious, chapters: { ...curious.chapters, ...math2.curious, ...junior.curious, ...space.curious }, worlds: { ...curious.worlds, space: space.curiousWorld } },
   avatar,
-  essence: { ...essence, chapters: { ...essence.chapters, ...junior.essence } },
-  play: { ...play, missions: { ...play.missions, ...junior.missions } },
+  essence: { ...essence, chapters: { ...essence.chapters, ...junior.essence, ...space.essence } },
+  play: { ...play, missions: { ...play.missions, ...junior.missions, ...space.missions }, boss: { ...play.boss, names: { ...play.boss.names, space: space.boss.name }, taunts: { ...play.boss.taunts, space: space.boss.taunt } } },
   sci,
   journey,
   el,
   ux,
   buy,
-  worlds: { ...base.worlds, chemistry: chem.world, advanced: g12.world },
-  chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters, ...junior.chapters },
-  sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims, ...g12.sims, ...quantum.sims, ...math2.sims, ...junior.sims }
+  map,
+  worlds: { ...base.worlds, chemistry: chem.world, advanced: g12.world, space: space.world },
+  chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters, ...junior.chapters, ...space.chapters },
+  sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims, ...g12.sims, ...quantum.sims, ...math2.sims, ...junior.sims, ...space.sims }
 }

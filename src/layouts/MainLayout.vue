@@ -218,6 +218,7 @@ const links = [
   { sec: 'journey', name: 'cover', icon: 'home', label: 'nav.home' },
   { sec: 'journey', name: 'atlas', icon: 'map', label: 'nav.atlas' },
   { sec: 'journey', name: 'path', icon: 'route', label: 'nav.path' },
+  { sec: 'journey', name: 'map', icon: 'travel_explore', label: 'map.nav' },
   { sec: 'play', name: 'lab', icon: 'science', label: 'nav.lab' },
   { sec: 'play', name: 'arcade', icon: 'sports_esports', label: 'play.arcade.title' },
   { sec: 'play', name: 'album', icon: 'collections_bookmark', label: 'play.album.title' },

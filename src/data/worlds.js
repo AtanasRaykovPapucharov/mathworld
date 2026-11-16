@@ -147,6 +147,24 @@ export const WORLDS = [
     ]
   },
   {
+    id: 'space',
+    color: '#7f8cff',
+    glow: '#d3d8ff',
+    icon: 'rocket_launch',
+    island: { x: 835, y: 790, r: 92, seed: 57 },
+    chapters: [
+      ch('planets', 'PlanetScaleSim', 'public', 4),
+      ch('moonphases', 'MoonPhaseSim', 'brightness_3', 5),
+      ch('seasons', 'SeasonsSim', 'wb_twilight', 6),
+      ch('weight', 'PlanetWeightSim', 'scale', 7),
+      ch('parallax', 'ParallaxSim', 'travel_explore', 8),
+      ch('exoplanet', 'TransitSim', 'radio_button_checked', 9),
+      ch('starcolor', 'StarColorSim', 'flare', 10),
+      ch('hubble', 'HubbleSim', 'blur_on', 11),
+      ch('blackhole', 'BlackHoleSim', 'cyclone', 12)
+    ]
+  },
+  {
     id: 'advanced',
     color: '#ff7ad9',
     glow: '#ffd0f2',

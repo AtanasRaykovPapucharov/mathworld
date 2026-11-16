@@ -1,6 +1,52 @@
 // Мисии в симулациите: всяка проверява състоянието, което симулацията докладва (usePlay().report).
 // Текстовете са в i18n → play.missions.<id>.
 export const MISSIONS = {
+  // ── Светът на Звездите ──
+  PlanetScaleSim: [
+    { id: 'pl-jup', test: s => s.sent.jupiter },
+    { id: 'pl-nep', test: s => s.sent.neptune },
+    { id: 'pl-four', test: s => Object.keys(s.sent).length >= 4 }
+  ],
+  MoonPhaseSim: [
+    { id: 'mn-full', test: s => s.phase === 'full' },
+    { id: 'mn-first', test: s => s.phase === 'first' },
+    { id: 'mn-wancres', test: s => s.phase === 'wanCres' }
+  ],
+  SeasonsSim: [
+    { id: 'se-summer', test: s => s.month === 5 && s.lat === 43 },
+    { id: 'se-zenith', test: s => s.alt >= 89.9 },
+    { id: 'se-night', test: s => s.polar === 'night' }
+  ],
+  PlanetWeightSim: [
+    { id: 'we-moon', test: s => s.jumped.moon },
+    { id: 'we-jup', test: s => s.jumped.jupiter },
+    { id: 'we-pluto', test: s => s.body === 'pluto' }
+  ],
+  ParallaxSim: [
+    { id: 'px-flip', test: s => s.flips >= 1 },
+    { id: 'px-prox', test: s => Math.abs(s.d - 1.3) < 0.03 },
+    { id: 'px-far', test: s => s.d >= 10 }
+  ],
+  TransitSim: [
+    { id: 'tr-run', test: s => s.runs.length >= 1 },
+    { id: 'tr-jup', test: s => s.runs.some(k => Math.abs(k - 0.1) < 0.006) },
+    { id: 'tr-big', test: s => s.runs.some(k => k * k > 0.06) }
+  ],
+  StarColorSim: [
+    { id: 'sc-sun', test: s => Math.abs(s.T - 5800) <= 100 },
+    { id: 'sc-red', test: s => s.T < 3500 },
+    { id: 'sc-blue', test: s => s.T > 20000 }
+  ],
+  HubbleSim: [
+    { id: 'hu-home', test: s => s.homes >= 2 },
+    { id: 'hu-double', test: s => s.scale >= 2 },
+    { id: 'hu-max', test: s => s.scale >= 3.19 }
+  ],
+  BlackHoleSim: [
+    { id: 'bh-earth', test: s => s.preset === 'earth' },
+    { id: 'bh-sgr', test: s => s.preset === 'sgr' },
+    { id: 'bh-edge', test: s => s.ratio <= 1.001 }
+  ],
   // ── 1.–4. клас ──
   TenFrameSim: [
     { id: 'tf-ten', test: s => s.mode === 'add' && s.res === 10 && s.a > 0 && s.b > 0 },
