@@ -4,6 +4,7 @@ import chem from './chemistry.js'
 import extra from './extra.js'
 import shop from './shop.js'
 import prob from './prob.js'
+import sims2 from './sims2.js'
 
 const base = {
   app: {
@@ -475,6 +476,6 @@ export default {
   settings: extra.settings,
   search: extra.search,
   worlds: { ...base.worlds, chemistry: chem.world },
-  chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters },
-  sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims }
+  chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters },
+  sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims }
 }

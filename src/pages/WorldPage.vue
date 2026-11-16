@@ -30,7 +30,7 @@
             :style="{ strokeDasharray: trailLen, strokeDashoffset: trailLen * (1 - doneRatio) }" ref="trailEl" />
         </svg>
 
-        <button v-for="(c, i) in world.chapters" :key="c.id" class="node" :class="state(i)" :style="{ left: c.node.x + '%', top: c.node.y + '%', animationDelay: i * 0.12 + 's' }"
+        <button v-for="(c, i) in world.chapters" :key="c.id" class="node" :class="state(i)" :style="{ left: c.node.x + '%', top: c.node.y + '%', animationDelay: Math.min(i, 14) * 0.08 + 's' }"
           :disabled="state(i) === 'locked'" @click="go(c)">
           <span class="disc"><q-icon :name="state(i) === 'locked' ? 'lock' : c.icon" size="30px" /></span>
           <span class="grade">{{ $t('ui.grade', { n: c.grade }) }}</span>

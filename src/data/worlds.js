@@ -36,7 +36,8 @@ export const WORLDS = [
       ch('garden', 'SquareOfSumSim', 'yard', 7),
       ch('crossroads', 'SystemSim', 'call_split', 8),
       ch('fountain', 'ParabolaSim', 'water_drop', 9),
-      ch('stairs', 'SequenceSim', 'stairs', 10)
+      ch('stairs', 'SequenceSim', 'stairs', 10),
+      ch('fourier', 'FourierSim', 'waves', 11)
     ]
   },
   {
@@ -108,18 +109,27 @@ export const WORLDS = [
       ch('pressure', 'PressureSim', 'compress', 7),
       ch('springs', 'SpringSim', 'linear_scale', 7),
       ch('galileo', 'FreeFallSim', 'south', 7),
+      ch('kinematics', 'KinematicsSim', 'speed', 7),
       ch('newton', 'NewtonSim', 'local_shipping', 7),
       ch('coaster', 'EnergySim', 'roller_skating', 8),
       ch('goldberg', 'MachineSim', 'extension', 8),
       ch('pendulum', 'PendulumSim', 'av_timer', 8),
+      ch('heat', 'HeatSim', 'thermostat', 8),
       ch('ohm', 'OhmSim', 'electric_bolt', 8),
+      ch('circuits', 'CircuitSim', 'cable', 8),
       ch('coulomb', 'CoulombSim', 'bolt', 8),
       ch('collisions', 'CollisionSim', 'compare_arrows', 9),
       ch('waves', 'WaveSim', 'graphic_eq', 9),
       ch('prism', 'RefractionSim', 'flare', 9),
       ch('lens', 'LensSim', 'center_focus_strong', 9),
       ch('cannon', 'ProjectileSim', 'rocket_launch', 9),
-      ch('orbits', 'OrbitSim', 'public', 10)
+      ch('river', 'RiverSim', 'sailing', 9),
+      ch('circular', 'CircularSim', 'cyclone', 9),
+      ch('orbits', 'OrbitSim', 'public', 10),
+      ch('faraday', 'FaradaySim', 'sensors', 10),
+      ch('doppler', 'DopplerSim', 'campaign', 10),
+      ch('interference', 'InterferenceSim', 'blur_on', 10),
+      ch('spectrum', 'SpectrumSim', 'emoji_objects', 11)
     ]
   }
 ]

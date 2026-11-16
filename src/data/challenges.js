@@ -343,6 +343,56 @@ export const CHALLENGES = {
     return { type: 'number', params: { p, k }, answer: p * k, solution: `p₁V₁ = p₂V₂  →  p₂ = ${p} · ${k} = ${p * k} kPa` }
   },
 
+  // ───────── Физика 2 (по идеи от simuphysics.com) ─────────
+  kinematics (d1, d2) {
+    const v0 = d1 + 1; const a = [1, 2, 4, 2, 1, 4][d2 - 1]; const t = [2, 4, 3, 2, 6, 5][d2 - 1]
+    const s = v0 * t + (a * t * t) / 2
+    return { type: 'number', params: { v0, a, t }, answer: s, solution: `s = v₀t + at²/2 = ${v0}·${t} + ${a}·${t}²/2 = ${s} m` }
+  },
+  circuits (d1, d2) {
+    const [R1, R2] = [[6, 3], [4, 4], [12, 6], [10, 10], [20, 5], [3, 6]][d1 - 1]; const par = d2 % 2 === 0
+    const R = par ? (R1 * R2) / (R1 + R2) : R1 + R2
+    return { type: 'number', params: { R1, R2, how: par ? 't:chapters.circuits.challenge.par' : 't:chapters.circuits.challenge.ser' }, answer: R, solution: par ? `R = R₁R₂ / (R₁ + R₂) = ${R1}·${R2} / ${R1 + R2} = ${R} Ω` : `R = R₁ + R₂ = ${R1} + ${R2} = ${R} Ω` }
+  },
+  heat (d1, d2, nf = n => String(n)) {
+    const m1 = d1; const T1 = 60 + 5 * d2; const m2 = (d2 % 3) + 1; const T2 = 10 + 2 * d1
+    const T = (m1 * T1 + m2 * T2) / (m1 + m2)
+    return { type: 'number', params: { m1, T1, m2, T2 }, answer: Math.round(T * 10) / 10, tol: 0.06, solution: `T = (${m1}·${T1} + ${m2}·${T2}) / (${m1} + ${m2}) = ${nf(T, 1)} °C` }
+  },
+  river (d1, d2) {
+    const w = [20, 40, 60, 30, 50, 80][d1 - 1]; const vb = 2; const vc = [1, 2, 3, 1, 2, 3][d2 - 1]
+    const x = (vc * w) / vb
+    return { type: 'number', params: { w, vb, vc }, answer: x, solution: `t = w / v = ${w} / ${vb} = ${w / vb} s;  x = u · t = ${vc} · ${w / vb} = ${x} m` }
+  },
+  circular (d1, d2) {
+    const v = 2 * d1; const r = [1, 2, 4, 1, 2, 4][d2 - 1]; const a = (v * v) / r
+    return { type: 'number', params: { v, r }, answer: a, solution: `a = v² / r = ${v}² / ${r} = ${a} m/s²` }
+  },
+  faraday (d1, d2, nf = n => String(n)) {
+    const N = [10, 20, 50, 100, 40, 25][d1 - 1]; const dF = [0.01, 0.02, 0.05, 0.1, 0.04, 0.03][d2 - 1]; const dt = 0.5
+    const e = Math.round(((N * dF) / dt) * 1000) / 1000
+    return { type: 'number', params: { N, f: nf(dF, 2), t: nf(dt, 1) }, answer: e, tol: 0.006, solution: `ε = N · ΔΦ / Δt = ${N} · ${nf(dF, 2)} / ${nf(dt, 1)} = ${nf(e, 2)} V` }
+  },
+  doppler (d1) {
+    const [f, vs] = [[300, 40], [320, 20], [600, 40], [160, 20], [150, 40], [900, 40]][d1 - 1]
+    const ans = (f * 340) / (340 - vs)
+    return { type: 'number', params: { f, vs }, answer: ans, solution: `f′ = f · v / (v − vₛ) = ${f} · 340 / ${340 - vs} = ${ans} Hz` }
+  },
+  interference (d1, d2, nf = n => String(n)) {
+    const lam = [400, 500, 600, 450, 550, 700][d1 - 1]; const d = [0.1, 0.2, 0.25, 0.5, 0.4, 0.2][d2 - 1]; const L = 1
+    const y = (lam * L) / (d * 1000)
+    return { type: 'number', params: { l: lam, d: nf(d, 2), L }, answer: Math.round(y * 100) / 100, tol: 0.011, solution: `Δy = λL / d = ${lam}·10⁻⁹ · ${L} / (${nf(d, 2)}·10⁻³) = ${nf(y, 2)} mm` }
+  },
+  spectrum (d1, d2, nf = n => String(n)) {
+    const b = d1 % 3 + 1; const a = b + 1 + (d2 % 3)
+    const E = 13.6 * (1 / (b * b) - 1 / (a * a))
+    return { type: 'number', params: { a, b }, answer: Math.round(E * 100) / 100, tol: 0.02, solution: `ΔE = 13,6 · (1/${b}² − 1/${a}²) = ${nf(E, 2)} eV` }
+  },
+  fourier (d1, d2, nf = n => String(n)) {
+    const n = 2 * ((d1 + d2) % 6) + 3
+    return { type: 'number', params: { n }, answer: Math.round(1000 / n) / 1000, tol: 0.006, solution: `bₙ = 1/n = 1/${n} ≈ ${nf(1 / n, 3)}` }
+  },
+
   // ───────── Вероятности (по записките на Л. Цанков, гл. 1–2.1) ─────────
   coins (d1, d2, nf = n => String(n)) {
     const n = [10, 20, 50, 100, 40, 25][d1 - 1]; const m = Math.round(n * [0.3, 0.45, 0.5, 0.55, 0.6, 0.4][d2 - 1])
