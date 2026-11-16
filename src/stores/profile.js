@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { WORLDS } from 'src/data/worlds'
 import { getItem } from 'src/data/shop'
 import { useProgress } from './progress'
+import { sanitizeAvatar } from 'components/avatar/avatar'
 
 const KEY = 'atlas.profile.v1'
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } }
@@ -19,8 +20,12 @@ export const useProfile = defineStore('profile', () => {
   const spent = ref(s.spent || 0)
   const jokersUsed = ref(s.jokersUsed || 0)
   const since = ref(s.since || Date.now())
-  watch([name, avatar, owned, spent, jokersUsed], () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ name: name.value, avatar: avatar.value, owned: owned.value, spent: spent.value, jokersUsed: jokersUsed.value, since: since.value })) } catch (e) { /* ignore */ }
+  // лицето на играча: { kind: 'built', config } или { kind: 'image', src }; null → лице по подразбиране от името
+  const face = ref(sanitizeAvatar(s.face, s.name || 'mathworld'))
+  const seed = computed(() => name.value || 'mathworld')
+  const recent = ref(Array.isArray(s.recent) ? s.recent.slice(0, 5) : []) // [{ w, c }] — за Раницата
+  watch([name, avatar, owned, spent, jokersUsed, face, recent], () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ name: name.value, avatar: avatar.value, owned: owned.value, spent: spent.value, jokersUsed: jokersUsed.value, since: since.value, face: face.value, recent: recent.value })) } catch (e) { /* ignore */ }
   }, { deep: true })
 
   const progress = useProgress()
@@ -45,7 +50,15 @@ export const useProfile = defineStore('profile', () => {
     jokersUsed.value++
     return true
   }
-  function reset () { name.value = ''; avatar.value = 'nula-gold'; owned.value = { 'nula-gold': 1 }; spent.value = 0; jokersUsed.value = 0 }
+  /** Записва лице от редактора; връща false, ако не е валидно (напр. твърде голяма снимка). */
+  function setFace (draft) {
+    const clean = sanitizeAvatar(draft, seed.value)
+    if (!clean) return false
+    face.value = clean
+    return true
+  }
+  function visit (w, c) { recent.value = [{ w, c }, ...recent.value.filter(x => x.c !== c)].slice(0, 5) }
+  function reset () { recent.value = []; face.value = null; name.value = ''; avatar.value = 'nula-gold'; owned.value = { 'nula-gold': 1 }; spent.value = 0; jokersUsed.value = 0 }
 
-  return { name, avatar, owned, spent, jokersUsed, since, earned, diamonds, worldsDone, avatarColor, has, buy, useJoker, reset }
+  return { name, avatar, face, seed, setFace, recent, visit, owned, spent, jokersUsed, since, earned, diamonds, worldsDone, avatarColor, has, buy, useJoker, reset }
 })

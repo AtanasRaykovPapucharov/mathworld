@@ -7,7 +7,7 @@ function load () { try { return JSON.parse(localStorage.getItem(KEY)) || {} } ca
 /** Настройки: звук, музика, анимации. */
 export const useSettings = defineStore('settings', () => {
   const s = load()
-  const volume = ref(s.volume ?? 0.6) // 0..1
+  const volume = ref(s.volume ?? 0.3) // 0..1
   const sfx = ref(s.sfx ?? true) // звукови ефекти
   const music = ref(s.music ?? false) // тиха фонова музика
   const clicks = ref(s.clicks ?? true) // звук при натискане на бутони

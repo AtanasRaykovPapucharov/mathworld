@@ -11,8 +11,7 @@ function initialLocale () {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (saved && messages[saved]) return saved
   } catch (e) { /* storage blocked */ }
-  const nav = (navigator.language || 'bg').slice(0, 2)
-  return nav === 'en' ? 'en' : 'bg'
+  return 'bg' // по подразбиране винаги български; изборът се пази в localStorage
 }
 
 export const i18n = createI18n({

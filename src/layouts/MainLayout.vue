@@ -1,28 +1,25 @@
 <template>
-  <q-layout view="hHh lpR fFf">
+  <q-layout view="hHh Lpr fFf">
     <StarField />
     <q-header class="topbar">
       <q-toolbar class="q-px-md">
+        <q-btn flat round dense :icon="drawer ? 'menu_open' : 'menu'" class="q-mr-sm" :aria-label="$t('nav.menu')" @click="drawer = !drawer">
+          <q-tooltip>{{ $t('nav.menu') }}</q-tooltip>
+        </q-btn>
         <router-link :to="{ name: progress.prologueSeen ? 'atlas' : 'cover' }" class="brand row items-center no-wrap">
-          <NulaOrb :size="34" still />
+          <img src="favicon.svg" class="logo" width="34" height="34" alt="" />
           <span class="font-title q-ml-sm gt-xs">{{ $t('app.title') }}</span>
         </router-link>
         <q-space />
 
         <q-btn flat round dense icon="search" class="q-mr-xs" @click="searchOpen = true"><q-tooltip>{{ $t('search.title') }} (Ctrl+K)</q-tooltip></q-btn>
-        <q-btn flat no-caps rounded class="q-mr-xs" :to="{ name: 'cover' }" icon="home" :label="$q.screen.gt.sm ? $t('nav.home') : ''" />
-        <q-btn flat no-caps rounded class="q-mr-xs" :to="{ name: 'atlas' }" icon="map" :label="$q.screen.gt.sm ? $t('nav.atlas') : ''" />
-        <q-btn flat no-caps rounded class="q-mr-xs" :to="{ name: 'path' }" icon="route" :label="$q.screen.gt.sm ? $t('nav.path') : ''" />
-        <q-btn flat no-caps rounded class="q-mr-sm" :to="{ name: 'lab' }" icon="science" :label="$q.screen.gt.sm ? $t('nav.lab') : ''" />
-
-        <q-btn flat no-caps rounded class="q-mr-xs" :to="{ name: 'shop' }" icon="storefront" :label="$q.screen.gt.md ? $t('nav.shop') : ''" />
         <router-link :to="{ name: 'shop' }" class="crystals row items-center no-wrap q-mr-sm">
           <q-icon name="diamond" color="accent" size="20px" />
           <span class="q-ml-xs text-weight-bold">{{ profile.diamonds }}</span>
           <q-tooltip>{{ $t('nav.diamonds') }} · {{ $t('nav.crystals') }}: {{ progress.crystals }}/{{ progress.totalCrystals }}</q-tooltip>
         </router-link>
         <q-btn flat round dense :to="{ name: 'profile' }" class="q-mr-sm">
-          <NulaOrb :size="30" still />
+          <UserAvatar :size="32" :alt="$t('nav.profile')" />
           <q-tooltip>{{ $t('nav.profile') }}</q-tooltip>
         </q-btn>
 
@@ -79,6 +76,48 @@
       </q-toolbar>
     </q-header>
 
+    <q-drawer v-model="drawer" side="left" show-if-above :width="248" :breakpoint="1024" class="side-nav">
+      <nav class="column no-wrap full-height q-py-md">
+        <q-list class="q-px-sm">
+          <q-item v-for="l in links.filter(x => !x.owned || profile.has(x.owned))" :key="l.name" clickable v-ripple :to="{ name: l.name }" exact active-class="nav-active" class="nav-item">
+            <q-item-section avatar><q-icon :name="l.icon" /></q-item-section>
+            <q-item-section>{{ $t(l.label) }}</q-item-section>
+          </q-item>
+        </q-list>
+        <q-separator dark class="q-my-md q-mx-md" />
+        <div class="text-overline text-faint q-px-lg">{{ $t('nav.worlds') }}</div>
+        <q-list dense class="q-px-sm">
+          <q-item v-for="w in PLAYABLE_WORLDS" :key="w.id" clickable v-ripple :to="{ name: 'world', params: { worldId: w.id } }" active-class="nav-active" class="nav-item">
+            <q-item-section avatar><q-icon :name="w.icon" :style="{ color: w.color }" size="20px" /></q-item-section>
+            <q-item-section>{{ $t(`worlds.${w.id}.name`) }}</q-item-section>
+            <q-item-section side class="text-faint" style="font-size:.75rem">{{ progress.worldProgress(w.id).done }}/{{ w.chapters.length }}</q-item-section>
+          </q-item>
+        </q-list>
+        <!-- помагала от Магазина: компас, глобус, раница -->
+        <template v-if="profile.has('compass') || profile.has('globe') || (profile.has('backpack') && recentChapters.length)">
+          <q-separator dark class="q-my-md q-mx-md" />
+          <div class="text-overline text-faint q-px-lg">{{ $t('shop.tools') }}</div>
+          <q-list dense class="q-px-sm">
+            <q-item v-if="profile.has('compass') && nextChapter" clickable v-ripple class="nav-item" @click="goChapter(nextChapter)">
+              <q-item-section avatar><q-icon name="edit_location_alt" color="deep-purple-2" size="20px" /></q-item-section>
+              <q-item-section><q-item-label>{{ $t('shop.next') }}</q-item-label><q-item-label caption class="text-faint ellipsis">{{ $t(`chapters.${nextChapter.id}.title`) }}</q-item-label></q-item-section>
+            </q-item>
+            <q-item v-if="profile.has('globe')" clickable v-ripple class="nav-item" @click="randomChapter">
+              <q-item-section avatar><q-icon name="public" color="light-blue-3" size="20px" /></q-item-section>
+              <q-item-section>{{ $t('shop.random') }}</q-item-section>
+            </q-item>
+            <template v-if="profile.has('backpack') && recentChapters.length">
+              <q-item-label header class="q-px-md q-py-xs text-faint"><q-icon name="backpack" class="q-mr-xs" />{{ $t('shop.recent') }}</q-item-label>
+              <q-item v-for="c in recentChapters" :key="c.id" clickable v-ripple class="nav-item" @click="goChapter(c)">
+                <q-item-section avatar><q-icon :name="c.icon" :style="{ color: c.color }" size="18px" /></q-item-section>
+                <q-item-section class="ellipsis">{{ $t(`chapters.${c.id}.title`) }}</q-item-section>
+              </q-item>
+            </template>
+          </q-list>
+        </template>
+      </nav>
+    </q-drawer>
+
     <SearchDialog v-model="searchOpen" />
     <q-page-container>
       <router-view v-slot="{ Component, route }">
@@ -99,10 +138,11 @@ import { useProgress } from 'stores/progress'
 import { useSettings } from 'stores/settings'
 import { useProfile } from 'stores/profile'
 import { initSound, sfx } from 'src/composables/sound'
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, computed } from 'vue'
 import StarField from 'components/ui/StarField.vue'
-import NulaOrb from 'components/ui/NulaOrb.vue'
+import UserAvatar from 'components/avatar/UserAvatar.vue'
 import SearchDialog from 'components/ui/SearchDialog.vue'
+import { PLAYABLE_WORLDS, ALL_CHAPTERS } from 'src/data/worlds'
 
 const { locale, t } = useI18n()
 const $q = useQuasar()
@@ -111,6 +151,27 @@ const progress = useProgress()
 const settings = useSettings()
 const profile = useProfile()
 const searchOpen = ref(false)
+const drawer = ref(false)
+// компас: следващата незавършена (и отключена) глава по Учебния път
+const PATH = [...ALL_CHAPTERS].sort((a, b) => a.grade - b.grade)
+const colorOf = w => PLAYABLE_WORLDS.find(x => x.id === w)?.color
+const nextChapter = computed(() => PATH.find(c => !progress.isDone(c.id) && progress.isUnlocked(c.worldId, c.index)))
+const recentChapters = computed(() => profile.recent.map(r => ALL_CHAPTERS.find(c => c.id === r.c)).filter(Boolean).map(c => ({ ...c, color: colorOf(c.worldId) })))
+function goChapter (c) { sfx('whoosh'); router.push({ name: 'chapter', params: { worldId: c.worldId, chapterId: c.id } }) }
+// глобус: случайна отключена глава
+function randomChapter () {
+  const open = ALL_CHAPTERS.filter(c => progress.isUnlocked(c.worldId, c.index))
+  goChapter(open[Math.floor(Math.random() * open.length)])
+}
+const links = [
+  { name: 'cover', icon: 'home', label: 'nav.home' },
+  { name: 'atlas', icon: 'map', label: 'nav.atlas' },
+  { name: 'path', icon: 'route', label: 'nav.path' },
+  { name: 'lab', icon: 'science', label: 'nav.lab' },
+  { name: 'shop', icon: 'storefront', label: 'nav.shop' },
+  { name: 'formulas', icon: 'menu_book', label: 'nav.formulas', owned: 'formulas' },
+  { name: 'profile', icon: 'person', label: 'nav.profile' }
+]
 let lastVol = 0.6
 function toggleMute () { if (settings.volume > 0) { lastVol = settings.volume; settings.volume = 0 } else settings.volume = lastVol || 0.6 }
 onMounted(() => initSound(settings))
@@ -126,6 +187,13 @@ function confirmReset () {
 .brand { color: var(--gold-hi); text-decoration: none; font-size: 1.2rem; }
 .crystals { text-decoration: none; color: inherit; padding: 4px 12px; border-radius: 999px; background: rgba(245,196,81,.08); border: 1px solid rgba(245,196,81,.2); }
 .lang { border: 1px solid rgba(255,255,255,.12); }
+.logo { display: block; border-radius: 9px; filter: drop-shadow(0 0 8px rgba(245, 196, 81, .35)); transition: transform .4s var(--ease-spring, ease); }
+.brand:hover .logo { transform: rotate(-12deg) scale(1.06); }
+.side-nav { background: rgba(11, 13, 34, .82); backdrop-filter: blur(12px); border-right: 1px solid var(--line); }
+.nav-item { border-radius: 12px; margin-bottom: 2px; color: var(--ink-soft); font-weight: 700; }
+.q-list--dense .nav-item { font-size: .9rem; line-height: 1.2; }
+.nav-item :deep(.q-item__section--avatar) { min-width: 40px; }
+.nav-active { color: var(--gold-hi); background: rgba(245,196,81,.1); box-shadow: inset 3px 0 0 var(--gold); }
 :deep(.q-page-container) { position: relative; z-index: 1; }
 .page-enter-active, .page-leave-active { transition: opacity .35s, transform .35s var(--ease-out); }
 .page-enter-from { opacity: 0; transform: translateY(14px); }

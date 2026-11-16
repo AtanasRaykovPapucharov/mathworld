@@ -2,7 +2,12 @@
   <q-page>
     <div class="page-wrap">
       <div class="glass hero row items-center q-pa-lg q-mb-lg">
-        <NulaOrb :size="110" mood="happy" />
+        <button type="button" class="face-btn" :aria-label="$t('avatar.edit')" @click="editFace = true">
+          <UserAvatar :size="110" :alt="$t('avatar.preview')" />
+          <span class="face-edit"><q-icon name="edit" size="18px" /></span>
+          <q-tooltip>{{ $t('avatar.edit') }}</q-tooltip>
+        </button>
+        <AvatarBuilder v-model="editFace" />
         <div class="col q-ml-lg">
           <div class="text-overline text-gold">{{ $t('profile.kicker') }}</div>
           <q-input v-model="profile.name" dark borderless :placeholder="$t('profile.namePh')" class="name" maxlength="24" />
@@ -70,15 +75,19 @@ import { useProgress } from 'stores/progress'
 import { useProfile } from 'stores/profile'
 import NulaOrb from 'components/ui/NulaOrb.vue'
 import BookDialog from 'components/ui/BookDialog.vue'
+import UserAvatar from 'components/avatar/UserAvatar.vue'
+import AvatarBuilder from 'components/avatar/AvatarBuilder.vue'
 
 const { t, locale } = useI18n(); const router = useRouter(); const $q = useQuasar()
 const progress = useProgress(); const profile = useProfile()
 const bag = computed(() => SHOP.filter(i => profile.has(i.id)))
-const bookOpen = ref(false); const bookId = ref('')
+const bookOpen = ref(false); const bookId = ref(''); const editFace = ref(false)
 function actionLabel (it) {
   if (it.effect === 'book') return t('shop.read')
   if (it.effect === 'avatar') return profile.avatar === it.id ? t('shop.wearing') : t('shop.wear')
   if (it.effect === 'formulas') return t('shop.open')
+  if (['next', 'random', 'recent'].includes(it.effect)) return t('shop.inMenu')
+  if (it.effect === 'peek') return t('shop.onMap')
   if (it.effect) return t('shop.inChallenges')
   return t('shop.collect')
 }
@@ -104,6 +113,11 @@ const achievements = computed(() => [
 
 <style scoped>
 .hero { flex-wrap: wrap; gap: 16px; }
+.face-btn { position: relative; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; transition: transform .3s var(--ease-spring, ease); }
+.face-btn:hover, .face-btn:focus-visible { transform: scale(1.04); outline: none; }
+.face-btn:focus-visible :deep(.user-avatar) { box-shadow: 0 0 0 3px var(--gold); }
+.face-edit { position: absolute; right: 2px; bottom: 2px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--gold); color: #141731; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
 .name :deep(input) { font-family: 'Philosopher', serif; font-size: 2rem; font-weight: 700; color: var(--gold-hi); }
 .stat { display: flex; flex-direction: column; align-items: center; min-width: 90px; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.04); }
 .stat b { font-size: 1.3rem; } .stat span { font-size: .72rem; color: var(--ink-faint); text-align: center; }

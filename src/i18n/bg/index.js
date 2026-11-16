@@ -5,6 +5,12 @@ import extra from './extra.js'
 import shop from './shop.js'
 import prob from './prob.js'
 import sims2 from './sims2.js'
+import g12 from './grade12.js'
+import quantum from './quantum.js'
+import curious from './curious.js'
+import avatar from './avatar.js'
+import math2 from './math2.js'
+import essence from './essence.js'
 
 const base = {
   app: {
@@ -58,7 +64,7 @@ const base = {
   atlas: {
     kicker: 'Великият Атлас',
     title: 'Избери свят',
-    intro: 'Шест острова чакат да бъдат върнати от мъглата: Числата, Алгебрата, Геометрията, Данните и Шанса, Физиката и Химията. Започни откъдето искаш — или следвай Учебния път.',
+    intro: 'Седем острова чакат да бъдат върнати от мъглата. Около Физиката в центъра, по посока на часовниковата стрелка: Върхът на Знанието (12. клас), Алгебрата, Геометрията, Химията, Данните и Шанса и Числата. Започни откъдето искаш — или следвай Учебния път.',
     soon: 'скоро…',
     progress: '{done} от {total} кристала'
   },
@@ -475,7 +481,10 @@ export default {
   formulas: shop.formulas,
   settings: extra.settings,
   search: extra.search,
-  worlds: { ...base.worlds, chemistry: chem.world },
-  chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters },
-  sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims }
+  curious: { ...curious, chapters: { ...curious.chapters, ...math2.curious } },
+  avatar,
+  essence,
+  worlds: { ...base.worlds, chemistry: chem.world, advanced: g12.world },
+  chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters },
+  sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims, ...g12.sims, ...quantum.sims, ...math2.sims }
 }

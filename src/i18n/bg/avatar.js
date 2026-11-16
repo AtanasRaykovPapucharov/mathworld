@@ -1,0 +1,35 @@
+// Редактор на аватара. Символите { } @ $ | са специални.
+export default {
+  title: 'Твоят аватар',
+  edit: 'Промени аватара',
+  preview: 'Преглед на аватара',
+  sizes: 'Така изглежда в менюто',
+  surprise: 'Изненадай ме',
+  undo: 'Назад',
+  download: 'Изтегли PNG',
+  upload: 'Качи снимка',
+  removePhoto: 'Махни снимката',
+  reset: 'Започни отначало',
+  photoNote: 'Ползваш снимка. Избери част вдясно, за да се върнеш към сглобеното лице.',
+  builtNote: 'Сглоби лице от частите вдясно. Зарчето до всяка част избира случайно.',
+  save: 'Запази',
+  cancel: 'Отказ',
+  saved: 'Аватарът е запазен!',
+  badImage: 'Тази картинка не става — опитай PNG, JPEG или WebP.',
+  downloadFailed: 'Не успях да изтегля картинката.',
+  colorN: 'Цвят {n}',
+  rollPart: 'Случайно: {part}',
+  groups: { skin: 'Кожа', hair: 'Коса', eyes: 'Очи', face: 'Лице', accessory: 'Аксесоари', clothes: 'Дрехи и фон' },
+  parts: { skin: 'Кожа', hair: 'Прическа', hairColor: 'Цвят', eyes: 'Поглед', eyeColor: 'Цвят', nose: 'Нос', mouth: 'Уста', brows: 'Вежди', browColor: 'Цвят на веждите', headwear: 'Шапка', eyewear: 'Очила', ears: 'Уши', extras: 'Още', shirt: 'Блуза', background: 'Фон' },
+  options: {
+    hair: { short: 'Къса', wave: 'Вълниста', long: 'Дълга', curly: 'Къдрава', bun: 'Кок', bald: 'Без коса' },
+    eyes: { calm: 'Спокоен', bright: 'Ясен', focus: 'Съсредоточен', wink: 'Намигване' },
+    nose: { soft: 'Мек', round: 'Кръгъл', sharp: 'Остър' },
+    mouth: { smile: 'Усмивка', grin: 'Широка усмивка', line: 'Сериозна', open: 'Изненада' },
+    brows: { soft: 'Меки', straight: 'Прави', thick: 'Гъсти', raised: 'Повдигната', worried: 'Загрижени', none: 'Без' },
+    headwear: { none: 'Без', cap: 'Шапка с козирка', capBack: 'Козирка назад', beanie: 'Зимна шапка', bandana: 'Кърпа', headband: 'Лента', hat: 'Шапка', beret: 'Барета', flower: 'Цвете' },
+    eyewear: { none: 'Без', glasses: 'Очила', round: 'Кръгли', shades: 'Слънчеви' },
+    ears: { none: 'Без', headphones: 'Слушалки', studs: 'Обеци', hoops: 'Халки', oneHoop: 'Една халка' },
+    extras: { none: 'Без', stars: 'Звезди', freckles: 'Лунички', pi: 'Значка π', scarf: 'Шал' }
+  }
+}

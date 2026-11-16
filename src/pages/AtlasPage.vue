@@ -8,7 +8,7 @@
       </div>
 
       <div class="map glass">
-        <svg viewBox="0 0 1000 640" class="sim-svg atlas-svg" role="img" :aria-label="$t('atlas.title')">
+        <svg viewBox="0 0 1000 745" class="sim-svg atlas-svg" role="img" :aria-label="$t('atlas.title')">
           <defs>
             <radialGradient id="sea" cx="50%" cy="45%" r="75%">
               <stop offset="0" stop-color="#1b2a63" /><stop offset="1" stop-color="#0d1233" />
@@ -16,18 +16,22 @@
             <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18" /></filter>
             <filter id="fog" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22" /></filter>
           </defs>
-          <rect width="1000" height="640" fill="url(#sea)" />
+          <rect width="1000" height="745" fill="url(#sea)" />
 
           <!-- вълни -->
           <g class="waves" stroke="#62b6ff" stroke-opacity=".18" fill="none" stroke-width="2" stroke-linecap="round">
-            <path v-for="i in 9" :key="i" :d="`M${(i * 137) % 900 + 20} ${(i * 71) % 520 + 40} q 14 -8 28 0 t 28 0`" :style="{ animationDelay: i * 0.4 + 's' }" />
+            <path v-for="i in 9" :key="i" :d="`M${(i * 137) % 900 + 20} ${(i * 71) % 600 + 40} q 14 -8 28 0 t 28 0`" :style="{ animationDelay: i * 0.4 + 's' }" />
           </g>
 
           <!-- връзки: Физиката е в центъра и е свързана с всички светове -->
           <g class="links">
             <path v-for="l in links" :key="l.id" :id="'link-' + l.id" :d="l.d" :stroke="l.color" stroke-opacity=".55" stroke-width="3" fill="none" stroke-dasharray="2 12" stroke-linecap="round" class="route" />
-            <circle v-for="l in links" :key="'p' + l.id" r="5" :fill="l.color" class="spark">
+            <!-- искри в двете посоки: към Физиката и обратно към света -->
+            <circle v-for="l in links" :key="'in' + l.id" r="5" :fill="l.color" class="spark">
               <animateMotion :dur="l.dur + 's'" repeatCount="indefinite" :path="l.d" keyPoints="1;0" keyTimes="0;1" calcMode="linear" />
+            </circle>
+            <circle v-for="l in links" :key="'out' + l.id" r="4.5" :fill="l.glow" class="spark">
+              <animateMotion :dur="l.dur + 's'" :begin="-(l.dur / 2) + 's'" repeatCount="indefinite" :path="l.d" keyPoints="0;1" keyTimes="0;1" calcMode="linear" />
             </circle>
           </g>
           <!-- острови -->
@@ -39,11 +43,11 @@
             <path :d="blobPath(w.island.x - 8, w.island.y - 8, w.island.r * 0.62, w.island.seed + 3)" fill="#fff" opacity=".16" />
             <!-- прогрес: колко кристала -->
             <g v-if="!w.locked">
-              <circle v-for="(c, i) in w.chapters" :key="c.id" :cx="w.island.x + (i - (w.chapters.length - 1) / 2) * Math.min(22, (w.island.r * 1.5) / w.chapters.length)" :cy="w.island.y + w.island.r * 0.42" :r="Math.min(6, (w.island.r * 0.6) / w.chapters.length)"
+              <circle v-for="(c, i) in w.chapters" :key="c.id" v-bind="dot(w, i)"
                 :fill="progress.isDone(c.id) ? '#fff' : 'rgba(0,0,0,.25)'" :stroke="progress.isDone(c.id) ? w.glow : 'rgba(255,255,255,.3)'" stroke-width="2" />
             </g>
             <!-- символи -->
-            <g class="glyphs" fill="#141731" fill-opacity=".55" font-family="Philosopher" font-weight="700">
+            <g class="glyphs" :transform="`translate(0 ${-w.island.r * 0.17})`" fill="#141731" fill-opacity=".55" font-family="Philosopher" font-weight="700">
               <template v-if="w.id === 'numbers'">
                 <text :x="w.island.x - 55" :y="w.island.y - 5" font-size="40">1</text>
                 <text :x="w.island.x - 10" :y="w.island.y - 25" font-size="34">½</text>
@@ -66,6 +70,11 @@
               <template v-else-if="w.id === 'chemistry'">
                 <path :d="`M${w.island.x - 30} ${w.island.y - 36} h20 v18 l18 30 a6 6 0 0 1 -5 9 h-46 a6 6 0 0 1 -5 -9 l18 -30 z`" fill="none" stroke="#141731" stroke-opacity=".55" stroke-width="4" />
                 <text :x="w.island.x + 14" :y="w.island.y + 16" font-size="26">H₂O</text>
+              </template>
+              <template v-else-if="w.id === 'advanced'">
+                <text :x="w.island.x - 38" :y="w.island.y + 8" font-size="50" font-style="italic">∫</text>
+                <text :x="w.island.x - 6" :y="w.island.y - 4" font-size="30" font-style="italic">ħ</text>
+                <text :x="w.island.x + 20" :y="w.island.y + 14" font-size="30" font-style="italic">ψ</text>
               </template>
               <template v-else>
                 <path :d="`M${w.island.x + 4} ${w.island.y - 40} l-26 40 h20 l-10 34 l30 -44 h-20 z`" />
@@ -110,12 +119,32 @@ import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { WORLDS } from 'src/data/worlds'
 import { useProgress } from 'stores/progress'
-import { blobPath } from 'src/composables/svg'
+import { blobPath, blobPoints, insideWithMargin } from 'src/composables/svg'
 
 const router = useRouter()
 const $q = useQuasar()
 const { t } = useI18n()
 const progress = useProgress()
+
+// Точките-задачи: подреждат се на два реда в долната част на острова и се проверява,
+// че всяка точка (с поле около нея) е изцяло вътре в контура. Ако не се събират — точките се смаляват.
+const DOT_LAYOUT = Object.fromEntries(WORLDS.map(w => {
+  const { x, y, r, seed } = w.island; const poly = blobPoints(x, y, r, seed)
+  const n = w.chapters.length; const half = Math.ceil(n / 2)
+  for (let dr = 6; dr >= 2.5; dr -= 0.25) {
+    const gap = dr * 2 + 3.5
+    for (let off = 0.16; off <= 0.34; off += 0.02) {
+      const pos = []
+      for (let i = 0; i < n; i++) {
+        const row = i < half ? 0 : 1; const inRow = row ? n - half : half; const k = row ? i - half : i
+        pos.push({ cx: x + (k - (inRow - 1) / 2) * gap, cy: y + r * off + row * (dr * 2 + 4), r: dr })
+      }
+      if (pos.every(p => insideWithMargin(poly, p.cx, p.cy, p.r + 4))) return [w.id, pos]
+    }
+  }
+  return [w.id, Array.from({ length: n }, (_, i) => ({ cx: x + (i - (n - 1) / 2) * 6, cy: y + r * 0.2, r: 2.5 }))]
+}))
+const dot = (w, i) => DOT_LAYOUT[w.id][i]
 
 // Връзки от центъра (Физиката) към всеки друг свят — леко извити.
 const hub = WORLDS.find(w => w.id === 'physics')
@@ -123,7 +152,7 @@ const links = WORLDS.filter(w => w !== hub).map((w, i) => {
   const x0 = hub.island.x; const y0 = hub.island.y; const x1 = w.island.x; const y1 = w.island.y
   const mx = (x0 + x1) / 2; const my = (y0 + y1) / 2; const nx = -(y1 - y0); const ny = x1 - x0; const L = Math.hypot(nx, ny) || 1
   const k = (i % 2 ? 1 : -1) * 40
-  return { id: w.id, color: w.color, dur: 3 + i * 0.6, d: `M${x0},${y0} Q${mx + (nx / L) * k},${my + (ny / L) * k} ${x1},${y1}` }
+  return { id: w.id, color: w.color, glow: w.glow, dur: 3 + i * 0.6, d: `M${x0},${y0} Q${mx + (nx / L) * k},${my + (ny / L) * k} ${x1},${y1}` }
 })
 
 function open (w) {
@@ -134,7 +163,7 @@ function open (w) {
 
 <style scoped>
 .map { overflow: hidden; padding: 0; }
-.atlas-svg { aspect-ratio: 1000 / 640; }
+.atlas-svg { aspect-ratio: 1000 / 745; }
 .spark { filter: drop-shadow(0 0 6px currentColor); opacity: .9; }
 .island { cursor: pointer; transition: transform .45s var(--ease-spring), filter .3s; transform-box: fill-box; transform-origin: center; outline: none; }
 .island:hover, .island:focus-visible { transform: translateY(-8px) scale(1.03); filter: drop-shadow(0 0 18px rgba(255,231,163,.35)); }

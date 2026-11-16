@@ -8,7 +8,8 @@
           <h2>{{ $t(`worlds.${world.id}.name`) }}</h2>
         </div>
       </div>
-      <p class="text-soft q-mb-lg" style="max-width:720px">{{ $t(`worlds.${world.id}.desc`) }}</p>
+      <p class="text-soft q-mb-md" style="max-width:720px">{{ $t(`worlds.${world.id}.desc`) }}</p>
+      <CuriosityCard class="q-mb-lg" :kicker="$t('curious.worldKicker')" :text="$t(`curious.worlds.${world.id}`)" :color="world.color" icon="history_edu" />
 
       <!-- Карта на света -->
       <div class="world-map glass" :style="{ '--wc': world.color, '--wg': world.glow, aspectRatio: `1000 / ${H}` }">
@@ -30,8 +31,8 @@
             :style="{ strokeDasharray: trailLen, strokeDashoffset: trailLen * (1 - doneRatio) }" ref="trailEl" />
         </svg>
 
-        <button v-for="(c, i) in world.chapters" :key="c.id" class="node" :class="state(i)" :style="{ left: c.node.x + '%', top: c.node.y + '%', animationDelay: Math.min(i, 14) * 0.08 + 's' }"
-          :disabled="state(i) === 'locked'" @click="go(c)">
+        <button v-for="(c, i) in world.chapters" :key="c.id" class="node" :class="[state(i), { peek: state(i) === 'locked' && canPeek }]" :style="{ left: c.node.x + '%', top: c.node.y + '%', animationDelay: Math.min(i, 14) * 0.08 + 's' }"
+          :disabled="state(i) === 'locked' && !canPeek" @click="go(c, i)">
           <span class="disc"><q-icon :name="state(i) === 'locked' ? 'lock' : c.icon" size="30px" /></span>
           <span class="grade">{{ $t('ui.grade', { n: c.grade }) }}</span>
           <span class="label">{{ i + 1 }}. {{ $t(`chapters.${c.id}.title`) }}</span>
@@ -44,12 +45,13 @@
       <!-- Списък с глави -->
       <div class="row q-col-gutter-md q-mt-md">
         <div v-for="(c, i) in world.chapters" :key="c.id" class="col-12 col-md-6">
-          <div class="glass chapter-card q-pa-md row no-wrap items-center" :class="state(i)" @click="state(i) !== 'locked' && go(c)">
+          <div class="glass chapter-card q-pa-md row no-wrap items-center" :class="[state(i), { peek: state(i) === 'locked' && canPeek }]" @click="go(c, i)">
             <div class="num font-title">{{ i + 1 }}</div>
             <div class="col q-ml-md">
               <div class="text-weight-bold">{{ $t(`chapters.${c.id}.title`) }}</div>
               <div class="text-soft" style="font-size:.92rem"><q-badge outline :style="{ color: world.color }" class="q-mr-xs">{{ $t('ui.grade', { n: c.grade }) }}</q-badge> {{ $t(`chapters.${c.id}.idea.title`) }} · <span class="text-gold">{{ $t(`chapters.${c.id}.idea.formula`) }}</span></div>
             </div>
+            <q-icon v-if="state(i) === 'locked' && canPeek" name="satellite_alt" size="24px" color="light-blue-2" class="q-mr-sm"><q-tooltip>{{ $t('shop.peek') }}</q-tooltip></q-icon>
             <q-icon :name="state(i) === 'done' ? 'diamond' : state(i) === 'locked' ? 'lock' : 'play_circle'" size="28px"
               :style="{ color: state(i) === 'locked' ? '#555a8a' : world.color }" />
           </div>
@@ -64,7 +66,9 @@ import { computed, ref, onMounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { getWorld } from 'src/data/worlds'
 import { useProgress } from 'stores/progress'
+import { useProfile } from 'stores/profile'
 import { blobPath } from 'src/composables/svg'
+import CuriosityCard from 'components/ui/CuriosityCard.vue'
 
 const props = defineProps({ worldId: String })
 const router = useRouter()
@@ -78,6 +82,7 @@ const GLYPHS = {
   geometry: ['△', '○', 'π', '∠', '90°', '□', 'a²', '⊥', 'r'],
   chance: ['⚄', '%', '½', '⚂', 'P', '∑', '⚀', 'n!', '≈'],
   physics: ['g', 'F', 'm·a', 'v', 'E', 'Ω', 'λ', 'N', 'J'],
+  advanced: ['∫', 'dx', 'ħ', 'ψ', 'i', 'e', 'γ', '∞', 'det'],
   chemistry: ['H₂O', 'pH', 'Na⁺', 'O₂', 'mol', 'Cl⁻', 'CO₂', 'e⁻', '⚗']
 }
 const glyphs = computed(() => GLYPHS[props.worldId] || [])
@@ -119,7 +124,13 @@ function state (i) {
   if (progress.isDone(c.id)) return 'done'
   return progress.isUnlocked(world.value.id, i) ? 'open' : 'locked'
 }
-function go (c) { router.push({ name: 'chapter', params: { worldId: world.value.id, chapterId: c.id } }) }
+// телескоп от Магазина: заключените глави могат да се разгледат в Лабораторията (без изпитание и кристал)
+const profile = useProfile()
+const canPeek = computed(() => profile.has('telescope'))
+function go (c, i) {
+  if (state(i) === 'locked') { if (canPeek.value) router.push({ name: 'lab', query: { sim: c.id } }); return }
+  router.push({ name: 'chapter', params: { worldId: world.value.id, chapterId: c.id } })
+}
 </script>
 
 <style scoped>
@@ -142,6 +153,7 @@ function go (c) { router.push({ name: 'chapter', params: { worldId: world.value.
 .chapter-card { cursor: pointer; transition: transform .3s var(--ease-spring), border-color .3s; }
 .chapter-card:hover { transform: translateY(-3px); border-color: rgba(245,196,81,.4); }
 .chapter-card.locked { opacity: .5; cursor: not-allowed; }
+.chapter-card.locked.peek, .node.locked.peek { cursor: zoom-in; opacity: .8; }
 .num { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem; background: rgba(255,255,255,.06); }
 @keyframes ring { 0% { box-shadow: 0 0 0 0 var(--wc) } 70% { box-shadow: 0 0 0 18px transparent } 100% { box-shadow: 0 0 0 0 transparent } }
 @keyframes bob { from { transform: translateY(0) } to { transform: translateY(-16px) } }

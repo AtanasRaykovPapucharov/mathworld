@@ -10,7 +10,7 @@ export const WORLDS = [
     color: '#f5c451',
     glow: '#ffe7a3',
     icon: 'tag',
-    island: { x: 180, y: 430, r: 115, seed: 3 },
+    island: { x: 235, y: 210, r: 105, seed: 3 },
     chapters: [
       ch('abacus', 'PlaceValueSim', 'grid_view', 1),
       ch('orchard', 'MultiplicationSim', 'park', 2),
@@ -29,14 +29,16 @@ export const WORLDS = [
     color: '#9d8cff',
     glow: '#d4ccff',
     icon: 'functions',
-    island: { x: 235, y: 150, r: 105, seed: 11 },
+    island: { x: 765, y: 210, r: 100, seed: 11 },
     chapters: [
       ch('scales', 'BalanceSim', 'balance', 7),
       ch('machine', 'LinearFunctionSim', 'precision_manufacturing', 7),
       ch('garden', 'SquareOfSumSim', 'yard', 7),
       ch('crossroads', 'SystemSim', 'call_split', 8),
       ch('fountain', 'ParabolaSim', 'water_drop', 9),
+      ch('transform', 'GraphTransformSim', 'open_with', 9),
       ch('stairs', 'SequenceSim', 'stairs', 10),
+      ch('explog', 'ExpLogSim', 'trending_up', 11),
       ch('fourier', 'FourierSim', 'waves', 11)
     ]
   },
@@ -45,11 +47,11 @@ export const WORLDS = [
     color: '#3dd6c6',
     glow: '#b5fff6',
     icon: 'change_history',
-    island: { x: 815, y: 430, r: 115, seed: 7 },
+    island: { x: 815, y: 490, r: 115, seed: 7 },
     chapters: [
       ch('fields', 'AreaSim', 'crop_square', 5),
       ch('mirror', 'TransformSim', 'flip', 6),
-      ch('boxes', 'VolumeSim', 'deployed_code', 6),
+      ch('boxes', 'VolumeSim', 'view_in_ar', 6),
       ch('lake', 'PiWheelSim', 'waves', 6),
       ch('pizza', 'CircleAreaSim', 'local_pizza', 6),
       ch('meadow', 'TriangleAnglesSim', 'change_history', 7),
@@ -57,7 +59,10 @@ export const WORLDS = [
       ch('pythagoras', 'PythagorasSim', 'architecture', 8),
       ch('pyramid', 'SimilaritySim', 'wb_sunny', 9),
       ch('vectors', 'VectorSim', 'north_east', 9),
-      ch('lighthouse', 'TrigSim', 'light_mode', 10)
+      ch('lighthouse', 'TrigSim', 'light_mode', 10),
+      ch('unitcircle', 'UnitCircleSim', 'track_changes', 10),
+      ch('vecops', 'VectorOpsSim', 'call_made', 10),
+      ch('polar', 'PolarSim', 'radar', 10)
     ]
   },
   {
@@ -65,7 +70,7 @@ export const WORLDS = [
     color: '#ff8fa0',
     glow: '#ffd1d9',
     icon: 'casino',
-    island: { x: 500, y: 532, r: 80, seed: 23 },
+    island: { x: 185, y: 490, r: 105, seed: 23 },
     chapters: [
       ch('average', 'StatsSim', 'bar_chart', 5),
       ch('coins', 'CoinSim', 'toll', 6),
@@ -83,7 +88,7 @@ export const WORLDS = [
     color: '#ffb86b',
     glow: '#ffe0bf',
     icon: 'science',
-    island: { x: 765, y: 150, r: 95, seed: 31 },
+    island: { x: 500, y: 612, r: 102, seed: 31 },
     chapters: [
       ch('states', 'StatesSim', 'ac_unit', 6),
       ch('solutions', 'SolutionSim', 'water_drop', 7),
@@ -102,7 +107,7 @@ export const WORLDS = [
     color: '#62b6ff',
     glow: '#cfe8ff',
     icon: 'bolt',
-    island: { x: 500, y: 285, r: 112, seed: 19 },
+    island: { x: 500, y: 345, r: 112, seed: 19 },
     chapters: [
       ch('lever', 'LeverSim', 'balance', 6),
       ch('archimedes', 'BuoyancySim', 'pool', 7),
@@ -130,6 +135,32 @@ export const WORLDS = [
       ch('doppler', 'DopplerSim', 'campaign', 10),
       ch('interference', 'InterferenceSim', 'blur_on', 10),
       ch('spectrum', 'SpectrumSim', 'emoji_objects', 11)
+    ]
+  },
+  {
+    id: 'advanced',
+    color: '#ff7ad9',
+    glow: '#ffd0f2',
+    icon: 'all_inclusive',
+    island: { x: 500, y: 100, r: 88, seed: 41 },
+    chapters: [
+      ch('derivative', 'DerivativeSim', 'show_chart', 12),
+      ch('analysis', 'FunctionAnalysisSim', 'insights', 12),
+      ch('integral', 'IntegralSim', 'area_chart', 12),
+      ch('taylor', 'TaylorSim', 'functions', 12),
+      ch('complex', 'ComplexSim', 'rotate_right', 12),
+      ch('matrix', 'MatrixSim', 'grid_on', 12),
+      ch('eigen', 'EigenSim', 'center_focus_weak', 12),
+      ch('photoelectric', 'PhotoelectricSim', 'wb_sunny', 12),
+      ch('compton', 'ComptonSim', 'call_split', 12),
+      ch('doubleslit', 'DoubleSlitSim', 'grain', 12),
+      ch('qbox', 'QuantumBoxSim', 'view_week', 12),
+      ch('uncertainty', 'UncertaintySim', 'blur_linear', 12),
+      ch('sterngerlach', 'SternGerlachSim', 'swap_vert', 12),
+      ch('pairprod', 'PairProductionSim', 'all_out', 12),
+      ch('annihilation', 'AnnihilationSim', 'flash_on', 12),
+      ch('michelson', 'MichelsonSim', 'adjust', 12),
+      ch('relativity', 'RelativitySim', 'hourglass_bottom', 12)
     ]
   }
 ]

@@ -8,6 +8,10 @@
         <q-tooltip>{{ $t('shop.items.calculator.name') }}</q-tooltip>
         <q-menu anchor="bottom right" self="top right" class="bg-dark"><CalcPad /></q-menu>
       </q-btn>
+      <!-- помагала от Магазина -->
+      <q-btn v-for="tool in tools" :key="tool.id" flat round dense :icon="tool.icon" :color="tool.on ? 'primary' : 'grey-5'" @click="tool.toggle">
+        <q-tooltip>{{ $t(`shop.items.${tool.id}.name`) }} — {{ $t(`shop.items.${tool.id}.desc`) }}</q-tooltip>
+      </q-btn>
       <q-btn v-if="challenge && !solved && !showSolution && profile.has('joker')" flat rounded dense no-caps icon="style" color="pink-3" :label="'× ' + profile.owned.joker" @click="joker">
         <q-tooltip>{{ $t('shop.useJoker') }}</q-tooltip>
       </q-btn>
@@ -27,6 +31,11 @@
           <q-icon name="casino" /> <span>{{ dice[0] }} · {{ dice[1] }}</span>
         </div>
         <p class="question">{{ $t(`chapters.${chapterId}.challenge.q`, qp) }}</p>
+        <transition-group name="fade-up" tag="div" class="column q-gutter-xs q-mb-sm">
+          <div v-if="showHint && !solved" key="h" class="aid"><q-icon name="straighten" class="q-mr-sm" />{{ $t(`chapters.${chapterId}.challenge.hint`, qp) }}</div>
+          <div v-if="showFormula" key="f" class="aid"><q-icon name="architecture" class="q-mr-sm" /><span class="formula" style="font-size:1.05rem;white-space:normal">{{ $t(`chapters.${chapterId}.idea.formula`) }}</span></div>
+          <div v-if="showStep && !solved && !showSolution" key="s" class="aid"><q-icon name="science" class="q-mr-sm" /><span class="formula" style="font-size:1.05rem;white-space:normal">{{ firstStep }}</span></div>
+        </transition-group>
 
         <div v-if="challenge.type === 'number'" class="row q-gutter-md items-center">
           <q-input v-model="answer" outlined dark autofocus color="primary" class="answer-input" inputmode="decimal"
@@ -47,6 +56,7 @@
             <div>
               <div class="text-weight-bold">{{ feedback === 'ok' ? $t('ui.correct') : $t('ui.wrong') }}</div>
               <div v-if="feedback === 'bad'" class="text-soft">{{ $t(`chapters.${chapterId}.challenge.hint`, qp) }}</div>
+              <div v-if="feedback === 'bad' && closeness" class="q-mt-xs text-info"><q-icon name="biotech" class="q-mr-xs" />{{ closeness }}</div>
             </div>
           </div>
         </transition>
@@ -92,6 +102,18 @@ const feedback = ref(null)
 const solved = ref(false)
 const shaking = ref(false)
 const showSolution = ref(false)
+// помагала: линийка — подсказка, транспортир — формула, колба — решението без отговора, микроскоп — колко си близо
+const showHint = ref(false); const showFormula = ref(false); const showStep = ref(false); const closeness = ref('')
+const tools = computed(() => {
+  if (!challenge.value) return []
+  const list = [
+    { id: 'ruler', icon: 'straighten', on: showHint.value, toggle: () => { showHint.value = !showHint.value; sfx('click') } },
+    { id: 'protractor', icon: 'architecture', on: showFormula.value, toggle: () => { showFormula.value = !showFormula.value; sfx('click') } },
+    { id: 'flask', icon: 'science', on: showStep.value, toggle: () => { showStep.value = !showStep.value; sfx('bubble') } }
+  ]
+  return list.filter(x => profile.has(x.id) && !solved.value)
+})
+const firstStep = computed(() => (challenge.value?.solution || '').replace(/(=|→|≈)\s*[^=→≈]*$/, '$1 ?'))
 
 const nf = (x, digits = 2) => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: digits }).format(x)
 
@@ -99,6 +121,7 @@ function onRolled (d) {
   dice.value = d
   challenge.value = makeChallenge(props.chapterId, d[0], d[1], nf)
   answer.value = ''; picked.value = null; feedback.value = null; showSolution.value = false
+  showHint.value = false; showFormula.value = false; showStep.value = false; closeness.value = ''
 }
 
 function reroll () { challenge.value = null }
@@ -118,7 +141,14 @@ function check () {
   const v = parseAnswer(answer.value)
   if (Number.isNaN(v)) return
   const tol = challenge.value.tol ?? 1e-9
-  verdict(Math.abs(v - challenge.value.answer) <= tol)
+  const ans = challenge.value.answer; const ok = Math.abs(v - ans) <= tol
+  closeness.value = ''
+  if (!ok && profile.has('microscope')) {
+    const rel = Math.abs(v - ans) / Math.max(1, Math.abs(ans))
+    const how = rel < 0.05 ? t('shop.close.veryClose') : rel < 0.25 ? t('shop.close.close') : t('shop.close.far')
+    closeness.value = `${how} ${v < ans ? t('shop.close.bigger') : t('shop.close.smaller')}`
+  }
+  verdict(ok)
 }
 
 function pick (i) { picked.value = i; verdict(i === challenge.value.answer) }
@@ -131,5 +161,6 @@ function pick (i) { picked.value = i; verdict(i === challenge.value.answer) }
 .feedback { padding: 12px 16px; border-radius: 14px; }
 .feedback.ok { background: rgba(91,227,155,.1); border: 1px solid rgba(91,227,155,.35); }
 .feedback.bad { background: rgba(255,107,129,.08); border: 1px solid rgba(255,107,129,.3); }
+.aid { padding: 8px 12px; border-radius: 10px; background: rgba(245,196,81,.07); border: 1px dashed rgba(245,196,81,.35); color: var(--ink); }
 .solution { padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.04); }
 </style>

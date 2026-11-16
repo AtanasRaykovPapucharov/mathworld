@@ -1,0 +1,35 @@
+// Avatar editor. The characters { } @ $ | are special.
+export default {
+  title: 'Your avatar',
+  edit: 'Edit avatar',
+  preview: 'Avatar preview',
+  sizes: 'How it looks in the menu',
+  surprise: 'Surprise me',
+  undo: 'Undo',
+  download: 'Download PNG',
+  upload: 'Upload a photo',
+  removePhoto: 'Remove photo',
+  reset: 'Start over',
+  photoNote: 'You are using a photo. Pick any part on the right to go back to the built face.',
+  builtNote: 'Build a face from the parts on the right. The die next to each part picks at random.',
+  save: 'Save',
+  cancel: 'Cancel',
+  saved: 'Avatar saved!',
+  badImage: 'That picture won’t work — try PNG, JPEG or WebP.',
+  downloadFailed: 'Could not download the picture.',
+  colorN: 'Colour {n}',
+  rollPart: 'Random: {part}',
+  groups: { skin: 'Skin', hair: 'Hair', eyes: 'Eyes', face: 'Face', accessory: 'Accessories', clothes: 'Clothes and background' },
+  parts: { skin: 'Skin', hair: 'Hairstyle', hairColor: 'Colour', eyes: 'Look', eyeColor: 'Colour', nose: 'Nose', mouth: 'Mouth', brows: 'Eyebrows', browColor: 'Brow colour', headwear: 'Hat', eyewear: 'Glasses', ears: 'Ears', extras: 'Extras', shirt: 'Top', background: 'Background' },
+  options: {
+    hair: { short: 'Short', wave: 'Wavy', long: 'Long', curly: 'Curly', bun: 'Bun', bald: 'No hair' },
+    eyes: { calm: 'Calm', bright: 'Bright', focus: 'Focused', wink: 'Wink' },
+    nose: { soft: 'Soft', round: 'Round', sharp: 'Sharp' },
+    mouth: { smile: 'Smile', grin: 'Grin', line: 'Serious', open: 'Surprised' },
+    brows: { soft: 'Soft', straight: 'Straight', thick: 'Thick', raised: 'Raised', worried: 'Worried', none: 'None' },
+    headwear: { none: 'None', cap: 'Cap', capBack: 'Cap backwards', beanie: 'Beanie', bandana: 'Bandana', headband: 'Headband', hat: 'Hat', beret: 'Beret', flower: 'Flower' },
+    eyewear: { none: 'None', glasses: 'Glasses', round: 'Round', shades: 'Shades' },
+    ears: { none: 'None', headphones: 'Headphones', studs: 'Studs', hoops: 'Hoops', oneHoop: 'One hoop' },
+    extras: { none: 'None', stars: 'Stars', freckles: 'Freckles', pi: 'π badge', scarf: 'Scarf' }
+  }
+}

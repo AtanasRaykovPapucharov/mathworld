@@ -20,6 +20,7 @@
       <transition name="fade-up" mode="out-in">
         <!-- 1. История -->
         <section v-if="stage === 'story'" key="story" class="story-grid">
+          <CuriosityCard class="q-mb-md" :kicker="$t('curious.kicker')" :text="$t(`curious.chapters.${chapterId}`)" :color="world.color" icon="lightbulb_circle" />
           <div class="glass q-pa-lg story-card">
             <div class="row no-wrap items-start">
               <NulaOrb :size="58" class="q-mr-md gt-xs" />
@@ -97,8 +98,10 @@ import { useRouter } from 'vue-router'
 import { getChapter } from 'src/data/worlds'
 import { SIMS } from 'src/data/sims'
 import { useProgress } from 'stores/progress'
+import { useProfile } from 'stores/profile'
 import NulaOrb from 'components/ui/NulaOrb.vue'
 import KeyIdea from 'components/ui/KeyIdea.vue'
+import CuriosityCard from 'components/ui/CuriosityCard.vue'
 import ChallengeCard from 'components/ui/ChallengeCard.vue'
 import CrystalReward from 'components/ui/CrystalReward.vue'
 import { sfx } from 'src/composables/sound'
@@ -111,6 +114,7 @@ const progress = useProgress()
 const chapter = computed(() => getChapter(props.worldId, props.chapterId))
 const world = computed(() => chapter.value?.world)
 if (!chapter.value || !progress.isUnlocked(props.worldId, chapter.value.index)) router.replace({ name: 'world', params: { worldId: props.worldId } })
+else useProfile().visit(props.worldId, props.chapterId)
 
 const STEPS = [
   { id: 'story', icon: 'auto_stories' },
@@ -127,7 +131,7 @@ watch(stage, s => { sfx('whoosh'); maxStep.value = Math.max(maxStep.value, STEPS
 const paras = computed(() => tm(`chapters.${props.chapterId}.story`).map(p => rt(p)))
 const idea = computed(() => {
   const k = `chapters.${props.chapterId}.idea`
-  return { title: t(`${k}.title`), text: t(`${k}.text`), formula: t(`${k}.formula`), why: te(`${k}.why`) ? t(`${k}.why`) : '' }
+  return { title: t(`${k}.title`), text: t(`${k}.text`), formula: t(`${k}.formula`), why: te(`${k}.why`) ? t(`${k}.why`) : '', essence: te(`essence.chapters.${props.chapterId}`) ? t(`essence.chapters.${props.chapterId}`) : '' }
 })
 const nextChapter = computed(() => world.value.chapters[chapter.value.index + 1])
 

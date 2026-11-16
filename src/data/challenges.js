@@ -343,6 +343,114 @@ export const CHALLENGES = {
     return { type: 'number', params: { p, k }, answer: p * k, solution: `p₁V₁ = p₂V₂  →  p₂ = ${p} · ${k} = ${p * k} kPa` }
   },
 
+  // ───────── 12. клас — висша математика и съвременна физика ─────────
+  derivative (d1, d2) {
+    const a = d1; const b = [-2, -1, 1, 2, 3, 4][d2 - 1]; const x0 = (d1 + d2) % 4 + 1
+    const ans = 2 * a * x0 + b
+    return { type: 'number', params: { a, b: b < 0 ? `${M} ${-b}` : `+ ${b}`, x0 }, answer: ans, solution: `f′(x) = ${2 * a}x ${b < 0 ? M : '+'} ${Math.abs(b)};  f′(${x0}) = ${2 * a}·${x0} ${b < 0 ? M : '+'} ${Math.abs(b)} = ${ans}` }
+  },
+  integral (d1, d2) {
+    const a = d1; const b = [2, 4, 6][d2 % 3]
+    const ans = (a * b * b) / 2
+    return { type: 'number', params: { a, b }, answer: ans, solution: `∫₀^${b} ${a}x dx = ${a}·x²/2 |₀^${b} = ${a}·${b * b}/2 = ${ans}` }
+  },
+  complex (d1, d2) {
+    const a = d1; const b = d2; const c = (d1 % 3) + 1; const d = (d2 % 2) + 1
+    const re = a * c - b * d
+    return { type: 'number', params: { a, b, c, d }, answer: re, solution: `(${a} + ${b}i)(${c} + ${d}i) = ${a * c} + ${a * d}i + ${b * c}i + ${b * d}i² = ${re} + ${a * d + b * c}i  →  Re = ${re}` }
+  },
+  matrix (d1, d2) {
+    const a = d1; const b = d2 % 3; const c = (d1 % 2) + 1; const d = d2
+    const det = a * d - b * c
+    return { type: 'number', params: { a, b, c, d }, answer: det, solution: `det = ad − bc = ${a}·${d} − ${b}·${c} = ${det}` }
+  },
+  photoelectric (d1, d2, nf = n => String(n)) {
+    const lam = [124, 155, 200, 248, 310, 207][d1 - 1]; const W = [2.3, 2.1, 1.9, 2.5, 3.0, 2.8][d2 - 1]
+    const E = 1240 / lam; const Ek = Math.round((E - W) * 100) / 100
+    return { type: 'number', params: { l: lam, W: nf(W, 1) }, answer: Ek, tol: 0.02, solution: `E = 1240 / ${lam} = ${nf(E, 2)} eV;  Eₖ = ${nf(E, 2)} − ${nf(W, 1)} = ${nf(Ek, 2)} eV` }
+  },
+  qbox (d1, d2) {
+    const E1 = d1; const n = (d2 % 4) + 2
+    return { type: 'number', params: { E1, n }, answer: E1 * n * n, solution: `Eₙ = n² · E₁ = ${n}² · ${E1} = ${E1 * n * n} eV` }
+  },
+  uncertainty (d1, d2, nf = n => String(n)) {
+    const dx = [0.1, 0.2, 0.5, 1, 0.25, 0.05][d1 - 1]
+    const v = Math.round(57.9 / dx)
+    return { type: 'number', params: { dx: nf(dx, 2) }, answer: v, tol: Math.max(2, v * 0.01), solution: `Δv ≥ ħ / (2mΔx) = ${nf(1.055, 3)}·10⁻³⁴ / (2 · ${nf(9.11, 2)}·10⁻³¹ · ${nf(dx, 2)}·10⁻⁹) ≈ ${v} km/s` }
+  },
+  relativity (d1, d2, nf = n => String(n)) {
+    const v = [0.6, 0.8, 0.6, 0.8, 0.96, 0.6][d1 - 1]; const t0 = 2 * d2
+    const g = 1 / Math.sqrt(1 - v * v); const t = Math.round(t0 * g * 100) / 100
+    return { type: 'number', params: { v: nf(v, 2), t0 }, answer: t, tol: 0.02, solution: `γ = 1 / √(1 − ${nf(v, 2)}²) = ${nf(g, 3)};  Δt = γ · Δt₀ = ${nf(g, 3)} · ${t0} = ${nf(t, 2)} s` }
+  },
+
+  compton (d1, d2, nf = n => String(n)) {
+    const th = [60, 90, 120, 180, 90, 60][(d1 + d2) % 6]
+    const dl = Math.round(2.43 * (1 - Math.cos((th * Math.PI) / 180)) * 1000) / 1000
+    return { type: 'number', params: { th }, answer: dl, tol: 0.01, solution: `Δλ = λc · (1 − cos ${th}°) = ${nf(2.43, 2)} · ${nf(1 - Math.cos((th * Math.PI) / 180), 2)} = ${nf(dl, 3)} pm` }
+  },
+  doubleslit (d1, d2, nf = n => String(n)) {
+    const U = [100, 400, 25, 10000, 900, 2500][d1 - 1]
+    const lam = Math.round((1226 / Math.sqrt(U)) * 10) / 10
+    return { type: 'number', params: { U }, answer: lam, tol: 0.6, solution: `λ = h / √(2meU) ≈ 1226 / √${U} pm = ${nf(lam, 1)} pm` }
+  },
+  sterngerlach (d1, d2) {
+    const N = 800 * d1; const three = d2 % 2 === 1
+    const ans = three ? N / 8 : N / 4
+    return { type: 'number', params: { N, chain: three ? 'Z → X → Z' : 'Z → X', last: three ? 'Z+' : 'X+' }, answer: ans, solution: three ? `${N} · ½ · ½ · ½ = ${ans}` : `${N} · ½ · ½ = ${ans}` }
+  },
+  pairprod (d1, d2, nf = n => String(n)) {
+    const ek = [0.5, 1, 0.25, 2, 1.5, 0.75][d1 - 1]; const Eg = Math.round((1.022 + 2 * ek) * 1000) / 1000
+    return { type: 'number', params: { E: nf(Eg, 3) }, answer: ek, tol: 0.006, solution: `Eₖ = (E − 2mₑc²) / 2 = (${nf(Eg, 3)} − ${nf(1.022, 3)}) / 2 = ${nf(ek, 3)} MeV` }
+  },
+  annihilation (d1, d2, nf = n => String(n)) {
+    const ek = [0, 0.1, 0.2, 0.5, 1, 0.3][d1 - 1]; const E = Math.round((0.511 + ek) * 1000) / 1000
+    return { type: 'number', params: { ek: nf(ek, 1) }, answer: E, tol: 0.003, solution: `2 · (mₑc² + Eₖ) = 2Eγ  →  Eγ = ${nf(0.511, 3)} + ${nf(ek, 1)} = ${nf(E, 3)} MeV` }
+  },
+  michelson (d1, d2) {
+    const lam = [500, 600, 400, 500, 600, 400][d2 - 1]; const dd = d1 * lam
+    return { type: 'number', params: { dd, lam }, answer: 2 * d1, solution: `N = 2Δd / λ = 2 · ${dd} / ${lam} = ${2 * d1}` }
+  },
+
+  unitcircle (d1, d2, nf = n => String(n)) {
+    const ang = [30, 45, 60, 120, 135, 150, 210, 240, 300, 330, 225, 315][(d1 * 2 + d2) % 12]
+    const kinds = ['sin', 'cos', 'tg']; const fn = kinds[d2 % 3]; const r = (ang * Math.PI) / 180
+    const v = fn === 'sin' ? Math.sin(r) : fn === 'cos' ? Math.cos(r) : Math.tan(r)
+    const ans = Math.round(v * 1000) / 1000
+    return { type: 'number', params: { fn: 't:sims.unitcircle.' + fn, a: ang }, answer: ans, tol: 0.011, solution: `${fn}(${ang}°) ≈ ${nf(ans, 3)}` }
+  },
+  vecops (d1, d2) {
+    const a1 = d1 - 2; const a2 = d2; const b1 = (d2 % 3) + 1; const b2 = d1 - 4
+    const dot = a1 * b1 + a2 * b2
+    return { type: 'number', params: { a1: fmt(a1), a2: fmt(a2), b1: fmt(b1), b2: fmt(b2) }, answer: dot, solution: `a·b = ${par(a1)}·${par(b1)} + ${par(a2)}·${par(b2)} = ${fmt(dot)}` }
+  },
+  polar (d1, d2) {
+    const [x, y] = [[3, 4], [6, 8], [5, 12], [8, 6], [4, 3], [12, 5]][d1 - 1]; const r = Math.hypot(x, y)
+    const sx = d2 % 2 ? 1 : -1
+    return { type: 'number', params: { x: fmt(sx * x), y: fmt(y) }, answer: r, solution: `r = √(x² + y²) = √(${x * x} + ${y * y}) = ${r}` }
+  },
+  transform (d1, d2) {
+    const c = d1 - 3; const d = d2 - 2; const x = c + ((d1 + d2) % 3) + 1
+    const ans = (x - c) ** 2 + d
+    return { type: 'number', params: { c: fmt(c), d: fmt(d), x }, answer: ans, solution: `y = (x − c)² + d = (${x} ${c < 0 ? '+' : M} ${Math.abs(c)})² ${d < 0 ? M : '+'} ${Math.abs(d)} = ${fmt(ans)}` }
+  },
+  explog (d1, d2) {
+    const b = [2, 3, 5, 10, 2, 3][d1 - 1]; const k = (d2 % 4) + 2; const N = b ** k
+    return { type: 'number', params: { b, N }, answer: k, solution: `${b}^${k} = ${N}  →  log_${b} ${N} = ${k}` }
+  },
+  analysis (d1) {
+    const m = d1; const k = 3 * m * m
+    return { type: 'number', params: { k }, answer: m, solution: `f′(x) = 3x² ${M} ${k} = 0  →  x² = ${m * m}  →  x = ±${m}; f″(${m}) = 6·${m} > 0 → min` }
+  },
+  taylor (d1, d2, nf = n => String(n)) {
+    const x = [0.1, 0.2, 0.5, 1, 0.3, 0.4][d1 - 1]; const v = 1 + x + (x * x) / 2
+    return { type: 'number', params: { x: nf(x, 1) }, answer: Math.round(v * 1000) / 1000, tol: 0.002, solution: `e^x ≈ 1 + x + x²/2 = 1 + ${nf(x, 1)} + ${nf((x * x) / 2, 3)} = ${nf(v, 3)}` }
+  },
+  eigen (d1, d2) {
+    const a = d1 + 1; const b = (d2 % 3) + 1
+    return { type: 'number', params: { a, b }, answer: a + b, solution: `λ² ${M} ${2 * a}λ + ${a * a - b * b} = 0  →  λ = ${a} ± ${b}  →  λ_max = ${a + b}` }
+  },
+
   // ───────── Физика 2 (по идеи от simuphysics.com) ─────────
   kinematics (d1, d2) {
     const v0 = d1 + 1; const a = [1, 2, 4, 2, 1, 4][d2 - 1]; const t = [2, 4, 3, 2, 6, 5][d2 - 1]
