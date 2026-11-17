@@ -1,6 +1,38 @@
 // Мисии в симулациите: всяка проверява състоянието, което симулацията докладва (usePlay().report).
 // Текстовете са в i18n → play.missions.<id>.
 export const MISSIONS = {
+  // ── Нови опити: съдове, движение, БЖ, магнитно поле, изобретател ──
+  VesselsSim: [
+    { id: 'cv-equal', test: s => s.equal },
+    { id: 'cv-narrow', test: s => s.narrow },
+    { id: 'cv-two', test: s => s.liquids >= 2 }
+  ],
+  SpeedLawSim: [
+    { id: 'sl-uniform', test: s => s.uniform },
+    { id: 'sl-accel', test: s => s.accel },
+    { id: 'sl-brake', test: s => s.brake }
+  ],
+  InclineSim: [
+    { id: 'in-bells', test: s => s.galileo },
+    { id: 'in-steep', test: s => s.steep },
+    { id: 'in-both', test: s => s.ball && s.block }
+  ],
+  BZSim: [
+    { id: 'bz-osc', test: s => s.cycles >= 5 },
+    { id: 'bz-stop', test: s => s.stopped },
+    { id: 'bz-spiral', test: s => s.spiral }
+  ],
+  MagFieldSim: [
+    { id: 'bf-near', test: s => s.near },
+    { id: 'bf-flip', test: s => s.flip },
+    { id: 'bf-coil', test: s => s.coil },
+    { id: 'bf-force', test: s => s.force }
+  ],
+  InventorSim: [
+    { id: 'iv-domino', test: s => s.domino },
+    { id: 'iv-all', test: s => s.won >= 4 },
+    { id: 'iv-free', test: s => s.freeRuns >= 1 && s.freeKinds >= 3 }
+  ],
   // ── Интересни ефекти ──
   GoldenRatioSim: [
     { id: 'gr-rect', test: s => s.mode === 'rect' && s.count >= 10 },

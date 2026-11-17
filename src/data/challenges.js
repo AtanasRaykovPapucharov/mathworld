@@ -620,6 +620,32 @@ export const CHALLENGES = {
     return { type: 'number', params: { mat, tc }, answer: ans, solution: `${tc} ${M} 273 = ${fmt(ans)} °C` }
   },
 
+  // ───────── Съдове, движение, БЖ, магнитно поле, изобретател
+  vessels (d1, d2, nf) {
+    const rho = [740, 800, 920][(d1 + d2) % 3]; const h2 = [5, 10, 15, 20, 25][(d1 * d2) % 5]; const ans = (rho * h2) / 1000
+    return { type: 'number', params: { rho, h2 }, answer: ans, tol: 0.05, solution: `h₁ = ρ₂·h₂ / ρ₁ = ${rho} · ${h2} / 1000 = ${nf(ans, 2)} cm` }
+  },
+  speedlaw (d1, d2) {
+    const v0 = d1; const a = 1 + (d2 % 3); const t = 2 + ((d1 + d2) % 5); const ans = v0 + a * t
+    return { type: 'number', params: { v0, a, t }, answer: ans, solution: `v = v₀ + a·t = ${v0} + ${a} · ${t} = ${ans} m/s` }
+  },
+  incline (d1, d2) {
+    const a = 1 + (d1 % 3); const t = 2 + (d2 % 4); const v1 = d1 + d2; const v2 = v1 + a * t
+    return { type: 'number', params: { v1, v2, t }, answer: a, solution: `a = Δv / Δt = (${v2} ${M} ${v1}) / ${t} = ${a} m/s²` }
+  },
+  bz (d1, d2) {
+    const p = 20 + 10 * (d1 % 4); const m = 2 + ((d1 + d2) % 5); const ans = p * m
+    return { type: 'number', params: { p, m }, answer: ans, solution: `${m} · ${p} s = ${ans} s` }
+  },
+  bfield (d1, d2, nf) {
+    const I = 5 * d1; const r = [1, 2, 5, 10][(d1 + d2) % 4]; const ans = (20 * I) / r
+    return { type: 'number', params: { I, r }, answer: ans, solution: `B = 2·10⁻⁷ · ${I} / ${nf(r / 100, 2)} m = ${ans} μT` }
+  },
+  inventor (d1, d2, nf) {
+    const v = 2 * (1 + ((d1 + d2) % 5)); const h = (v * v) / 20
+    return { type: 'number', params: { h: nf(h, 1) }, answer: v, solution: `m·g·h = m·v²/2 ⇒ v = √(2 · 10 · ${nf(h, 1)}) = √${v * v} = ${v} m/s` }
+  },
+
   // ───────── Физика 2 (по идеи от simuphysics.com) ─────────
   kinematics (d1, d2) {
     const v0 = d1 + 1; const a = [1, 2, 4, 2, 1, 4][d2 - 1]; const t = [2, 4, 3, 2, 6, 5][d2 - 1]

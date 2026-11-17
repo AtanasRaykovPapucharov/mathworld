@@ -113,7 +113,8 @@ export const WORLDS = [
       ch('mole', 'MoleSim', 'scale', 8),
       ch('ph', 'PHSim', 'colorize', 9),
       ch('gas', 'GasSim', 'bubble_chart', 9),
-      ch('rate', 'RateSim', 'speed', 9)
+      ch('rate', 'RateSim', 'speed', 9),
+      ch('bz', 'BZSim', 'blur_circular', 10)
     ]
   },
   {
@@ -126,17 +127,22 @@ export const WORLDS = [
       ch('lever', 'LeverSim', 'balance', 6),
       ch('archimedes', 'BuoyancySim', 'pool', 7),
       ch('pressure', 'PressureSim', 'compress', 7),
+      ch('vessels', 'VesselsSim', 'water', 7),
       ch('springs', 'SpringSim', 'linear_scale', 7),
       ch('galileo', 'FreeFallSim', 'south', 7),
       ch('kinematics', 'KinematicsSim', 'speed', 7),
+      ch('speedlaw', 'SpeedLawSim', 'directions_car', 7),
+      ch('incline', 'InclineSim', 'trending_down', 7),
       ch('newton', 'NewtonSim', 'local_shipping', 7),
       ch('coaster', 'EnergySim', 'roller_skating', 8),
       ch('goldberg', 'MachineSim', 'extension', 8),
+      ch('inventor', 'InventorSim', 'precision_manufacturing', 8),
       ch('pendulum', 'PendulumSim', 'av_timer', 8),
       ch('heat', 'HeatSim', 'thermostat', 8),
       ch('ohm', 'OhmSim', 'electric_bolt', 8),
       ch('circuits', 'CircuitSim', 'cable', 8),
       ch('coulomb', 'CoulombSim', 'bolt', 8),
+      ch('bfield', 'MagFieldSim', 'explore', 9),
       ch('collisions', 'CollisionSim', 'compare_arrows', 9),
       ch('waves', 'WaveSim', 'graphic_eq', 9),
       ch('prism', 'RefractionSim', 'flare', 9),
