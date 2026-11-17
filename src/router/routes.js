@@ -9,6 +9,7 @@ const routes = [
       { path: 'world/:worldId/boss', name: 'boss', component: () => import('pages/BossPage.vue'), props: true },
       { path: 'arcade', name: 'arcade', component: () => import('pages/ArcadePage.vue') },
       { path: 'map', name: 'map', component: () => import('pages/MapPage.vue') },
+      { path: 'nobel', name: 'nobel', component: () => import('pages/NobelPage.vue') },
       { path: 'scientists', name: 'scientists', component: () => import('pages/ScientistsPage.vue') },
       { path: 'album', name: 'album', component: () => import('pages/AlbumPage.vue') },
       { path: 'world/:worldId/:chapterId', name: 'chapter', component: () => import('pages/ChapterPage.vue'), props: true },

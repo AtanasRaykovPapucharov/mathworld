@@ -1,0 +1,28 @@
+// Nobel laureates. The characters { } @ $ | are special in vue-i18n.
+export default {
+  nav: 'Nobel laureates',
+  kicker: 'Hall of fame',
+  title: 'Nobel Laureates in Physics and Chemistry',
+  subtitle: 'Every Nobel Prize winner in physics and in chemistry from 1901 to today. There is no Nobel Prize in mathematics — there the highest honour is the Fields Medal.',
+  search: 'Search by name, year, country or discovery…',
+  filters: { all: 'All', p: 'Physics', c: 'Chemistry', women: 'Women', gallery: 'In the Gallery' },
+  fields: { p: 'physics', c: 'chemistry' },
+  newest: 'Newest first',
+  stats: { total: 'laureates', p: 'in physics', c: 'in chemistry', women: 'women', twice: 'twice' },
+  decade: '{n}s',
+  count: '{n} laureates',
+  born: 'b. {y}',
+  share: '{s} of the prize',
+  shareFull: 'the whole prize',
+  together: 'Together with',
+  official: 'Official motivation',
+  motivation: 'Awarded',
+  inGallery: 'Card in the Gallery',
+  twiceBadge: 'twice a laureate',
+  noPrize: 'No prize awarded',
+  none: 'No such laureates.',
+  fromCountry: 'Born in: {c}',
+  nobelBadge: 'Nobel Prize in {f}, {y}',
+  note: 'Names are given as in the official list of the Nobel Foundation. Source: nobelprize.org (CC0).',
+  countries: { US: 'USA', DE: 'Germany', GB: 'United Kingdom', FR: 'France', JP: 'Japan', RU: 'Russia', NL: 'Netherlands', PL: 'Poland', CA: 'Canada', CH: 'Switzerland', AT: 'Austria', SE: 'Sweden', IT: 'Italy', HU: 'Hungary', CN: 'China', DK: 'Denmark', IL: 'Israel', AU: 'Australia', NO: 'Norway', NZ: 'New Zealand', IN: 'India', CZ: 'Czechia', EG: 'Egypt', PK: 'Pakistan', BE: 'Belgium', SK: 'Slovakia', LU: 'Luxembourg', LV: 'Latvia', SI: 'Slovenia', HR: 'Croatia', FI: 'Finland', IE: 'Ireland', AZ: 'Azerbaijan', BA: 'Bosnia and Herzegovina', UA: 'Ukraine', LT: 'Lithuania', TW: 'Taiwan', KR: 'South Korea', MX: 'Mexico', DZ: 'Algeria', BY: 'Belarus', MA: 'Morocco', ZA: 'South Africa', RO: 'Romania', TR: 'Turkey', TN: 'Tunisia', JO: 'Jordan' }
+}

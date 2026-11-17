@@ -20,6 +20,7 @@ import ux from './ux.js'
 import buy from './buy.js'
 import space from './space.js'
 import map from './map.js'
+import nobel from './nobel.js'
 
 const base = {
   app: {
@@ -500,6 +501,7 @@ export default {
   ux,
   buy,
   map,
+  nobel,
   worlds: { ...base.worlds, chemistry: chem.world, advanced: g12.world, space: space.world },
   chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters, ...junior.chapters, ...space.chapters },
   sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims, ...g12.sims, ...quantum.sims, ...math2.sims, ...junior.sims, ...space.sims }

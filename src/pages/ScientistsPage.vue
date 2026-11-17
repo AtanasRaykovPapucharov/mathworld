@@ -47,6 +47,9 @@
                 <q-badge v-for="fl in cur.fields" :key="fl" rounded class="q-mr-xs" :style="{ background: FIELD_COLOR[fl], color: '#141731' }">{{ $t('sci.fields.' + fl) }}</q-badge>
               </div>
               <div class="text-accent q-mt-xs" style="font-size:.95rem">{{ $t(`sci.people.${cur.id}.known`) }}</div>
+              <router-link v-for="nb in (NOBEL_BY_SCI[cur.id] || [])" :key="nb.cat + nb.year" :to="{ name: 'nobel' }" class="nobel-badge q-mt-xs q-mr-xs" @click="dialog = false">
+                <q-icon name="military_tech" class="q-mr-xs" />{{ $t('nobel.nobelBadge', { f: $t('nobel.fields.' + nb.cat), y: nb.year }) }}
+              </router-link>
             </div>
           </div>
           <!-- заключен учен: как се отключва -->
@@ -94,6 +97,7 @@ import { SCIENTISTS, FIELD_COLOR, fmtYear } from 'src/data/scientists'
 import { ALL_CHAPTERS } from 'src/data/worlds'
 import { useProgress } from 'stores/progress'
 import { usePlay } from 'stores/play'
+import { NOBEL_BY_SCI } from 'src/data/nobel'
 import { useProfile } from 'stores/profile'
 import { usePurchase } from 'src/composables/purchase'
 import ScientistPortrait from 'components/play/ScientistPortrait.vue'
@@ -165,6 +169,7 @@ onMounted(() => { const s = SCIENTISTS.find(x => x.id === route.query.id); if (s
 .card.locked .name, .card.locked .known, .card.locked .years { color: var(--ink-faint); }
 .card.locked .chips { filter: grayscale(1); opacity: .5; }
 .lockic { color: var(--ink-faint) !important; }
+.nobel-badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 800; color: #4a3208; background: linear-gradient(135deg, #ffe7a3, #d9a441); text-decoration: none; }
 .howto { padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,.04); border-left: 3px solid var(--ink-faint); }
 .name { font-weight: 700; line-height: 1.2; margin-top: 4px; font-size: .95rem; }
 .years { font-size: .78rem; color: var(--ink-soft); }

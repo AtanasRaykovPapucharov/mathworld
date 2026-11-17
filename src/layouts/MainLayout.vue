@@ -223,6 +223,7 @@ const links = [
   { sec: 'play', name: 'arcade', icon: 'sports_esports', label: 'play.arcade.title' },
   { sec: 'play', name: 'album', icon: 'collections_bookmark', label: 'play.album.title' },
   { sec: 'play', name: 'scientists', icon: 'school', label: 'sci.nav' },
+  { sec: 'play', name: 'nobel', icon: 'military_tech', label: 'nobel.nav' },
   { sec: 'me', name: 'shop', icon: 'storefront', label: 'nav.shop' },
   { sec: 'me', name: 'formulas', icon: 'menu_book', label: 'nav.formulas', owned: 'formulas' },
   { sec: 'me', name: 'profile', icon: 'person', label: 'nav.profile' }
@@ -232,7 +233,7 @@ const TABS = [
   { name: 'atlas', icon: 'map', label: 'ux.short.atlas', match: ['atlas', 'world', 'chapter', 'boss'] },
   { name: 'path', icon: 'route', label: 'ux.short.path', match: ['path'] },
   { name: 'lab', icon: 'science', label: 'ux.short.lab', match: ['lab'] },
-  { name: 'arcade', icon: 'sports_esports', label: 'ux.short.arcade', match: ['arcade', 'album', 'scientists'] },
+  { name: 'arcade', icon: 'sports_esports', label: 'ux.short.arcade', match: ['arcade', 'album', 'scientists', 'nobel'] },
   { name: 'profile', icon: 'person', label: 'ux.short.profile', match: ['profile', 'shop', 'formulas'] }
 ]
 const route = useRoute()
