@@ -202,4 +202,105 @@ html, body { overflow-x: clip; } // clip (не hidden), не чупи position: 
 }
 
 // Тъмен ореол около светъл надпис в SVG: остава четим и върху светли фигури
-.halo { paint-order: stroke; stroke: rgba(20,23,49,.9); stroke-width: 2.5px; stroke-linejoin: round; }
+.txt-halo { paint-order: stroke; stroke: rgba(20,23,49,.9); stroke-width: 2.5px; stroke-linejoin: round; }
+
+/* ───────────── Елементи на Quasar: един стил навсякъде ─────────────
+   Тъмно „стъкло“, златист кант и мек блясък при фокус, за да стоят еднакво
+   подсказките, полетата, падащите менюта, отметките, превключвателите и плъзгачите. */
+
+// Подсказки
+.q-tooltip {
+  background: linear-gradient(180deg, rgba(34, 38, 86, .97), rgba(20, 23, 52, .97)) !important;
+  color: var(--ink) !important;
+  border: 1px solid rgba(245, 196, 81, .38);
+  border-radius: 10px !important;
+  padding: 6px 12px !important;
+  font-size: .8rem !important;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: .01em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 0 0 4px rgba(245, 196, 81, .05);
+  backdrop-filter: blur(8px);
+  max-width: 300px;
+}
+
+// Падащи менюта (и списъците на q-select)
+.q-menu.q-menu {
+  background: linear-gradient(180deg, #1d2150, #14173b) !important;
+  border: 1px solid rgba(245, 196, 81, .22);
+  border-radius: 16px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .05) !important;
+  color: var(--ink);
+}
+.q-menu .q-item { border-radius: 10px; margin: 2px 6px; min-height: 40px; transition: background .15s; }
+.q-menu .q-item.q-manual-focusable--focused, .q-menu .q-item:hover { background: rgba(245, 196, 81, .1); }
+.q-menu .q-item--active, .q-menu .q-item.text-primary { color: var(--gold-hi) !important; background: rgba(245, 196, 81, .14); }
+.q-menu .q-item__label--header { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; }
+.q-menu .q-separator { margin: 6px 0; }
+
+// Полета (q-input, q-select)
+.q-field__label { color: var(--ink-soft); font-weight: 700; }
+.q-field--focused .q-field__label { color: var(--gold) !important; }
+.q-field__native, .q-field__input { color: var(--ink); font-weight: 600; }
+.q-field__native::placeholder, .q-field__input::placeholder { color: var(--ink-faint); opacity: 1; }
+.q-field__prepend .q-icon, .q-field__append .q-icon, .q-field__marginal { color: var(--ink-soft); }
+.q-field--outlined .q-field__control {
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .02));
+  transition: box-shadow .2s, background .2s;
+}
+.q-field--outlined.q-field--rounded .q-field__control { border-radius: 28px; }
+.q-field--outlined .q-field__control:before { border: 1px solid rgba(245, 196, 81, .26); transition: border-color .2s; }
+.q-field--outlined:hover .q-field__control:before { border-color: rgba(245, 196, 81, .55); }
+.q-field--outlined.q-field--focused .q-field__control { background: rgba(245, 196, 81, .06); box-shadow: 0 0 0 4px rgba(245, 196, 81, .12); }
+.q-field--outlined.q-field--focused .q-field__control:after { border-width: 2px; border-color: var(--gold); }
+.q-field--standard .q-field__control:before { border-bottom-color: rgba(245, 196, 81, .3); }
+.q-field--error .q-field__control:after { border-color: var(--rose) !important; }
+.q-field--error.q-field--focused .q-field__control { box-shadow: 0 0 0 4px rgba(255, 107, 129, .15); }
+.q-select__dropdown-icon { color: var(--gold); transition: transform .25s var(--ease-out); }
+.q-field--focused .q-select__dropdown-icon { transform: rotate(180deg); }
+
+// Отметки и радио бутони
+.q-checkbox__bg { border-radius: 7px; border: 2px solid rgba(245, 196, 81, .55); background: rgba(255, 255, 255, .03); transition: background .2s, border-color .2s, transform .2s var(--ease-spring); }
+.q-checkbox__inner--truthy .q-checkbox__bg { transform: scale(1.06); box-shadow: 0 0 12px rgba(245, 196, 81, .35); }
+.q-checkbox__svg { color: #141731; }
+.q-radio__outer-circle { color: rgba(245, 196, 81, .6); }
+.q-checkbox__label, .q-radio__label, .q-toggle__label { font-weight: 700; }
+
+// Превключватели
+.q-toggle__track { opacity: 1 !important; background: rgba(255, 255, 255, .16); border-radius: 99px; }
+.q-toggle__inner--truthy .q-toggle__track { background: currentColor; opacity: .55 !important; }
+.q-toggle__thumb:after { box-shadow: 0 2px 6px rgba(0, 0, 0, .45) !important; }
+.q-toggle__inner--falsy .q-toggle__thumb:after { background: #c9c6ee; }
+.q-toggle__inner--truthy .q-toggle__thumb:after { box-shadow: 0 0 0 3px rgba(255, 255, 255, .08), 0 0 12px currentColor !important; }
+
+// Плъзгачи
+.q-slider__track { background: rgba(255, 255, 255, .12); border-radius: 99px; }
+.q-slider__selection { border-radius: 99px; }
+.q-slider__thumb { filter: drop-shadow(0 0 6px rgba(245, 196, 81, .45)); transition: transform .15s var(--ease-spring); }
+.q-slider--active .q-slider__thumb, .q-slider:hover .q-slider__thumb { transform: scale(1.12); }
+.q-slider__pin { font-weight: 800; }
+
+// Групи от бутони, значки, раздели, напредък
+.q-btn-toggle.q-btn-group--rounded { box-shadow: inset 0 0 0 1px rgba(245, 196, 81, .2) !important; }
+.q-badge { font-weight: 800; letter-spacing: .02em; padding: 3px 8px; }
+.q-badge--rounded { border-radius: 99px; }
+.q-tab { border-radius: 12px 12px 0 0; transition: background .2s; }
+.q-tab:hover { background: rgba(245, 196, 81, .06); }
+.q-tab__indicator { height: 3px; border-radius: 3px 3px 0 0; background: var(--gold); }
+.q-tab__label { font-weight: 800; }
+.q-linear-progress { border-radius: 99px; overflow: hidden; }
+.q-separator--dark { background: rgba(245, 196, 81, .12); }
+
+// Известия
+.q-notification {
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .5) !important;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+}
+
+// Диалози
+.q-dialog__backdrop { background: rgba(6, 8, 24, .66) !important; backdrop-filter: blur(3px); }
+.q-dialog__inner > .q-card { border-radius: 20px; border: 1px solid rgba(245, 196, 81, .2); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }

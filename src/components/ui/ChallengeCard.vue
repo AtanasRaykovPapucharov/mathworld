@@ -32,7 +32,7 @@
         </div>
         <div class="row no-wrap items-start">
           <p class="question col">{{ $t(`chapters.${chapterId}.challenge.q`, qp) }}</p>
-          <SpeakButton :id="`q-${chapterId}`" :text="$t(`chapters.${chapterId}.challenge.q`, qp)" />
+          <SpeakButton :id="`q-${chapterId}`" :text="$t(`chapters.${chapterId}.challenge.q`, qp)" class="q-ml-sm q-mt-xs" />
         </div>
         <transition-group name="fade-up" tag="div" class="column q-gutter-xs q-mb-sm">
           <div v-if="showHint && !solved" key="h" class="aid"><q-icon name="straighten" class="q-mr-sm" />{{ $t(`chapters.${chapterId}.challenge.hint`, qp) }}</div>

@@ -3,7 +3,7 @@
     <svg ref="svg" viewBox="0 0 760 420" class="sim-svg no-pan" v-bind="svgEvents">
       <g stroke="#a9a6d6" stroke-opacity=".1"><line v-for="k in 13" :key="'v' + k" :x1="X(k - 7)" y1="0" :x2="X(k - 7)" y2="420" /><line v-for="k in 7" :key="'h' + k" x1="0" :y1="Y(k - 4)" x2="760" :y2="Y(k - 4)" /></g>
       <line x1="0" :y1="Y(0)" x2="760" :y2="Y(0)" stroke="#a9a6d6" stroke-opacity=".55" /><line :x1="X(0)" y1="0" :x2="X(0)" y2="420" stroke="#a9a6d6" stroke-opacity=".55" />
-      <text x="748" :y="Y(0) - 8" text-anchor="end" class="tk halo">Re</text><text :x="X(0) + 8" y="18" class="tk">Im</text>
+      <text x="748" :y="Y(0) - 8" text-anchor="end" class="tk txt-halo">Re</text><text :x="X(0) + 8" y="18" class="tk">Im</text>
       <circle :cx="X(0)" :cy="Y(0)" :r="S" fill="none" stroke="#a9a6d6" stroke-opacity=".35" stroke-dasharray="3 5" />
       <!-- ъгли -->
       <path v-for="(v, i) in vecs" :key="'a' + i" :d="arc(v.arg, 26 + i * 16)" fill="none" :stroke="v.col" stroke-width="2.5" />

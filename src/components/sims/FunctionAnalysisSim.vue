@@ -13,7 +13,7 @@
         <path v-for="(s, i) in segments" :key="'s' + i" :d="s.d" fill="none" :stroke="s.up ? '#5be39b' : '#ff6b81'" stroke-width="4" />
         <g v-for="(p, i) in points" :key="'p' + i">
           <circle :cx="X(p.x)" :cy="Y(p.y)" :r="p.t === 'zero' ? 5 : 8" :fill="COL[p.t]" stroke="#fff" stroke-width="2" />
-          <text v-if="p.t !== 'zero'" :x="X(p.x)" :y="Y(p.y) + (p.t === 'min' ? 26 : -14)" text-anchor="middle" class="tk halo" :style="{ fill: COL[p.t] }">{{ $t('sims.fanal.' + p.t) }}</text>
+          <text v-if="p.t !== 'zero'" :x="X(p.x)" :y="Y(p.y) + (p.t === 'min' ? 26 : -14)" text-anchor="middle" class="tk txt-halo" :style="{ fill: COL[p.t] }">{{ $t('sims.fanal.' + p.t) }}</text>
         </g>
       </g>
       <text x="20" y="28" class="lbl" style="fill:#f5c451">f(x) = {{ fStr }}</text>

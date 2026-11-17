@@ -164,11 +164,13 @@
         <q-icon name="arrow_forward" />
       </router-link>
       </div>
+      <SeriesCard class="q-mt-xl" style="max-width:none" />
     </div>
   </q-page>
 </template>
 
 <script setup>
+import SeriesCard from 'components/ui/SeriesCard.vue'
 import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'

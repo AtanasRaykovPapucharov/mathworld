@@ -44,11 +44,23 @@
         <p v-for="(p, i) in prologue" :key="i" class="para" :style="{ animationDelay: 0.25 + i * 0.35 + 's' }">{{ p }}</p>
       </div>
       <p class="text-faint q-mt-lg" style="font-size:.9rem">{{ $t('cover.howto') }}</p>
+      <SeriesCard class="q-mt-lg q-mb-lg" />
+
+      <!-- видео урок: как се играе (най-отдолу на главната страница) -->
+      <section class="howto glass q-mt-lg q-mb-xl">
+        <div class="text-overline text-accent"><q-icon name="smart_display" class="q-mr-xs" />{{ $t('cover.video.kicker') }}</div>
+        <h3 class="q-mb-xs">{{ $t('cover.video.title') }}</h3>
+        <p class="text-soft q-mb-md" style="font-size:.95rem">{{ $t('cover.video.desc') }}</p>
+        <video class="howto-video" controls playsinline preload="none" poster="media/kak-se-igrae.jpg" :aria-label="$t('cover.video.title')">
+          <source src="media/kak-se-igrae.mp4" type="video/mp4" />
+        </video>
+      </section>
     </div>
   </q-page>
 </template>
 
 <script setup>
+import SeriesCard from 'components/ui/SeriesCard.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -88,6 +100,8 @@ function start () {
 .title { color: var(--gold-hi); text-shadow: 0 0 30px rgba(245,196,81,.35); margin-top: 4px; }
 .subtitle { font-size: 1.2rem; max-width: 620px; margin-top: 10px; }
 .prologue { max-width: 720px; }
+.howto { width: 100%; max-width: 860px; padding: 18px; text-align: left; }
+.howto-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #0b0d22; border: 1px solid rgba(245,196,81,.25); box-shadow: 0 14px 40px rgba(0,0,0,.45); }
 .para { font-size: 1.08rem; opacity: 0; animation: fadeUp .8s var(--ease-out) forwards; }
 .para:last-child { margin-bottom: 0; font-style: italic; color: var(--gold-hi); }
 @keyframes draw { to { stroke-dashoffset: 0 } }

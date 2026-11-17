@@ -26,6 +26,7 @@ import effects from './effects.js'
 import effects2 from './effects2.js'
 import cyber from './cyber.js'
 import legend from './legend.js'
+import series from './series.js'
 import films from './films.js'
 import conquest from './conquest.js'
 import extras from './extras.js'
@@ -68,6 +69,7 @@ const base = {
     grade: '{n} клас'
   },
   cover: {
+    video: { kicker: 'Видео урок', title: 'Как се играе', desc: 'Под три минути: кратък обзор на Атласа, а после истинска игра стъпка по стъпка, с кликане и избиране от менютата.' },
     prologue: [
       'Разказват, че в утрото на времето първите мъдреци, онези, които броели овцете, мерели нивите край реките и гледали звездите, нарисували една карта. Всеки път, когато някой разбирал нещо ново, на нея изплувал остров. Така се родил Атласът на Знанието.',
       'Девет острова светели в него като фенери в нощно море: Числата и Алгебрата, Геометрията и Звездите, Химията, Шифрите, Данните и Шанса, а най-високо: Върхът на Знанието. В средата била Физиката и от нея към всеки остров водели мостове от светлина. Над всеки остров бдял Пазител.',
@@ -525,6 +527,7 @@ export default {
   films,
   cq: conquest,
   legend,
+  series,
   ...extras,
   worlds: { ...base.worlds, chemistry: chem.world, advanced: g12.world, space: space.world, cyber: cyber.world },
   chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters, ...junior.chapters, ...space.chapters, ...chaos.chapters, ...effects.chapters, ...effects2.chapters, ...cyber.chapters },

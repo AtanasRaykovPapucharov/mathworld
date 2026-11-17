@@ -9,10 +9,10 @@
         <path :d="`M${X0 - W / 2} ${TOP - 18} H${X0 - W / 2 + (n / 2) * W}`" stroke="#f5c451" stroke-width="3" />
         <text :x="X0 - W / 2 + (n / 2) * W / 2" :y="TOP - 28" text-anchor="middle" class="dim" style="fill:#f5c451">π · r</text>
         <path :d="`M${X0 + (n / 2) * W + 12} ${TOP} V${TOP + R}`" stroke="#3dd6c6" stroke-width="3" />
-        <text :x="X0 + (n / 2) * W + 20" :y="TOP + R / 2 + 6" class="dim halo" style="fill:#3dd6c6">r</text>
+        <text :x="X0 + (n / 2) * W + 20" :y="TOP + R / 2 + 6" class="dim txt-halo" style="fill:#3dd6c6">r</text>
       </g>
       <line v-else :x1="CX" :y1="CY" :x2="CX + R" :y2="CY" stroke="#fff" stroke-width="2" />
-      <text v-if="!open" :x="CX + R / 2" :y="CY - 8" text-anchor="middle" class="dim halo">r</text>
+      <text v-if="!open" :x="CX + R / 2" :y="CY - 8" text-anchor="middle" class="dim txt-halo">r</text>
     </svg>
     <template #controls>
       <div class="row justify-center q-mb-md">

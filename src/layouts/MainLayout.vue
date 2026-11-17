@@ -6,7 +6,7 @@
         <q-btn flat round dense :icon="drawer ? 'menu_open' : 'menu'" class="q-mr-sm" :aria-label="$t('nav.menu')" @click="drawer = !drawer">
           <q-tooltip>{{ $t('nav.menu') }}</q-tooltip>
         </q-btn>
-        <router-link :to="{ name: progress.prologueSeen ? 'atlas' : 'cover' }" class="brand row items-center no-wrap">
+        <router-link :to="{ name: 'cover' }" class="brand row items-center no-wrap">
           <img src="favicon.svg" class="logo" width="34" height="34" alt="" />
           <span class="font-title q-ml-sm gt-xs">{{ $t('app.title') }}</span>
         </router-link>
@@ -86,10 +86,10 @@
                 <q-item-section avatar><q-icon name="install_mobile" color="accent" /></q-item-section>
                 <q-item-section>{{ $t('pwa.install') }}<q-item-label caption>{{ $t('pwa.installHint') }}</q-item-label></q-item-section>
               </q-item>
-              <q-item tag="label">
-                <q-item-section avatar><q-icon name="record_voice_over" /></q-item-section>
-                <q-item-section>{{ $t('speech.auto') }}<q-item-label caption>{{ $t('speech.autoHint') }}</q-item-label></q-item-section>
-                <q-item-section side><q-toggle :model-value="settings.readAloud ?? (profile.grade >= 1 && profile.grade <= 2)" color="primary" @update:model-value="v => (settings.readAloud = v)" /></q-item-section>
+              <q-item clickable v-close-popup @click="voiceOpen = true">
+                <q-item-section avatar><q-icon name="record_voice_over" color="accent" /></q-item-section>
+                <q-item-section>{{ $t('speech.settings') }}<q-item-label caption>{{ $t('speech.settingsHint') }}</q-item-label></q-item-section>
+                <q-item-section side><q-icon name="chevron_right" /></q-item-section>
               </q-item>
               <q-item tag="label">
                 <q-item-section avatar><q-icon name="music_note" /></q-item-section>
@@ -161,10 +161,24 @@
             </template>
           </q-list>
         </template>
+        <!-- други книги-игри от поредицата -->
+        <q-separator dark class="q-my-md q-mx-md" />
+        <div class="nav-sec text-overline text-faint q-px-lg">{{ $t('series.kicker') }}</div>
+        <q-list dense class="q-px-sm">
+          <q-item v-for="b in SERIES" :key="b.id" clickable v-ripple tag="a" :href="b.url" target="_blank" rel="noopener" class="nav-item">
+            <q-item-section avatar><q-icon name="music_note" :style="{ color: b.color }" size="20px" /></q-item-section>
+            <q-item-section>
+              <q-item-label>{{ $t(`series.items.${b.id}.title`) }}</q-item-label>
+              <q-item-label caption class="text-faint ellipsis">{{ $t(`series.items.${b.id}.tagline`) }}</q-item-label>
+            </q-item-section>
+            <q-item-section side><q-icon name="open_in_new" size="16px" color="grey-5" /></q-item-section>
+          </q-item>
+        </q-list>
       </nav>
     </q-drawer>
 
     <SearchDialog v-model="searchOpen" />
+    <VoiceSettings v-model="voiceOpen" />
     <CardDropDialog />
     <q-page-container>
       <router-view v-slot="{ Component, route: r }">
@@ -205,6 +219,9 @@ import SearchDialog from 'components/ui/SearchDialog.vue'
 import JourneyBar from 'components/ui/JourneyBar.vue'
 import CardDropDialog from 'components/play/CardDropDialog.vue'
 import DailyMissions from 'components/play/DailyMissions.vue'
+import VoiceSettings from 'components/ui/VoiceSettings.vue'
+import { stopSpeaking } from 'src/composables/speech'
+import { SERIES } from 'src/data/series'
 import { usePlay } from 'stores/play'
 import { PLAYABLE_WORLDS, ALL_CHAPTERS } from 'src/data/worlds'
 
@@ -217,6 +234,7 @@ const profile = useProfile()
 const playD = usePlay(); playD.ensureDaily()
 const dailyLeft = computed(() => playD.dailyChapters.filter(c => !playD.isDailyDone(c.id)).length)
 const searchOpen = ref(false)
+const voiceOpen = ref(false)
 const drawer = ref(false)
 const play = usePlay()
 // компас: следващата незавършена (и отключена) глава по Учебния път
@@ -271,7 +289,7 @@ watchEffect(() => {
   el.classList.toggle('calm', !!calm.value)
 })
 let lastVol = 0.6
-function toggleMute () { if (settings.volume > 0) { lastVol = settings.volume; settings.volume = 0 } else settings.volume = lastVol || 0.6 }
+function toggleMute () { if (settings.volume > 0) { lastVol = settings.volume; settings.volume = 0; stopSpeaking() } else settings.volume = lastVol || 0.6 }
 onMounted(() => initSound(settings))
 
 function confirmReset () {

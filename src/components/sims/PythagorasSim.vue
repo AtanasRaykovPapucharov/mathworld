@@ -23,7 +23,7 @@
       <path d="M14,0 V-14 H0" fill="none" stroke="#fff" stroke-width="2" />
       <text :x="(av * U) / 2" y="-10" text-anchor="middle" class="side" style="fill:#3dd6c6">a</text>
       <text x="12" :y="(-bv * U) / 2 + 6" class="side" style="fill:#f5c451">b</text>
-      <text :x="(av * U) / 2 - 10" :y="(-bv * U) / 2 - 8" text-anchor="end" class="side halo" style="fill:#c9bfff">c</text>
+      <text :x="(av * U) / 2 - 10" :y="(-bv * U) / 2 - 8" text-anchor="end" class="side txt-halo" style="fill:#c9bfff">c</text>
 
       <g class="handle" @pointerdown="drag.begin($event, p => (a = snapV(p.x / U)))">
         <circle class="halo" :cx="av * U" cy="0" r="18" fill="#fff" /><circle :cx="av * U" cy="0" r="9" fill="#fff" stroke="#3dd6c6" stroke-width="4" />

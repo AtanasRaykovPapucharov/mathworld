@@ -193,7 +193,7 @@ const speechSettings = useSettings(); const speechProfile = useProfileForSpeech(
 const autoRead = computed(() => speechSettings.readAloud ?? (speechProfile.grade >= 1 && speechProfile.grade <= 2))
 watch(() => [stage.value, props.chapterId], ([st]) => {
   stopSpeaking()
-  if (st === 'story' && autoRead.value) setTimeout(() => speak(storyToRead.value, locale.value, { id: `story-${props.chapterId}`, rate: speechSettings.voiceRate }), 700)
+  if (st === 'story' && autoRead.value) setTimeout(() => speak(storyToRead.value, locale.value, { id: `story-${props.chapterId}` }), 700)
 }, { immediate: true })
 onUnmounted(stopSpeaking)
 const praised = computed(() => {
@@ -249,7 +249,7 @@ function replay () { choice.value = null; showOther.value = false; stage.value =
 .story-card { max-width: 820px; margin: 0 auto; }
 .para { font-size: 1.12rem; opacity: 0; animation: fadeUp .7s var(--ease-out) forwards; }
 
-.speak-row { margin: -10px -6px 0 0; height: 0; position: relative; z-index: 1; }
+.speak-row { margin: -4px 0 8px; }
 .think { padding: 16px 18px; border-radius: 18px; background: rgba(98,182,255,.06); border: 1px dashed rgba(98,182,255,.35); }
 .think-ico { font-size: 1.7rem; line-height: 1; }
 .think-sub { font-size: .95rem; }

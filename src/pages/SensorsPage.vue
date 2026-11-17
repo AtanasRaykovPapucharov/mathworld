@@ -57,6 +57,8 @@
                 <div class="readout">{{ $t('sens.note') }}: <b>{{ note || '-' }}</b></div>
                 <div class="readout">{{ $t('sens.loud') }}: <b>{{ Math.round(level) }} %</b></div>
               </div>
+              <!-- книгата-игра за китара: естествено продължение на опитите със звук -->
+              <SeriesCard compact class="q-mt-lg" style="max-width:none" />
             </template>
 
             <!-- ── компас ── -->
@@ -105,6 +107,7 @@
 </template>
 
 <script setup>
+import SeriesCard from 'components/ui/SeriesCard.vue'
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'

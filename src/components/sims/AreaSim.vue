@@ -22,7 +22,7 @@
         <line :x1="X(s)" :x2="X(s)" :y1="Y(0)" :y2="Y(h)" stroke="#fff" stroke-dasharray="6 5" />
       </template>
       <text :x="X(b / 2)" :y="Y(0) + 26" text-anchor="middle" class="dim">b = {{ b }}</text>
-      <text :x="X(s) - 8" :y="Y(h / 2) + 6" text-anchor="end" class="dim halo" style="fill:#ffe7a3">h = {{ h }}</text>
+      <text :x="X(s) - 8" :y="Y(h / 2) + 6" text-anchor="end" class="dim txt-halo" style="fill:#ffe7a3">h = {{ h }}</text>
     </svg>
     <template #controls>
       <div class="row justify-center q-mb-md">

@@ -22,6 +22,7 @@ self.addEventListener('fetch', e => {
   const req = e.request
   if (req.method !== 'GET') return
   const url = new URL(req.url)
+  if (url.pathname.includes('/media/')) return // видеото се зарежда на части направо от мрежата
   if (url.origin !== self.location.origin) return // картите (OpenStreetMap) и външните линкове — само онлайн
   // страницата: първо мрежата (за нова версия), без мрежа — запазената
   if (req.mode === 'navigate') {

@@ -77,6 +77,7 @@
               <q-btn outline rounded color="grey-4" no-caps icon="replay" :label="$t('fin.again')" @click="begin" />
             </div>
           </div>
+          <SeriesCard compact class="q-mt-xl" />
         </div>
       </template>
     </div>
@@ -84,6 +85,7 @@
 </template>
 
 <script setup>
+import SeriesCard from 'components/ui/SeriesCard.vue'
 // неосвободеният остров: цветът на света, смесен с тъмносиньо (по-светъл от чистия тъмен фон)
 const dim = hex => { const h = parseInt(hex.slice(1), 16); const m = (c, b) => Math.round(c * 0.42 + b * 0.58); return `rgb(${m(h >> 16, 42)}, ${m((h >> 8) & 255, 46)}, ${m(h & 255, 92)})` }
 import { ref, computed, onBeforeUnmount } from 'vue'

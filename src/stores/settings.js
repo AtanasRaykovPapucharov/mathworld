@@ -15,8 +15,11 @@ export const useSettings = defineStore('settings', () => {
   const calm = ref(s.calm ?? null) // по-малко движение; null = както е настроено в устройството
   const readAloud = ref(s.readAloud ?? null) // четене на историите на глас; null = само за 1.–2. клас
   const voiceRate = ref(s.voiceRate ?? 0.95)
-  watch([volume, sfx, music, clicks, bigText, calm, readAloud, voiceRate], () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ volume: volume.value, sfx: sfx.value, music: music.value, clicks: clicks.value, bigText: bigText.value, calm: calm.value, readAloud: readAloud.value, voiceRate: voiceRate.value })) } catch (e) { /* ignore */ }
+  const voicePitch = ref(s.voicePitch ?? 1.05)
+  const voiceName = ref(s.voiceName || {}) // избраният глас за всеки език: { bg: 'име', en: 'име' }; празно = автоматично
+  watch(volume, v => { if (v <= 0 && typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel() })
+  watch([volume, sfx, music, clicks, bigText, calm, readAloud, voiceRate, voicePitch, voiceName], () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ volume: volume.value, sfx: sfx.value, music: music.value, clicks: clicks.value, bigText: bigText.value, calm: calm.value, readAloud: readAloud.value, voiceRate: voiceRate.value, voicePitch: voicePitch.value, voiceName: voiceName.value })) } catch (e) { /* ignore */ }
   })
-  return { volume, sfx, music, clicks, bigText, calm, readAloud, voiceRate }
+  return { volume, sfx, music, clicks, bigText, calm, readAloud, voiceRate, voicePitch, voiceName }
 })

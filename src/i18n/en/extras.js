@@ -18,7 +18,7 @@ export default {
   rep: {
     nav: 'Report for parents',
     kicker: 'Report',
-    title: 'How learning is going: {name}',
+    title: 'How {name}’s learning is going',
     child: 'your child',
     week: '7 days', month: '30 days', print: 'Print',
     period: 'From {from} to {to}',
@@ -65,7 +65,26 @@ export default {
     titleBadge: 'Guardian of the Atlas',
     reward: '+200 💎, 3 new scientists and 5 element cards!'
   },
-  speech: { read: 'Read aloud', stop: 'Stop reading', noVoice: 'This device has no voice for this language', auto: 'Read stories aloud', autoHint: 'On by default only for grades 1–2' },
+  speech: {
+    read: 'Read aloud', stop: 'Stop reading', noVoice: 'This device has no voice for this language', auto: 'Read stories aloud', autoHint: 'On by default only for grades 1–2',
+    muted: 'Sound is off. Turn it on with the speaker button.',
+    listen: 'Listen', stopShort: 'Stop',
+    settings: 'Voice and language', settingsHint: 'Narrator, speed, pitch',
+    title: 'Narrator voice',
+    intro: 'The narrator reads the stories, ideas and questions. The voices live on your device and work offline.',
+    language: 'Game language',
+    voice: 'Voice',
+    voiceAuto: 'Automatic (best available)',
+    voicesFound: 'Voices for this language on the device: {n}',
+    rate: 'Speed',
+    pitch: 'Pitch',
+    slow: 'slow', fast: 'fast', low: 'low', high: 'high',
+    test: 'Play a sample',
+    sample: 'Hello, cartographer! I am Nula. Let’s bring the colours back to the Atlas of Knowledge together.',
+    noneTitle: 'No voice for this language',
+    noneHint: 'Add a voice in your device’s text-to-speech settings (usually under Accessibility or Language), then reload the page.',
+    reset: 'Defaults'
+  },
   help: { hint: 'Hint', step: 'Next step:', solution: 'Solution', rung: { hint: 'Hint', step: 'Step', solution: 'Solution' } },
   review: {
     badge: 'Review',
