@@ -17,6 +17,16 @@
         <q-icon name="play_circle" size="38px" :style="{ color: resumeWorld.color }" />
       </router-link>
       <DailyBar />
+      <!-- финалът: показва се, щом е победен поне един пазител -->
+      <router-link v-if="bossCount > 0 || progressStore.freeMode" :to="{ name: 'finale' }" class="glass finale-card row items-center no-wrap q-mt-md">
+        <span class="fin-ico">✦</span>
+        <div class="col q-ml-md">
+          <div class="text-overline text-accent">{{ $t('fin.kicker') }}</div>
+          <div class="text-weight-bold">{{ $t('fin.title') }}</div>
+          <div class="text-faint" style="font-size:.88rem">{{ playStore.bosses.finale ? '🏅 ' + $t('fin.titleBadge') : bossCount >= 3 || progressStore.freeMode ? $t('fin.go') : $t('fin.locked', { n: 3, k: bossCount }) }}</div>
+        </div>
+        <q-icon name="arrow_forward" />
+      </router-link>
 
       <div class="map glass">
         <svg viewBox="0 0 1000 940" class="sim-svg atlas-svg" role="img" :aria-label="$t('atlas.title')">
@@ -159,6 +169,9 @@ import { useI18n } from 'vue-i18n'
 import { WORLDS, getWorld } from 'src/data/worlds'
 import { useProgress } from 'stores/progress'
 import DailyBar from 'components/play/DailyBar.vue'
+import { usePlay as usePlayFin } from 'stores/play'
+import { useProgress as useProgressFin } from 'stores/progress'
+import { PLAYABLE_WORLDS as PW_FIN } from 'src/data/worlds'
 import { computed } from 'vue'
 import { useJourney, worldNo, WORLD_COUNT } from 'src/composables/journey'
 import { blobPath, blobPoints, insideWithMargin } from 'src/composables/svg'
@@ -210,6 +223,8 @@ function open (w) {
   if (w.locked) { $q.notify({ message: t('worlds.physics.soonMsg'), icon: 'bolt', color: 'info', textColor: 'dark' }); return }
   router.push({ name: 'world', params: { worldId: w.id } })
 }
+const playStore = usePlayFin(); const progressStore = useProgressFin()
+const bossCount = computed(() => PW_FIN.filter(w => playStore.bosses[w.id]).length)
 </script>
 
 <style scoped>
@@ -241,4 +256,7 @@ function open (w) {
 @keyframes sail { to { stroke-dashoffset: -280 } }
 @keyframes wave { from { transform: translateX(0) } to { transform: translateX(26px) } }
 @keyframes drift { from { transform: translateX(-14px) } to { transform: translateX(18px) } }
+.finale-card { padding: 14px 18px; text-decoration: none; color: inherit; border: 1px solid rgba(255,122,217,.35); transition: transform .15s; }
+.finale-card:hover { transform: translateY(-2px); }
+.fin-ico { font-size: 2rem; color: #ff7ad9; text-shadow: 0 0 14px rgba(255,122,217,.6); }
 </style>

@@ -22,6 +22,8 @@
         <q-btn v-for="k in PARTS" :key="k" rounded outline no-caps size="sm" :style="{ color: STYLE[k] }" :icon="ICON[k]" :label="$t(`sims.inventor.part.${k}`)" @click="addPart(k)" />
         <q-btn flat rounded no-caps size="sm" color="negative" icon="delete" :label="$t('sims.inventor.del')" :disable="sel === null" @click="delPart" />
         <q-btn flat rounded no-caps size="sm" color="grey-5" icon="layers_clear" :label="$t('sims.inventor.clear')" @click="clearAll" />
+        <q-btn flat rounded no-caps size="sm" color="accent" icon="share" :label="$t('sims.inventor.share')" @click="share" />
+        <q-btn flat rounded no-caps size="sm" color="accent" icon="download" :label="$t('sims.inventor.load')" @click="askCode" />
       </div>
       <div class="sim-controls">
         <q-btn v-if="state === 'edit'" unelevated rounded color="positive" text-color="dark" no-caps icon="play_arrow" :label="$t('sims.inventor.start')" class="btn-glow" @click="start" />
@@ -40,6 +42,9 @@
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { useRoute } from 'vue-router'
+import { useQuasar } from 'quasar'
+import { useI18n } from 'vue-i18n'
 import Matter from 'matter-js'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { LEVELS } from 'src/data/inventorLevels'
@@ -50,23 +55,27 @@ import { useReport } from 'src/composables/report'
 // „Работилницата на изобретателя“: четири нива с нови части (домино, вентилатор, конвейер, люлка)
 // и свободен режим, в който сам строиш машина от всички части.
 const FREE = LEVELS.length
-const PARTS = ['plank', 'bouncer', 'fan', 'conveyor', 'domino', 'ball2', 'weight']
+const PARTS = ['plank', 'bouncer', 'fan', 'conveyor', 'domino', 'ball2', 'weight', 'bucket']
 const DYN = ['domino', 'ball2', 'weight']
-const ICON = { plank: 'horizontal_rule', bouncer: 'waves', fan: 'air', conveyor: 'double_arrow', domino: 'view_week', ball2: 'circle', weight: 'fitness_center' }
+const ICON = { plank: 'horizontal_rule', bouncer: 'waves', fan: 'air', conveyor: 'double_arrow', domino: 'view_week', ball2: 'circle', weight: 'fitness_center', bucket: 'shopping_basket' }
 const cv = ref(null)
 const lv = ref(0); const state = ref('edit'); const sel = ref(null); const bad = ref([]); const showHint = ref(false)
-const won = ref({}); const freeRuns = ref(0); const freeKinds = ref(0)
+const won = ref({}); const freeRuns = ref(0); const freeKinds = ref(0); const freeWins = ref(0)
 let items = []; let world = null; let raf = 0; let dragOff = null; let runSteps = 0; let still = 0; let ctx = null; let uid = 1; let beltPhase = 0
 const freeItems = [] // свободният режим помни своята машина, докато сменяш нивата
 
 const level = () => LEVELS[lv.value] || { name: 'free' }
 const selItem = () => items.find(t => t.uid === sel.value)
 const rotatable = computed(() => sel.value !== null && state.value === 'edit')
+// свободен режим: ако има кофа, първото синьо топче трябва да влезе в нея (така децата си правят задачи)
 function freeLevel () {
-  return { static: [{ x: 400, y: 494, w: 800, h: 12 }], dyn: items.filter(t => DYN.includes(t.kind)).map(t => ({ ...t })), bucket: null }
+  const bk = items.find(t => t.kind === 'bucket')
+  let goalSet = false
+  const dyn = items.filter(t => DYN.includes(t.kind)).map(t => { const d = { ...t }; if (bk && !goalSet && t.kind === 'ball2') { d.goal = true; goalSet = true } return d })
+  return { static: [{ x: 400, y: 494, w: 800, h: 12 }], dyn, bucket: bk ? { x: bk.x, y: bk.y, w: 110, h: 80, uid: bk.uid } : null }
 }
 function buildArgs () {
-  if (lv.value === FREE) return [freeLevel(), items.filter(t => !DYN.includes(t.kind))]
+  if (lv.value === FREE) return [freeLevel(), items.filter(t => !DYN.includes(t.kind) && t.kind !== 'bucket')]
   return [level(), items]
 }
 function loadLevel () {
@@ -83,10 +92,45 @@ function start () {
   if (lv.value === FREE) { freeRuns.value++; freeKinds.value = Math.max(freeKinds.value, new Set(items.map(t => t.kind)).size) }
 }
 
+// ── споделяне: всяка част = 6 знака (вид, x/10, y/10, ъгъл/15) ──
+const route = useRoute(); const $q = useQuasar(); const { t } = useI18n()
+const enc = n => n.toString(36).padStart(2, '0')
+function encode () { return 'M1' + items.map(t => PARTS.indexOf(t.kind).toString(36) + enc(Math.round(t.x / 10)) + enc(Math.round(t.y / 10)) + (((Math.round((t.deg || 0) / 15) % 24) + 24) % 24).toString(36)).join('') }
+function decode (code) {
+  const c = String(code || '').trim().replace(/^.*[?&]m=/, '').replace(/[^0-9a-zA-Z]/g, '')
+  if (!c.startsWith('M1') || (c.length - 2) % 6) return null
+  const out = []
+  for (let i = 2; i < c.length; i += 6) {
+    const kind = PARTS[parseInt(c[i], 36)]; const x = parseInt(c.slice(i + 1, i + 3), 36) * 10; const y = parseInt(c.slice(i + 3, i + 5), 36) * 10; const deg = parseInt(c[i + 5], 36) * 15
+    if (!kind || !(x >= 0 && x <= W) || !(y >= 0 && y <= H)) return null
+    const t = { kind, uid: uid++, x, y, deg, a: (deg * Math.PI) / 180 }
+    if (kind === 'plank' || kind === 'conveyor') t.w = 200
+    if (kind === 'domino') { t.w = 12; t.h = 60 }
+    if (kind === 'weight') t.r = 20
+    if (kind === 'ball2') t.r = 13
+    out.push(t)
+  }
+  return out.slice(0, 40)
+}
+const code = ref('')
+async function share () {
+  code.value = encode()
+  const url = `${location.origin}${location.pathname}#/lab?sim=inventor&m=${code.value}`
+  try { await navigator.clipboard.writeText(url); $q.notify({ message: t('sims.inventor.copied'), icon: 'link', color: 'positive', textColor: 'dark' }) } catch { $q.notify({ message: url, timeout: 8000, color: 'dark' }) }
+}
+function loadCode (c) {
+  const list = decode(c)
+  if (!list) { $q.notify({ message: t('sims.inventor.badCode'), icon: 'error', color: 'negative' }); return false }
+  freeItems.splice(0, freeItems.length, ...list); lv.value = FREE; loadLevel(); sfx('pop'); return true
+}
+function askCode () {
+  $q.dialog({ title: t('sims.inventor.load'), prompt: { model: '', type: 'text', placeholder: 'M1…' }, cancel: true, dark: true }).onOk(v => loadCode(v))
+}
+
 // ── редактор ──
 function pt (e) { const r = cv.value.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H } }
 function hit (p) {
-  const bodies = world.all.filter(b => b.plugin.uid && items.some(t => t.uid === b.plugin.uid))
+  const bodies = [...world.all, ...(world.sensor ? [world.sensor] : [])].filter(b => b.plugin.uid && items.some(t => t.uid === b.plugin.uid))
   const b = bodies.reverse().find(b => Matter.Vertices.contains(b.vertices, p) || (b.circleRadius && Math.hypot(b.position.x - p.x, b.position.y - p.y) < b.circleRadius + 6))
   return b ? b.plugin.uid : null
 }
@@ -104,10 +148,10 @@ function move (e) {
   rebuild()
 }
 function up () { dragOff = null }
-function rotate (dir) { const t = selItem(); if (!t || t.kind === 'ball2' || t.kind === 'weight') return; t.deg = ((t.deg || 0) + dir * 15) % 360; t.a = (t.deg * Math.PI) / 180; rebuild() }
+function rotate (dir) { const t = selItem(); if (!t || t.kind === 'ball2' || t.kind === 'weight' || t.kind === 'bucket') return; t.deg = ((t.deg || 0) + dir * 15) % 360; t.a = (t.deg * Math.PI) / 180; rebuild() }
 function wheel (e) { if (state.value === 'edit' && sel.value !== null) rotate(e.deltaY > 0 ? 1 : -1) }
 // приблизителен „радиус“ на частта — за да слагаме новите части на свободно място
-const RAD = { plank: 100, conveyor: 100, bouncer: 55, fan: 33, domino: 30, ball2: 14, weight: 20 }
+const RAD = { plank: 100, conveyor: 100, bouncer: 55, fan: 33, domino: 30, ball2: 14, weight: 20, bucket: 60 }
 function freeSpot (kind) {
   for (let y = 70; y <= 430; y += 60) {
     for (let x = 110; x <= 690; x += 60) {
@@ -117,6 +161,7 @@ function freeSpot (kind) {
   return { x: 400, y: 250 }
 }
 function addPart (kind) {
+  if (kind === 'bucket' && items.some(t => t.kind === 'bucket')) { sel.value = items.find(t => t.kind === 'bucket').uid; return }
   const t = { kind, uid: uid++, ...freeSpot(kind), deg: 0, a: 0 }
   if (kind === 'plank' || kind === 'conveyor') t.w = 200
   if (kind === 'domino') { t.w = 12; t.h = 60 }
@@ -203,6 +248,7 @@ function loop () {
   beltPhase += state.value === 'run' ? 1.2 : 0
   if (state.value === 'run') {
     step(world); runSteps++
+    if (lv.value === FREE && world.sensor && world.goal && goalReached(world)) { state.value = 'won'; freeWins.value++; sfx('win') }
     if (lv.value !== FREE) {
       if (goalReached(world)) { state.value = 'won'; won.value = { ...won.value, [level().id]: true }; sfx('win') }
       still = world.movers.every(b => b.speed < 0.08 || b.position.y > H + 50) && runSteps > 60 ? still + 1 : 0
@@ -217,9 +263,13 @@ function resize () {
   cv.value.width = W * dpr; cv.value.height = H * dpr
   ctx = cv.value.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 }
-onMounted(() => { resize(); loadLevel(); raf = requestAnimationFrame(loop) })
+onMounted(() => {
+  resize()
+  if (route.query.m && loadCode(route.query.m)) { /* машина от линк */ } else loadLevel()
+  raf = requestAnimationFrame(loop)
+})
 onBeforeUnmount(() => cancelAnimationFrame(raf))
-useReport('InventorSim', () => ({ won: Object.keys(won.value).length, domino: !!won.value[1], freeRuns: freeRuns.value, freeKinds: freeKinds.value }))
+useReport('InventorSim', () => ({ won: Object.keys(won.value).length, domino: !!won.value[1], freeRuns: freeRuns.value, freeKinds: freeKinds.value, freeWins: freeWins.value }))
 </script>
 
 <style scoped>

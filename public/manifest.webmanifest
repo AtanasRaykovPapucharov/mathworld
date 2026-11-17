@@ -1,0 +1,17 @@
+{
+  "name": "Атласът на Изгубените Числа",
+  "short_name": "Атласът",
+  "description": "Интерактивна книга-игра по математика, физика, химия и астрономия.",
+  "lang": "bg",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141731",
+  "theme_color": "#141731",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

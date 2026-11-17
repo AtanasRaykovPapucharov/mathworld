@@ -16,7 +16,7 @@
           <span class="dot"><q-icon :name="play.isDailyDone(c.id) ? 'check' : c.icon" size="18px" /></span>
           <span class="col ellipsis q-ml-sm text-left">
             <b>{{ $t(`chapters.${c.id}.title`) }}</b>
-            <span class="text-faint sub">{{ $t(`worlds.${c.worldId}.name`) }} · {{ $t('play.daily.grade', { n: c.grade }) }}</span>
+            <span class="text-faint sub"><span v-if="play.isReview(c.id)" class="rev">🔁 {{ $t('review.badge') }}</span>{{ $t(`worlds.${c.worldId}.name`) }} · {{ $t('play.daily.grade', { n: c.grade }) }}</span>
           </span>
           <span class="rew">{{ play.isDailyDone(c.id) ? '✓' : `+${DAILY_EACH} 💎` }}</span>
         </button>
@@ -74,6 +74,7 @@ function go (c) { router.push({ name: 'chapter', params: { worldId: c.worldId, c
 .task.ok .dot { background: var(--dc); color: #141731; }
 .rew { font-size: .85rem; color: var(--dc); white-space: nowrap; margin-left: 8px; }
 .foot { font-size: .82rem; }
+.rev { color: #ffb86b; font-weight: 700; margin-right: 6px; }
 .flame { font-size: 2.4rem; animation: fl 1.2s ease-in-out infinite alternate; }
 .flame.cold { filter: grayscale(1); opacity: .5; animation: none; }
 @keyframes fl { from { transform: scale(1) rotate(-5deg); } to { transform: scale(1.12) rotate(5deg); } }

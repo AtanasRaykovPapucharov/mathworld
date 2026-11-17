@@ -18,7 +18,12 @@ const routes = [
       { path: 'profile', name: 'profile', component: () => import('pages/ProfilePage.vue') },
       { path: 'shop', name: 'shop', component: () => import('pages/ShopPage.vue') },
       { path: 'formulas', name: 'formulas', component: () => import('pages/FormulasPage.vue') },
-      { path: 'lab', name: 'lab', component: () => import('pages/LabPage.vue') }
+      { path: 'lab', name: 'lab', component: () => import('pages/LabPage.vue') },
+      { path: 'sensors', name: 'sensors', component: () => import('pages/SensorsPage.vue') },
+      { path: 'experiments', name: 'experiments', component: () => import('pages/ExperimentsPage.vue') },
+      { path: 'finale', name: 'finale', component: () => import('pages/FinalePage.vue') },
+      { path: 'teachers', name: 'teachers', component: () => import('pages/TeachersPage.vue') },
+      { path: 'report', name: 'report', component: () => import('pages/ReportPage.vue') }
     ]
   },
   { path: '/:catchAll(.*)*', redirect: '/' }

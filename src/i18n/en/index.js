@@ -26,6 +26,7 @@ import effects from './effects.js'
 import effects2 from './effects2.js'
 import films from './films.js'
 import conquest from './conquest.js'
+import extras from './extras.js'
 
 const base = {
   app: {
@@ -515,6 +516,7 @@ export default {
   nobel,
   films,
   cq: conquest,
+  ...extras,
   worlds: { ...base.worlds, chemistry: chem.world, advanced: g12.world, space: space.world },
   chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters, ...junior.chapters, ...space.chapters, ...chaos.chapters, ...effects.chapters, ...effects2.chapters },
   sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims, ...g12.sims, ...quantum.sims, ...math2.sims, ...junior.sims, ...space.sims, ...chaos.sims, ...effects.sims, ...effects2.sims }

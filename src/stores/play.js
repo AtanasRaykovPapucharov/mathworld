@@ -44,8 +44,13 @@ export const usePlay = defineStore('play', () => {
   const dailyPick = ref(s.dailyPick || { date: '', ids: [], grade: 'none' })
   const dailyDoneIds = ref(s.dailyDoneIds || { date: '', ids: [] }) // решените днес мисии на деня
   const scientists = ref(s.scientists || {}) // отключени учени: { id: време }
-  watch([bonus, xp, missions, streak, dailyDone, cards, bestCombo, bosses, arcade, dailyPick, dailyDoneIds, scientists], () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ bonus: bonus.value, xp: xp.value, missions: missions.value, streak: streak.value, dailyDone: dailyDone.value, cards: cards.value, bestCombo: bestCombo.value, bosses: bosses.value, arcade: arcade.value, dailyPick: dailyPick.value, dailyDoneIds: dailyDoneIds.value, scientists: scientists.value })) } catch (e) { /* ignore */ }
+  // преговор (кутии на Лайтнер): { глава: { box: 0–4, due: 'ГГГГ-ММ-ДД', miss: брой грешки, last: дата } }
+  // грешен отговор → кутия 0 (утре); вярно от първия път → следващата кутия (3, 7, 14, 30 дни)
+  const review = ref(s.review || {})
+  // кога е решена всяка глава (за отчета за родители): { глава: [дати] }
+  const log = ref(s.log || {})
+  watch([bonus, xp, missions, streak, dailyDone, cards, bestCombo, bosses, arcade, dailyPick, dailyDoneIds, scientists, review, log], () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ bonus: bonus.value, xp: xp.value, missions: missions.value, streak: streak.value, dailyDone: dailyDone.value, cards: cards.value, bestCombo: bestCombo.value, bosses: bosses.value, arcade: arcade.value, dailyPick: dailyPick.value, dailyDoneIds: dailyDoneIds.value, scientists: scientists.value, review: review.value, log: log.value })) } catch (e) { /* ignore */ }
   }, { deep: true })
 
   // ── нива ──
@@ -91,7 +96,7 @@ export const usePlay = defineStore('play', () => {
     const fresh = order.filter(c => !progress.isDone(c.id)); const old = order.filter(c => progress.isDone(c.id))
     const ids = keep.slice(); const worlds = new Set(keep.map(id => ALL_CHAPTERS.find(c => c.id === id)?.worldId))
     const take = (list, test, max = 3) => { for (const c of list) { if (ids.length >= max) return; if (!ids.includes(c.id) && test(c)) { ids.push(c.id); worlds.add(c.worldId) } } }
-    if (g > 0 && !ids.length) take([...fresh, ...old], c => c.grade === g, 1) // първата — от самия клас
+    if (g > 0 && !ids.some(id => ALL_CHAPTERS.find(c => c.id === id)?.grade === g)) take([...fresh, ...old], c => c.grade === g, ids.length + 1) // една — от самия клас
     // останалите — по-скоро от по-долните класове (преговор), ако има такива
     if (g > 1) { take(fresh, c => c.grade < g && !worlds.has(c.worldId)); take(fresh, c => c.grade < g) }
     take(fresh, c => !worlds.has(c.worldId)); take(fresh, () => true)
@@ -103,7 +108,10 @@ export const usePlay = defineStore('play', () => {
     const valid = p.date === today() && Array.isArray(p.ids) && p.ids.length && p.ids.every(id => ALL_CHAPTERS.some(c => c.id === id))
     if (valid && p.grade === key) return
     const keep = valid ? p.ids.filter(id => dailyDoneIds.value.date === today() && dailyDoneIds.value.ids.includes(id)) : []
-    dailyPick.value = { date: today(), grade: key, ids: pickDaily(keep) }
+    // първата мисия е преговор на тема, в която е имало грешки и вече е дошъл денят ѝ
+    const rev = keep.length ? (valid ? p.review : null) : dueReviews.value.find(id => ALL_CHAPTERS.some(c => c.id === id)) || null
+    const ids = pickDaily(rev && !keep.includes(rev) ? [rev, ...keep] : keep)
+    dailyPick.value = { date: today(), grade: key, ids, review: rev }
   }
   const dailyChapters = computed(() => (dailyPick.value.ids || []).map(id => ALL_CHAPTERS.find(c => c.id === id)).filter(Boolean))
   const dailyChapter = computed(() => dailyChapters.value[0] || ALL_CHAPTERS[0])
@@ -172,13 +180,29 @@ export const usePlay = defineStore('play', () => {
   }
 
   // ── комбо ──
-  function onAnswer (ok, firstTry) {
+  function onAnswer (ok, firstTry, chapterId) {
     if (ok && firstTry) { combo.value++; bestCombo.value = Math.max(bestCombo.value, combo.value); if (combo.value >= 3) sfx('zap') } else if (!ok) combo.value = 0
+    if (chapterId) remember(chapterId, ok, firstTry)
   }
+  const GAPS = [1, 3, 7, 14, 30]
+  const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return today(d) }
+  function remember (id, ok, firstTry) {
+    const r = review.value[id] || { box: 0, due: '', miss: 0, last: '' }
+    if (!ok) { review.value = { ...review.value, [id]: { ...r, box: 0, due: addDays(1), miss: r.miss + 1, last: today() } }; return }
+    if (!review.value[id]) return // никога не е сгрешена — няма нужда от преговор
+    const box = firstTry ? Math.min(4, r.box + 1) : r.box
+    // след 4 поредни правилни преговора темата се счита за научена
+    if (box >= 4 && firstTry) { const { [id]: _drop, ...rest } = review.value; review.value = rest; return }
+    review.value = { ...review.value, [id]: { ...r, box, due: addDays(GAPS[box]), last: today() } }
+  }
+  const dueReviews = computed(() => Object.entries(review.value).filter(([, r]) => r.due <= today()).map(([id]) => id))
+  const weakTopics = computed(() => Object.entries(review.value).sort((a, b) => b[1].miss - a[1].miss || a[1].box - b[1].box).map(([id, r]) => ({ id, ...r })))
+  const isReview = id => (dailyPick.value.review || '') === id && isDaily(id)
 
   // ── решена глава ──
   function onChapterSolved (chapterId, stars, prevAt) {
     ensureDaily(); touchStreak()
+    log.value = { ...log.value, [chapterId]: [...(log.value[chapterId] || []).slice(-9), today()] }
     let dia = 0; let exp = stars * 10
     if (combo.value >= 3) { dia += combo.value * 2; exp += combo.value * 5 }
     if (isDaily(chapterId) && !isDailyDone(chapterId)) {
@@ -208,11 +232,19 @@ export const usePlay = defineStore('play', () => {
     touchStreak()
     if (first) { gain(100, 120); unlockScientists(randomLocked(2, worldId)); dropCards(3) } else gain(20, 30)
   }
+  // финалът: първата победа носи 200 💎, 3 учени и 5 карти; връща true при първа победа
+  function beatFinale () {
+    const first = !bosses.value.finale
+    bosses.value = { ...bosses.value, finale: Date.now() }
+    touchStreak()
+    if (first) { gain(200, 300); unlockScientists(randomLocked(3)); dropCards(5) } else gain(30, 40)
+    return first
+  }
   function arcadeScore (mode, score, dia) {
     if (score > (arcade.value[mode] || 0)) arcade.value = { ...arcade.value, [mode]: score }
     touchStreak(); gain(dia, Math.round(score / 10))
   }
-  function reset () { bonus.value = 0; xp.value = 0; missions.value = {}; streak.value = { count: 0, best: 0, last: '' }; dailyDone.value = ''; dailyDoneIds.value = { date: '', ids: [] }; dailyPick.value = { date: '', ids: [], grade: 'none' }; cards.value = {}; bestCombo.value = 0; bosses.value = {}; arcade.value = { est: 0, blitz: 0, duels: 0 }; scientists.value = {} }
+  function reset () { bonus.value = 0; xp.value = 0; missions.value = {}; streak.value = { count: 0, best: 0, last: '' }; dailyDone.value = ''; dailyDoneIds.value = { date: '', ids: [] }; dailyPick.value = { date: '', ids: [], grade: 'none' }; cards.value = {}; bestCombo.value = 0; bosses.value = {}; arcade.value = { est: 0, blitz: 0, duels: 0 }; scientists.value = {}; review.value = {}; log.value = {} }
 
-  return { ensureDaily, dailyChapters, isDaily, isDailyDone, dailyAllDone, bonus, xp, missions, streak, dailyDone, cards, combo, bestCombo, bosses, arcade, pendingCards, level, levelProgress, title, missionCount, dailyChapter, streakAlive, cardCount, scientists, sciUnlocked, sciCount, unlockScientists, report, onAnswer, onChapterSolved, dropCards, giveCard, beatBoss, arcadeScore, gain, reset }
+  return { beatFinale, ensureDaily, dailyChapters, isDaily, isDailyDone, dailyAllDone, review, log, dueReviews, weakTopics, isReview, bonus, xp, missions, streak, dailyDone, cards, combo, bestCombo, bosses, arcade, pendingCards, level, levelProgress, title, missionCount, dailyChapter, streakAlive, cardCount, scientists, sciUnlocked, sciCount, unlockScientists, report, onAnswer, onChapterSolved, dropCards, giveCard, beatBoss, arcadeScore, gain, reset }
 })

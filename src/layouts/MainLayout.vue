@@ -76,6 +76,15 @@
                 <q-item-section>{{ $t('settings.clicks') }}</q-item-section>
                 <q-item-section side><q-toggle v-model="settings.clicks" color="primary" /></q-item-section>
               </q-item>
+              <q-item v-if="installPrompt" clickable @click="promptInstall">
+                <q-item-section avatar><q-icon name="install_mobile" color="accent" /></q-item-section>
+                <q-item-section>{{ $t('pwa.install') }}<q-item-label caption>{{ $t('pwa.installHint') }}</q-item-label></q-item-section>
+              </q-item>
+              <q-item tag="label">
+                <q-item-section avatar><q-icon name="record_voice_over" /></q-item-section>
+                <q-item-section>{{ $t('speech.auto') }}<q-item-label caption>{{ $t('speech.autoHint') }}</q-item-label></q-item-section>
+                <q-item-section side><q-toggle :model-value="settings.readAloud ?? (profile.grade >= 1 && profile.grade <= 2)" color="primary" @update:model-value="v => (settings.readAloud = v)" /></q-item-section>
+              </q-item>
               <q-item tag="label">
                 <q-item-section avatar><q-icon name="music_note" /></q-item-section>
                 <q-item-section>{{ $t('settings.music') }}</q-item-section>
@@ -181,6 +190,7 @@ import { setLocale } from 'boot/i18n'
 import { useProgress } from 'stores/progress'
 import { useSettings } from 'stores/settings'
 import { useProfile } from 'stores/profile'
+import { installPrompt, promptInstall } from 'boot/pwa'
 import { initSound, sfx } from 'src/composables/sound'
 import { onMounted, ref, computed, watchEffect } from 'vue'
 import StarField from 'components/ui/StarField.vue'
@@ -219,7 +229,10 @@ const links = [
   { sec: 'journey', name: 'atlas', icon: 'map', label: 'nav.atlas' },
   { sec: 'journey', name: 'path', icon: 'route', label: 'nav.path' },
   { sec: 'journey', name: 'map', icon: 'travel_explore', label: 'map.nav' },
+  { sec: 'journey', name: 'finale', icon: 'auto_awesome', label: 'fin.nav' },
   { sec: 'play', name: 'lab', icon: 'science', label: 'nav.lab' },
+  { sec: 'play', name: 'sensors', icon: 'sensors', label: 'sens.nav' },
+  { sec: 'play', name: 'experiments', icon: 'home_work', label: 'home.nav' },
   { sec: 'play', name: 'arcade', icon: 'sports_esports', label: 'play.arcade.title' },
   { sec: 'play', name: 'album', icon: 'collections_bookmark', label: 'play.album.title' },
   { sec: 'play', name: 'scientists', icon: 'school', label: 'sci.nav' },
@@ -227,15 +240,17 @@ const links = [
   { sec: 'play', name: 'films', icon: 'movie', label: 'films.nav' },
   { sec: 'me', name: 'shop', icon: 'storefront', label: 'nav.shop' },
   { sec: 'me', name: 'formulas', icon: 'menu_book', label: 'nav.formulas', owned: 'formulas' },
-  { sec: 'me', name: 'profile', icon: 'person', label: 'nav.profile' }
+  { sec: 'me', name: 'profile', icon: 'person', label: 'nav.profile' },
+  { sec: 'me', name: 'report', icon: 'summarize', label: 'rep.nav' },
+  { sec: 'me', name: 'teachers', icon: 'cast_for_education', label: 'teach.nav' }
 ]
 // долна лента на телефон: най-честите места
 const TABS = [
-  { name: 'atlas', icon: 'map', label: 'ux.short.atlas', match: ['atlas', 'world', 'chapter', 'boss'] },
+  { name: 'atlas', icon: 'map', label: 'ux.short.atlas', match: ['atlas', 'world', 'chapter', 'boss', 'finale'] },
   { name: 'path', icon: 'route', label: 'ux.short.path', match: ['path'] },
-  { name: 'lab', icon: 'science', label: 'ux.short.lab', match: ['lab'] },
+  { name: 'lab', icon: 'science', label: 'ux.short.lab', match: ['lab', 'sensors', 'experiments'] },
   { name: 'arcade', icon: 'sports_esports', label: 'ux.short.arcade', match: ['arcade', 'album', 'scientists', 'nobel', 'films'] },
-  { name: 'profile', icon: 'person', label: 'ux.short.profile', match: ['profile', 'shop', 'formulas'] }
+  { name: 'profile', icon: 'person', label: 'ux.short.profile', match: ['profile', 'shop', 'formulas', 'report', 'teachers'] }
 ]
 const route = useRoute()
 // изглед: по-едър текст и по-малко движение (по подразбиране — според устройството)

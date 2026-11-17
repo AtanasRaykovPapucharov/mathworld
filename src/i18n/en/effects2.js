@@ -156,9 +156,10 @@ export default {
     inventor: {
       title: 'The Inventor’s Workshop', hint: 'Place the part and press “Start”.',
       lv: { domino: 'Dominoes', fan: 'Fan', conveyor: 'Conveyor', seesaw: 'Seesaw' },
-      free: 'Free build', won: 'You did it!', lost: 'Try again', overlap: 'Parts overlap', freeGoal: 'Build your own machine from all the parts and press “Start”.',
+      free: 'Free build', won: 'You did it!', lost: 'Try again', overlap: 'Parts overlap', freeGoal: 'Build your machine and press “Start”. Add a bucket — and the first blue ball must land in it. Share the puzzle with a friend!',
       goal: { domino: 'Make the dominoes fall and push the blue ball into the bucket.', fan: 'Get the ball over the wall with the fan.', conveyor: 'Lift the ball out of the pit with the conveyor.', seesaw: 'Drop the weight on the seesaw to launch the ball up to the bell.' },
-      add: 'Add:', part: { plank: 'Plank', bouncer: 'Spring', fan: 'Fan', conveyor: 'Conveyor', domino: 'Domino', ball2: 'Ball', weight: 'Weight' },
+      add: 'Add:', part: { plank: 'Plank', bouncer: 'Spring', fan: 'Fan', conveyor: 'Conveyor', domino: 'Domino', ball2: 'Ball', weight: 'Weight', bucket: 'Bucket' },
+      share: 'Share', load: 'Open a code', copied: 'Link to your machine copied — send it to a friend!', badCode: 'This code is not from the Workshop.',
       del: 'Remove', clear: 'Clear all', start: 'Start', edit: 'Edit', rotL: 'Rotate left', rotR: 'Rotate right', showHint: 'Hint',
       how: 'Drag the part and rotate it with the buttons or the mouse wheel.',
       what: { plank: 'guides', bouncer: 'bounces', fan: 'blows along the arrow', conveyor: 'carries along the chevrons' }

@@ -30,15 +30,16 @@ export function buildWorld (level, tools) {
   })
   const k = level.bucket
   if (k) {
-    add(Bodies.rectangle(k.x - k.w / 2, k.y - k.h / 2, 8, k.h, { isStatic: true }), 'bucket')
-    add(Bodies.rectangle(k.x + k.w / 2, k.y - k.h / 2, 8, k.h, { isStatic: true }), 'bucket')
-    add(Bodies.rectangle(k.x, k.y - 4, k.w, 8, { isStatic: true }), 'bucket')
+    const ex = k.uid ? { uid: k.uid } : {}
+    add(Bodies.rectangle(k.x - k.w / 2, k.y - k.h / 2, 8, k.h, { isStatic: true }), 'bucket', ex)
+    add(Bodies.rectangle(k.x + k.w / 2, k.y - k.h / 2, 8, k.h, { isStatic: true }), 'bucket', ex)
+    add(Bodies.rectangle(k.x, k.y - 4, k.w, 8, { isStatic: true }), 'bucket', ex)
   }
   // целта: кофа (топчето трябва да спре вътре) или звънец (достатъчно е топчето да мине през него)
   const tg = level.bell
   const sensor = k ? Bodies.rectangle(k.x, k.y - k.h / 2, k.w - 16, k.h - 16, { isStatic: true, isSensor: true })
     : tg ? Bodies.rectangle(tg.x, tg.y, tg.w, tg.h, { isStatic: true, isSensor: true }) : null
-  if (sensor) { sensor.plugin = { kind: 'sensor' }; Composite.add(world, sensor) }
+  if (sensor) { sensor.plugin = { kind: 'sensor', uid: k?.uid }; Composite.add(world, sensor) }
   const movers = []
   let ball = null
   let goal = null

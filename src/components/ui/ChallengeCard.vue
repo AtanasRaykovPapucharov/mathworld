@@ -30,7 +30,10 @@
         <div class="row items-center q-gutter-sm q-mb-sm text-faint">
           <q-icon name="casino" /> <span>{{ dice[0] }} · {{ dice[1] }}</span>
         </div>
-        <p class="question">{{ $t(`chapters.${chapterId}.challenge.q`, qp) }}</p>
+        <div class="row no-wrap items-start">
+          <p class="question col">{{ $t(`chapters.${chapterId}.challenge.q`, qp) }}</p>
+          <SpeakButton :id="`q-${chapterId}`" :text="$t(`chapters.${chapterId}.challenge.q`, qp)" />
+        </div>
         <transition-group name="fade-up" tag="div" class="column q-gutter-xs q-mb-sm">
           <div v-if="showHint && !solved" key="h" class="aid"><q-icon name="straighten" class="q-mr-sm" />{{ $t(`chapters.${chapterId}.challenge.hint`, qp) }}</div>
           <div v-if="showFormula" key="f" class="aid"><q-icon name="architecture" class="q-mr-sm" /><span class="formula" style="font-size:1.05rem;white-space:normal">{{ $t(`chapters.${chapterId}.idea.formula`) }}</span></div>
@@ -56,12 +59,20 @@
             <div>
               <div class="text-weight-bold">{{ feedback === 'ok' ? $t('ui.correct') : $t('ui.wrong') }} <span class="text-soft text-weight-regular">{{ nulaLine }}</span></div>
               <div v-if="feedback === 'ok' && play.combo >= 2" class="combo">🔥 {{ $t('play.combo', { n: play.combo }) }}</div>
-              <div v-if="feedback === 'bad'" class="text-soft">{{ $t(`chapters.${chapterId}.challenge.hint`, qp) }}</div>
+              <div v-if="feedback === 'bad'" class="text-soft">💡 {{ $t(`chapters.${chapterId}.challenge.hint`, qp) }}</div>
+              <!-- втори намек: решението без последното число -->
+              <div v-if="feedback === 'bad' && attempts >= 2 && challenge.solution && !showSolution" class="q-mt-xs">
+                <span class="text-gold">🪜 {{ $t('help.step') }}</span> <span class="formula" style="font-size:1.02rem;white-space:normal">{{ firstStep }}</span>
+              </div>
               <div v-if="feedback === 'bad' && closeness" class="q-mt-xs text-info"><q-icon name="biotech" class="q-mr-xs" />{{ closeness }}</div>
             </div>
           </div>
         </transition>
 
+        <!-- стълбичката на помощта: намек → стъпка → решение -->
+        <div v-if="!solved && attempts >= 1" class="ladder row items-center q-gutter-xs q-mt-sm">
+          <span v-for="(k, i) in ['hint', 'step', 'solution']" :key="k" class="rung" :class="{ on: attempts > i || (i === 2 && showSolution) }">{{ $t(`help.rung.${k}`) }}</span>
+        </div>
         <div v-if="!solved && attempts >= 2" class="row q-gutter-sm q-mt-md">
           <q-btn flat no-caps color="grey-4" icon="casino" :label="$t('ui.reroll')" @click="reroll" />
           <q-btn v-if="attempts >= 3" flat no-caps color="grey-4" icon="visibility" :label="$t('ui.showSolution')" @click="showSolution = true" />
@@ -86,6 +97,7 @@ import { sfx } from 'src/composables/sound'
 import { useProfile } from 'stores/profile'
 import { usePlay } from 'stores/play'
 import CalcPad from './CalcPad.vue'
+import SpeakButton from './SpeakButton.vue'
 
 const props = defineProps({ chapterId: { type: String, required: true } })
 const emit = defineEmits(['solved'])
@@ -131,7 +143,7 @@ function onRolled (d) {
 function reroll () { challenge.value = null }
 
 function verdict (ok) {
-  play.onAnswer(ok, attempts.value === 0)
+  play.onAnswer(ok, attempts.value === 0, props.chapterId)
   nulaLine.value = t(`play.nula.${ok ? 'good' : 'bad'}${1 + Math.floor(Math.random() * 6)}`)
   if (ok) {
     solved.value = true; feedback.value = 'ok'; sfx('success')
@@ -170,5 +182,8 @@ function pick (i) { picked.value = i; verdict(i === challenge.value.answer) }
 .combo { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-weight: 900; color: #141731; background: linear-gradient(90deg, #ffb86b, #ff6b81); animation: comboPop .5s var(--ease-spring) both; }
 @keyframes comboPop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 .aid { padding: 8px 12px; border-radius: 10px; background: rgba(245,196,81,.07); border: 1px dashed rgba(245,196,81,.35); color: var(--ink); }
+.ladder { font-size: .8rem; }
+.rung { padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,.05); color: var(--ink-faint, #8b8fb8); }
+.rung.on { background: rgba(245,196,81,.16); color: var(--gold-hi, #ffe7a3); }
 .solution { padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.04); }
 </style>

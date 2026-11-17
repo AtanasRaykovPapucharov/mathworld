@@ -46,6 +46,23 @@
         </div>
       </div>
 
+      <!-- теми за преговор (където е имало грешки) -->
+      <div class="glass q-pa-lg q-mb-lg">
+        <div class="row items-center q-mb-xs">
+          <span class="q-mr-sm" style="font-size:1.5rem">🔁</span>
+          <div class="text-h6 text-weight-bold">{{ $t('review.title') }}</div>
+        </div>
+        <p class="text-soft q-mb-md">{{ $t('review.intro') }}</p>
+        <div v-if="!play.weakTopics.length" class="text-faint">{{ $t('review.none') }}</div>
+        <div v-else class="row q-gutter-sm">
+          <router-link v-for="w in play.weakTopics.slice(0, 12)" :key="w.id" :to="chapterTo(w.id)" class="wchip" :class="{ due: w.due <= todayStr }">
+            {{ $t(`chapters.${w.id}.title`) }}
+            <span class="text-faint q-ml-xs">· {{ w.due <= todayStr ? $t('review.dueNow') : $t('review.dueOn', { d: w.due.slice(5).split('-').reverse().join('.') }) }}</span>
+            <span class="boxes q-ml-xs">{{ '●'.repeat(w.box) }}{{ '○'.repeat(4 - w.box) }}</span>
+          </router-link>
+        </div>
+      </div>
+
       <!-- игрова статистика -->
       <div class="glass q-pa-lg q-mb-lg">
         <div class="row items-center q-mb-md">
@@ -60,7 +77,7 @@
           <div class="stat"><span class="em">🔥</span><b>{{ play.streak.best }}</b><span>{{ $t('play.stats.streak') }}</span></div>
           <div class="stat"><q-icon name="flag" color="positive" size="24px" /><b>{{ play.missionCount }}/{{ allMissionIds().length }}</b><span>{{ $t('play.stats.missions') }}</span></div>
           <router-link :to="{ name: 'album' }" class="stat"><q-icon name="collections_bookmark" color="accent" size="24px" /><b>{{ play.cardCount }}/118</b><span>{{ $t('play.stats.cards') }}</span></router-link>
-          <div class="stat"><q-icon name="whatshot" color="negative" size="24px" /><b>{{ Object.keys(play.bosses).length }}/{{ PLAYABLE_WORLDS.length }}</b><span>{{ $t('play.stats.bosses') }}</span></div>
+          <div class="stat"><q-icon name="whatshot" color="negative" size="24px" /><b>{{ PLAYABLE_WORLDS.filter(w => play.bosses[w.id]).length }}/{{ PLAYABLE_WORLDS.length }}</b><span>{{ $t('play.stats.bosses') }}</span></div>
           <div class="stat"><span class="em">⚡</span><b>×{{ play.bestCombo }}</b><span>{{ $t('play.stats.combo') }}</span></div>
           <router-link :to="{ name: 'arcade' }" class="stat"><q-icon name="sports_esports" color="info" size="24px" /><b>{{ play.arcade.est || 0 }} · {{ play.arcade.blitz || 0 }}</b><span>{{ $t('play.stats.arcade') }}</span></router-link>
         </div>
@@ -125,6 +142,8 @@ import UserAvatar from 'components/avatar/UserAvatar.vue'
 import AvatarBuilder from 'components/avatar/AvatarBuilder.vue'
 import { usePlay } from 'stores/play'
 import { sfx } from 'src/composables/sound'
+import { today as todayFn } from 'stores/play'
+import { ALL_CHAPTERS } from 'src/data/worlds'
 import { allMissionIds } from 'src/data/missions'
 
 const { t, locale } = useI18n(); const router = useRouter(); const $q = useQuasar()
@@ -158,6 +177,8 @@ const achievements = computed(() => [
   { id: 'bookworm', icon: 'auto_stories', on: count('books') >= 3 },
   { id: 'collector', icon: 'backpack', on: count('tools') >= 5 }
 ])
+const todayStr = todayFn()
+const chapterTo = id => { const c = ALL_CHAPTERS.find(x => x.id === id); return c ? { name: 'chapter', params: { worldId: c.worldId, chapterId: id } } : { name: 'atlas' } }
 function setGrade (g) { profile.grade = g; play.ensureDaily(); sfx('click') }
 </script>
 
@@ -190,5 +211,8 @@ a.stat { text-decoration: none; color: inherit; }
 .gbtn.on { background: var(--gold, #f5c451); color: #141731; border-color: transparent; box-shadow: 0 4px 14px rgba(245,196,81,.35); }
 .gbtn:focus-visible { outline: 2px solid var(--gold, #f5c451); outline-offset: 2px; }
 .dchip { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; background: rgba(98,182,255,.12); color: #cfe6ff; text-decoration: none; font-size: .85rem; }
+.wchip { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.05); color: inherit; text-decoration: none; font-size: .9rem; }
+.wchip.due { background: rgba(255,184,107,.14); }
+.boxes { color: #7fe0a8; letter-spacing: 1px; font-size: .7rem; }
 .dchip:hover { background: rgba(98,182,255,.22); }
 </style>

@@ -2,7 +2,8 @@
   <div class="key-idea glass q-pa-lg">
     <div class="row items-center no-wrap q-gutter-sm q-mb-sm">
       <q-icon name="lightbulb" color="primary" size="26px" />
-      <div class="text-overline text-gold">{{ $t('ui.keyIdea') }}</div>
+      <div class="text-overline text-gold col">{{ $t('ui.keyIdea') }}</div>
+      <SpeakButton :id="`idea-${title}`" :text="[title, essence || '', text].filter(Boolean)" />
     </div>
     <h3 class="q-mb-sm">{{ title }}</h3>
     <div v-if="essence" class="essence q-mb-md">
@@ -16,6 +17,7 @@
 </template>
 
 <script setup>
+import SpeakButton from './SpeakButton.vue'
 defineProps({ title: String, text: String, formula: String, why: String, essence: String })
 </script>
 

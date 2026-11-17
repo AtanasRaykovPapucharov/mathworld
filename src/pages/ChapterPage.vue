@@ -34,6 +34,7 @@
             <div class="row no-wrap items-start">
               <NulaOrb :size="58" class="q-mr-md gt-xs" />
               <div class="col">
+                <div class="row justify-end speak-row"><SpeakButton :id="`story-${chapterId}`" :text="storyToRead" /></div>
                 <p v-for="(p, i) in paras" :key="i" class="para" :style="{ animationDelay: i * 0.35 + 's' }">{{ p }}</p>
               </div>
             </div>
@@ -85,6 +86,7 @@
             <div class="col-12 col-lg-4">
               <MissionPanel :sim="chapter.sim" class="q-mb-md" />
               <KeyIdea v-bind="idea" />
+              <ChapterExtras :chapter-id="chapterId" class="q-mt-md" />
               <q-btn unelevated rounded color="primary" text-color="dark" no-caps size="lg" icon-right="emoji_events" class="full-width q-mt-lg btn-glow"
                 :label="$t('chapter.toChallenge')" @click="next('challenge')" />
             </div>
@@ -134,6 +136,11 @@
 </template>
 
 <script setup>
+import ChapterExtras from 'components/ui/ChapterExtras.vue'
+import SpeakButton from 'components/ui/SpeakButton.vue'
+import { speak, stopSpeaking } from 'src/composables/speech'
+import { useSettings } from 'stores/settings'
+import { useProfile as useProfileForSpeech } from 'stores/profile'
 import { computed, ref, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -154,7 +161,7 @@ import CrystalReward from 'components/ui/CrystalReward.vue'
 import { sfx } from 'src/composables/sound'
 
 const props = defineProps({ worldId: String, chapterId: String })
-const { t, tm, rt, te } = useI18n()
+const { t, tm, rt, te, locale } = useI18n()
 const i18nGlobal = useI18n({ useScope: 'global' })
 const router = useRouter()
 const progress = useProgress()
@@ -179,6 +186,16 @@ function pick (opt) { if (choice.value !== opt) { choice.value = opt; showOther.
 // Ако отговорът на героя започва с „Точно!“, „Браво“… — значи си познал. Проверяваме българския текст
 // (той е един и същ по смисъл на двата езика); когато не е ясно, не показваме нищо — никога „грешно“.
 const PRAISE = /^[„"“]?\s*(Точно|Правилно|Браво|Именно|Позна|Вярно|Чудесно|Отлично|Абсолютно|Прав си|Права си)/
+// какво се чете на глас: историята и въпросът с двата отговора
+const storyToRead = computed(() => [...paras.value, t('chapter.think'), `${t('chapter.letterA')}: ${t(`chapters.${props.chapterId}.choice.a`)}`, `${t('chapter.letterB')}: ${t(`chapters.${props.chapterId}.choice.b`)}`])
+const speechSettings = useSettings(); const speechProfile = useProfileForSpeech()
+// автоматично четене: ако е включено в настройките, или по подразбиране за 1.–2. клас
+const autoRead = computed(() => speechSettings.readAloud ?? (speechProfile.grade >= 1 && speechProfile.grade <= 2))
+watch(() => [stage.value, props.chapterId], ([st]) => {
+  stopSpeaking()
+  if (st === 'story' && autoRead.value) setTimeout(() => speak(storyToRead.value, locale.value, { id: `story-${props.chapterId}`, rate: speechSettings.voiceRate }), 700)
+}, { immediate: true })
+onUnmounted(stopSpeaking)
 const praised = computed(() => {
   if (!choice.value) return false
   const bg = i18nGlobal.getLocaleMessage('bg')?.chapters?.[props.chapterId]?.choice?.['r' + choice.value]
@@ -232,6 +249,7 @@ function replay () { choice.value = null; showOther.value = false; stage.value =
 .story-card { max-width: 820px; margin: 0 auto; }
 .para { font-size: 1.12rem; opacity: 0; animation: fadeUp .7s var(--ease-out) forwards; }
 
+.speak-row { margin: -10px -6px 0 0; height: 0; position: relative; z-index: 1; }
 .think { padding: 16px 18px; border-radius: 18px; background: rgba(98,182,255,.06); border: 1px dashed rgba(98,182,255,.35); }
 .think-ico { font-size: 1.7rem; line-height: 1; }
 .think-sub { font-size: .95rem; }

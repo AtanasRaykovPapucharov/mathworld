@@ -13,8 +13,10 @@ export const useSettings = defineStore('settings', () => {
   const clicks = ref(s.clicks ?? true) // звук при натискане на бутони
   const bigText = ref(!!s.bigText) // по-едър текст (за проектор или малки читатели)
   const calm = ref(s.calm ?? null) // по-малко движение; null = както е настроено в устройството
-  watch([volume, sfx, music, clicks, bigText, calm], () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ volume: volume.value, sfx: sfx.value, music: music.value, clicks: clicks.value, bigText: bigText.value, calm: calm.value })) } catch (e) { /* ignore */ }
+  const readAloud = ref(s.readAloud ?? null) // четене на историите на глас; null = само за 1.–2. клас
+  const voiceRate = ref(s.voiceRate ?? 0.95)
+  watch([volume, sfx, music, clicks, bigText, calm, readAloud, voiceRate], () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ volume: volume.value, sfx: sfx.value, music: music.value, clicks: clicks.value, bigText: bigText.value, calm: calm.value, readAloud: readAloud.value, voiceRate: voiceRate.value })) } catch (e) { /* ignore */ }
   })
-  return { volume, sfx, music, clicks, bigText, calm }
+  return { volume, sfx, music, clicks, bigText, calm, readAloud, voiceRate }
 })

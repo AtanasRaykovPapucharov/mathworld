@@ -186,3 +186,17 @@ html.calm *, html.calm *::before, html.calm *::after {
   input, textarea, select { font-size: 16px !important; }
 }
 html, body { overflow-x: clip; } // clip (не hidden) — не чупи position: sticky
+
+// печат (отчет за родители, таблица за учители): бял лист, без менюта
+@media print {
+  .q-header, .q-footer, .q-drawer, .q-drawer-container, .no-print, .q-page-sticky, .journey-bar { display: none !important; }
+  .q-page-container { padding: 0 !important; }
+  body, .q-layout, .q-page { background: #fff !important; color: #111 !important; }
+  body::before, body::after { display: none !important; }
+  .glass { background: #fff !important; border: 1px solid #ccc !important; box-shadow: none !important; backdrop-filter: none !important; }
+  .text-soft, .text-faint { color: #444 !important; }
+  .formula-cell, .stars, .text-gold { color: #7a5a00 !important; }
+  a { color: #111 !important; text-decoration: none !important; }
+  .tr, .item { break-inside: avoid; }
+  h2, h4 { color: #111 !important; }
+}
