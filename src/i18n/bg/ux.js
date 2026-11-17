@@ -13,5 +13,6 @@ export default {
   retry: 'Опитай пак',
   resumeAt: 'Продължи от: {title}',
   prologue: 'Пролог',
+  rose: { n: 'С', e: 'И', s: 'Ю', w: 'З' }, // север, изток, юг, запад
   short: { atlas: 'Атлас', path: 'Път', lab: 'Лаб', arcade: 'Игри', profile: 'Аз' }
 }

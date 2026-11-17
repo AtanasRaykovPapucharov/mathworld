@@ -29,12 +29,15 @@
           </defs>
           <rect width="1000" height="940" fill="url(#sea)" />
           <!-- роза на ветровете в празния ъгъл на картата -->
-          <g class="rose" transform="translate(165 815)" opacity=".5">
+          <g class="rose" transform="translate(165 812)" opacity=".6">
             <circle r="58" fill="none" stroke="#f5c451" stroke-opacity=".35" stroke-width="2" />
             <circle r="44" fill="none" stroke="#f5c451" stroke-opacity=".2" stroke-dasharray="3 6" />
             <path d="M0 -70 L10 -10 L0 0 L-10 -10 Z M0 70 L10 10 L0 0 L-10 10 Z" fill="#f5c451" fill-opacity=".55" />
             <path d="M-70 0 L-10 -10 L0 0 L-10 10 Z M70 0 L10 -10 L0 0 L10 10 Z" fill="#f5c451" fill-opacity=".3" />
-            <text y="-78" text-anchor="middle" class="rose-n">N</text>
+            <text y="-77" text-anchor="middle" class="rose-l main">{{ $t('ux.rose.n') }}</text>
+            <text y="93" text-anchor="middle" class="rose-l">{{ $t('ux.rose.s') }}</text>
+            <text x="86" y="6" text-anchor="middle" class="rose-l">{{ $t('ux.rose.e') }}</text>
+            <text x="-86" y="6" text-anchor="middle" class="rose-l">{{ $t('ux.rose.w') }}</text>
           </g>
 
           <!-- вълни -->
@@ -219,7 +222,8 @@ function open (w) {
 .here-pin text { font-size: 14px; font-weight: 900; fill: #141731; }
 @keyframes pinBob { from { transform: translateY(0) } to { transform: translateY(-6px) } }
 .atlas-svg { aspect-ratio: 1000 / 940; }
-.rose-n { fill: #f5c451; font-family: 'Philosopher', serif; font-weight: 700; font-size: 18px; }
+.rose-l { fill: #f5c451; font-family: 'Philosopher', serif; font-weight: 700; font-size: 17px; }
+.rose-l.main { font-size: 20px; }
 .spark { filter: drop-shadow(0 0 6px currentColor); opacity: .9; }
 .island { cursor: pointer; transition: transform .45s var(--ease-spring), filter .3s; transform-box: fill-box; transform-origin: center; outline: none; }
 .island:hover, .island:focus-visible { transform: translateY(-8px) scale(1.03); filter: drop-shadow(0 0 18px rgba(255,231,163,.35)); }

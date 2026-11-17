@@ -13,5 +13,6 @@ export default {
   retry: 'Try again',
   resumeAt: 'Continue from: {title}',
   prologue: 'Prologue',
+  rose: { n: 'N', e: 'E', s: 'S', w: 'W' },
   short: { atlas: 'Atlas', path: 'Path', lab: 'Lab', arcade: 'Games', profile: 'Me' }
 }
