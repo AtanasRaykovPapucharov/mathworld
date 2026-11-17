@@ -69,7 +69,7 @@ const base = {
     grade: 'Grade {n}'
   },
   cover: {
-    video: { kicker: 'Video tutorial', title: 'How to play', desc: 'Under three minutes: a quick tour of the Atlas, then a real game step by step, with clicks and menu choices (captions in Bulgarian).' },
+    video: { kicker: 'Video tutorial', title: 'How to play', desc: 'About three minutes: a quick tour of the Atlas, then a real game step by step, with clicks and menu choices (captions in Bulgarian).' },
     prologue: [
       'They say that at the dawn of time the first wise people, those who counted sheep, measured the fields by the rivers and watched the stars, drew a map. Every time someone understood something new, an island rose on it. That is how the Atlas of Knowledge was born.',
       'Nine islands shone in it like lanterns on a night sea: Numbers and Algebra, Geometry and the Stars, Chemistry, Codes, Data & Chance and, highest of all, the Summit of Knowledge. Physics lay in the middle, and bridges of light led from it to every island. A Guardian watched over each one.',
