@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.spring.title')" :hint="$t('sims.spring.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 440" class="sim-svg" v-bind="drag.svgEvents">
+    <svg ref="svg" viewBox="0 0 760 440" class="sim-svg no-pan" v-bind="drag.svgEvents">
       <rect x="150" y="14" width="200" height="14" rx="4" fill="#4a4f8a" />
       <path :d="springPath" fill="none" stroke="#a9a6d6" stroke-width="3" stroke-linejoin="round" />
       <line x1="120" x2="120" :y1="TOP" :y2="TOP + L0" stroke="#6f6ca3" stroke-dasharray="4 4" />

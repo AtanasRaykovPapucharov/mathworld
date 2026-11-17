@@ -1,16 +1,16 @@
 <template>
   <q-page>
     <div class="page-wrap">
-      <div class="row items-end q-mb-lg">
-        <div class="col">
+      <div class="row items-end q-mb-lg q-col-gutter-sm">
+        <div class="col-12 col-sm">
           <div class="text-overline text-accent">{{ $t('shop.kicker') }}</div>
           <h2>{{ $t('shop.title') }}</h2>
           <p class="text-soft q-mt-sm q-mb-none" style="max-width:640px">{{ $t('shop.intro', { star: PER_STAR, world: PER_WORLD }) }}</p>
         </div>
-        <div class="wallet glass row items-center no-wrap">
+        <div class="col-auto"><div class="wallet glass row items-center no-wrap">
           <q-icon name="diamond" color="accent" size="34px" />
           <div class="q-ml-sm"><div class="big">{{ profile.diamonds }}</div><div class="text-faint" style="font-size:.8rem">{{ $t('shop.balance') }}</div></div>
-        </div>
+        </div></div>
       </div>
       <q-tabs v-model="cat" dense no-caps align="left" active-color="primary" indicator-color="primary" class="q-mb-md text-grey-5">
         <q-tab v-for="c in CATS" :key="c" :name="c" :label="$t('shop.cats.' + c)" />

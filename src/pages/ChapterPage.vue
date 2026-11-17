@@ -37,23 +37,42 @@
                 <p v-for="(p, i) in paras" :key="i" class="para" :style="{ animationDelay: i * 0.35 + 's' }">{{ p }}</p>
               </div>
             </div>
-            <div class="q-mt-md">
-              <div class="text-overline text-faint q-mb-sm">{{ $t('chapter.whatDoYouDo') }}</div>
-              <div class="column q-gutter-sm">
-                <q-btn v-for="opt in ['a', 'b']" :key="opt" outline rounded no-caps align="left" class="choice-btn"
-                  :color="choice === opt ? 'primary' : 'grey-5'" :icon="choice === opt ? 'radio_button_checked' : 'radio_button_unchecked'"
-                  :label="$t(`chapters.${chapterId}.choice.${opt}`)" @click="choice = opt" />
+            <!-- „Ти как мислиш?“ — малко предсказание преди лабораторията -->
+            <div class="think q-mt-lg">
+              <div class="row items-center no-wrap q-mb-xs">
+                <span class="think-ico" aria-hidden="true">🤔</span>
+                <div class="text-h6 text-weight-bold q-ml-sm">{{ $t('chapter.think') }}</div>
+              </div>
+              <p class="text-soft q-mb-md think-sub">{{ $t('chapter.thinkSub') }}</p>
+              <div class="opts" role="radiogroup" :aria-label="$t('chapter.think')">
+                <button v-for="(opt, i) in ['a', 'b']" :key="opt" type="button" role="radio" :aria-checked="choice === opt"
+                  class="opt" :class="{ on: choice === opt, dim: choice && choice !== opt }" @click="pick(opt)">
+                  <span class="letter">{{ $t(i ? 'chapter.letterB' : 'chapter.letterA') }}</span>
+                  <span class="opt-text">{{ $t(`chapters.${chapterId}.choice.${opt}`) }}</span>
+                  <q-icon v-if="choice === opt" name="check_circle" size="22px" class="q-ml-sm" />
+                </button>
               </div>
               <transition name="fade-up">
-                <div v-if="choice" class="response q-mt-md row no-wrap items-start">
-                  <NulaOrb :size="40" mood="happy" class="q-mr-sm" still />
-                  <p class="q-mb-none">{{ $t(`chapters.${chapterId}.choice.r${choice}`) }}</p>
+                <div v-if="choice" class="response q-mt-md" aria-live="polite">
+                  <div class="row no-wrap items-start">
+                    <NulaOrb :size="40" mood="happy" class="q-mr-sm" still />
+                    <div class="col">
+                      <div v-if="praised" class="praise">⭐ {{ $t('chapter.praise') }}</div>
+                      <p class="q-mb-none">{{ $t(`chapters.${chapterId}.choice.r${choice}`) }}</p>
+                    </div>
+                  </div>
+                  <div v-if="showOther" class="other q-mt-sm">
+                    <b>{{ $t('chapter.otherSaid', { l: $t(choice === 'a' ? 'chapter.letterB' : 'chapter.letterA') }) }}</b>
+                    {{ $t(`chapters.${chapterId}.choice.r${choice === 'a' ? 'b' : 'a'}`) }}
+                  </div>
+                  <q-btn v-else flat dense no-caps size="sm" color="grey-5" icon="visibility" class="q-mt-xs" :label="$t('chapter.seeOther')" @click="showOther = true" />
                 </div>
               </transition>
             </div>
-            <div class="row justify-end q-mt-lg">
+            <div class="row items-center justify-end q-mt-lg q-gutter-sm">
+              <q-btn v-if="!choice" flat rounded no-caps color="grey-5" :label="$t('chapter.skipThink')" @click="next('explore')" />
               <q-btn unelevated rounded color="primary" text-color="dark" no-caps size="lg" icon-right="arrow_forward"
-                :label="$t('chapter.toExplore')" :disable="!choice" :class="{ 'btn-glow': choice }" @click="next('explore')" />
+                :label="choice ? $t('chapter.checkInLab') : $t('chapter.toExplore')" :disable="!choice" :class="{ 'btn-glow': choice }" @click="next('explore')" />
             </div>
           </div>
         </section>
@@ -136,6 +155,7 @@ import { sfx } from 'src/composables/sound'
 
 const props = defineProps({ worldId: String, chapterId: String })
 const { t, tm, rt, te } = useI18n()
+const i18nGlobal = useI18n({ useScope: 'global' })
 const router = useRouter()
 const progress = useProgress()
 
@@ -154,6 +174,16 @@ const STEPS = [
 const stage = ref('story')
 const maxStep = ref(0)
 const choice = ref(null)
+const showOther = ref(false)
+function pick (opt) { if (choice.value !== opt) { choice.value = opt; showOther.value = false; sfx('pop') } }
+// Ако отговорът на героя започва с „Точно!“, „Браво“… — значи си познал. Проверяваме българския текст
+// (той е един и същ по смисъл на двата езика); когато не е ясно, не показваме нищо — никога „грешно“.
+const PRAISE = /^[„"“]?\s*(Точно|Правилно|Браво|Именно|Позна|Вярно|Чудесно|Отлично|Абсолютно|Прав си|Права си)/
+const praised = computed(() => {
+  if (!choice.value) return false
+  const bg = i18nGlobal.getLocaleMessage('bg')?.chapters?.[props.chapterId]?.choice?.['r' + choice.value]
+  return typeof bg === 'string' && PRAISE.test(bg.trim())
+})
 const earned = ref(0)
 const stepIndex = computed(() => STEPS.findIndex(x => x.id === stage.value))
 watch(stage, s => { sfx('whoosh'); maxStep.value = Math.max(maxStep.value, STEPS.findIndex(x => x.id === s)); window.scrollTo({ top: 0, behavior: 'smooth' }) })
@@ -181,7 +211,7 @@ function onSolved ({ stars }) {
   earned.value = stars; progress.complete(props.chapterId, stars); stage.value = 'done'
   usePlay().onChapterSolved(props.chapterId, stars, prevAt)
 }
-function replay () { choice.value = null; stage.value = 'story' }
+function replay () { choice.value = null; showOther.value = false; stage.value = 'story' }
 </script>
 
 <style scoped>
@@ -201,7 +231,23 @@ function replay () { choice.value = null; stage.value = 'story' }
 .stage-nav { border-top: 1px solid var(--line); padding-top: 10px; }
 .story-card { max-width: 820px; margin: 0 auto; }
 .para { font-size: 1.12rem; opacity: 0; animation: fadeUp .7s var(--ease-out) forwards; }
-.choice-btn { padding: 8px 16px; font-size: 1.02rem; }
+
+.think { padding: 16px 18px; border-radius: 18px; background: rgba(98,182,255,.06); border: 1px dashed rgba(98,182,255,.35); }
+.think-ico { font-size: 1.7rem; line-height: 1; }
+.think-sub { font-size: .95rem; }
+.opts { display: grid; gap: 10px; }
+.opt { display: flex; align-items: center; width: 100%; min-height: 56px; padding: 10px 14px; text-align: left; font: inherit; font-size: 1.05rem; color: inherit;
+  background: rgba(255,255,255,.04); border: 2px solid var(--line); border-radius: 16px; cursor: pointer; transition: transform .15s, border-color .2s, background .2s, opacity .2s; }
+.opt:hover { transform: translateY(-2px); border-color: rgba(245,196,81,.6); }
+.opt:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.opt.on { border-color: var(--gold); background: rgba(245,196,81,.12); color: var(--gold-hi, #ffe7a3); }
+.opt.dim { opacity: .55; }
+.letter { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; margin-right: 12px; font-weight: 800;
+  background: rgba(98,182,255,.18); color: #cfe6ff; }
+.opt.on .letter { background: var(--gold); color: #141731; }
+.opt-text { flex: 1; }
+.praise { font-weight: 800; color: #7fe0a8; margin-bottom: 2px; }
+.other { padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.04); font-size: .95rem; }
 .response { padding: 12px 16px; border-radius: 14px; background: rgba(245,196,81,.07); border-left: 3px solid var(--gold); }
 .lead { font-size: 1.1rem; color: var(--ink-soft); }
 .done-card { max-width: 820px; margin: 0 auto; }

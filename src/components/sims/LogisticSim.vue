@@ -3,7 +3,7 @@
     <div class="row q-col-gutter-sm">
       <div class="col-12 col-md-6">
         <div class="cap">{{ $t('sims.logistic.series') }}</div>
-        <svg viewBox="0 0 360 240" class="sim-svg box">
+        <svg viewBox="0 0 360 240" class="sim-svg no-pan box">
           <line v-for="k in 5" :key="k" x1="30" :x2="350" :y1="20 + (k - 1) * 50" :y2="20 + (k - 1) * 50" stroke="rgba(255,255,255,.07)" />
           <text x="24" y="24" text-anchor="end" class="ax">1</text><text x="24" y="224" text-anchor="end" class="ax">0</text>
           <polyline v-if="twin" :points="line(seriesB)" fill="none" stroke="#ff6b81" stroke-width="1.6" opacity=".9" />

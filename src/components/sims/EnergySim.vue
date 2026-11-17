@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.energy.title')" :hint="$t('sims.energy.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 400" class="sim-svg" v-bind="drag.svgEvents">
+    <svg ref="svg" viewBox="0 0 760 400" class="sim-svg no-pan" v-bind="drag.svgEvents">
       <path :d="trackFill" fill="#2a2f66" />
       <path :d="track" fill="none" stroke="#a9a6d6" stroke-width="5" />
       <line x1="40" x2="640" :y1="SY(h0)" :y2="SY(h0)" stroke="#f5c451" stroke-dasharray="6 6" stroke-opacity=".5" />

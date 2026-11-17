@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.stats.title')" :hint="$t('sims.stats.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 330" class="sim-svg" v-bind="drag.svgEvents">
+    <svg ref="svg" viewBox="0 0 760 330" class="sim-svg no-pan" v-bind="drag.svgEvents">
       <!-- лост с опора в средното -->
       <line x1="40" x2="720" :y1="LY" :y2="LY" stroke="#ffe7a3" stroke-width="6" stroke-linecap="round" />
       <polygon :points="`${X(meanT)},${LY + 4} ${X(meanT) - 18},${LY + 34} ${X(meanT) + 18},${LY + 34}`" fill="#f5c451" />

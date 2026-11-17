@@ -2,7 +2,7 @@
   <SimFrame :title="$t('sims.vector.title')" :hint="$t('sims.vector.hint')" @reset="reset">
     <div class="row">
       <div class="col-12 col-sm-8">
-        <svg ref="svg" viewBox="0 0 520 520" class="sim-svg" v-bind="drag.svgEvents">
+        <svg ref="svg" viewBox="0 0 520 520" class="sim-svg no-pan" v-bind="drag.svgEvents">
           <defs>
             <marker v-for="c in ['a', 'b', 'r']" :id="'vh-' + c" :key="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" :fill="COL[c]" /></marker>
           </defs>

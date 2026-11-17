@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.vecops.title')" :hint="$t('sims.vecops.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg" v-bind="svgEvents">
+    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg no-pan" v-bind="svgEvents">
       <defs>
         <marker v-for="(c, k) in COLS" :id="'vo-' + k" :key="k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" :fill="c" /></marker>
       </defs>

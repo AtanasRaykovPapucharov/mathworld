@@ -65,7 +65,9 @@ onMounted(async () => {
 .lab-list { position: sticky; top: 66px; max-height: calc(100vh - 82px); overflow-y: auto; overscroll-behavior: contain;
   padding: 10px 6px 10px 10px; border-radius: 18px; background: rgba(255,255,255,.025); border: 1px solid var(--line); }
 @media (max-width: 1023px) {
-  .lab-grid { grid-template-columns: 1fr; }
-  .lab-list { position: static; max-height: 38vh; }
+  .lab-grid { grid-template-columns: minmax(0, 1fr); }
+  .lab-list { position: static; max-height: 46vh; }
+  /* на телефон симулацията е първа, а списъкът — под нея */
+  .lab-sim { order: -1; }
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.pendulum.title')" :hint="$t('sims.pendulum.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg" v-bind="drag.svgEvents">
+    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg no-pan" v-bind="drag.svgEvents">
       <rect x="140" y="22" width="200" height="10" rx="4" fill="#4a4f8a" />
       <path :d="trail" fill="none" stroke="#f5c451" stroke-opacity=".35" stroke-width="2" />
       <line :x1="PX" :y1="PY" :x2="bob.x" :y2="bob.y" stroke="#a9a6d6" stroke-width="2" />

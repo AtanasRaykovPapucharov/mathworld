@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.fence.title')" :hint="$t('sims.fence.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 680 400" class="sim-svg" v-bind="svgEvents">
+    <svg ref="svg" viewBox="0 0 680 400" class="sim-svg no-pan" v-bind="svgEvents">
       <g :transform="`translate(${X0} ${Y0})`">
         <!-- решетка -->
         <line v-for="i in 15" :key="'v' + i" :x1="(i - 1) * C" y1="0" :x2="(i - 1) * C" :y2="10 * C" stroke="rgba(255,255,255,.07)" />

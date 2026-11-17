@@ -276,7 +276,9 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); map?.remove(); map = null })
 .detail p { font-size: .93rem; line-height: 1.5; }
 .sci-chip { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px 3px 3px; border-radius: 999px; border: 1px solid var(--line); color: inherit; text-decoration: none; font-size: .88rem; font-weight: 700; }
 .sci-chip:hover { border-color: var(--gold); }
-.mobile-tabs { position: fixed; left: 50%; translate: -50% 0; bottom: 74px; z-index: 1200; }
+.mobile-tabs { position: fixed; left: 0; right: 0; bottom: 74px; z-index: 1200; display: flex; justify-content: center; pointer-events: none; }
+.mobile-tabs > * { pointer-events: auto; }
+.mobile-tabs :deep(.q-btn-toggle) { max-width: none; overflow: visible; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
 @media (max-width: 1023px) {
   .layout { padding: 8px; height: calc(100vh - 150px); }
   .panel { position: absolute; inset: 8px; width: auto; z-index: 1100; display: none; background: #141731; }

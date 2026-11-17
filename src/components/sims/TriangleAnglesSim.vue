@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.triangle.title')" :hint="$t('sims.triangle.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 640 490" class="sim-svg" :class="{ dragging: drag.active.value }" v-bind="drag.svgEvents">
+    <svg ref="svg" viewBox="0 0 640 490" class="sim-svg no-pan" :class="{ dragging: drag.active.value }" v-bind="drag.svgEvents">
       <!-- права линия за 180° -->
       <g class="base" :class="{ on: torn }">
         <line :x1="TP.x - 130" :x2="TP.x + 130" :y1="TP.y" :y2="TP.y" stroke="#a9a6d6" stroke-width="3" stroke-linecap="round" />

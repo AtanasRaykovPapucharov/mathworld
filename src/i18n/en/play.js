@@ -72,6 +72,7 @@ export default {
     points: 'Points',
     next: 'Next',
     reward: 'Reward: +{n} 💎',
+    new: 'New',
     est: {
       name: 'Estimate it',
       desc: '10 questions with no pen and paper. The closer you are, the more points you get.',

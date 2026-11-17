@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.coulomb.title')" :hint="$t('sims.coulomb.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 360" class="sim-svg" v-bind="drag.svgEvents">
+    <svg ref="svg" viewBox="0 0 760 360" class="sim-svg no-pan" v-bind="drag.svgEvents">
       <!-- поле -->
       <g v-if="field">
         <line v-for="(a, i) in arrows" :key="i" :x1="a.x" :y1="a.y" :x2="a.x + a.dx" :y2="a.y + a.dy" stroke="#a9a6d6" :stroke-opacity="a.o" stroke-width="1.6" />

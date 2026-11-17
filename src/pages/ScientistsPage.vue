@@ -13,9 +13,10 @@
         </q-input>
         <q-space />
         <div class="readout"><q-icon name="workspace_premium" color="amber" class="q-mr-xs" />{{ $t('sci.unlocked', { n: unlockedCount, m: SCIENTISTS.length }) }}
-          <q-tooltip>{{ $t('sci.unlockHint') }}</q-tooltip>
+          <q-tooltip v-if="$q.screen.gt.xs">{{ $t('sci.unlockHint') }}</q-tooltip>
         </div>
       </div>
+      <p class="lt-sm text-faint q-mt-sm q-mb-none" style="font-size:.85rem">{{ $t('sci.unlockHint') }}</p>
 
       <div v-if="!groups.length" class="text-soft q-pa-lg">{{ $t('sci.none') }}</div>
       <section v-for="g in groups" :key="g.key" class="q-mb-lg">

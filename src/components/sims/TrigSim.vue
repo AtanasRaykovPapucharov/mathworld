@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.trig.title')" :hint="$t('sims.trig.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 780 380" class="sim-svg" v-bind="drag.svgEvents">
+    <svg ref="svg" viewBox="0 0 780 380" class="sim-svg no-pan" v-bind="drag.svgEvents">
       <!-- единична окръжност -->
       <line :x1="CX - R - 20" :x2="CX + R + 20" :y1="CY" :y2="CY" stroke="#a9a6d6" />
       <line :x1="CX" :x2="CX" :y1="CY - R - 20" :y2="CY + R + 20" stroke="#a9a6d6" />

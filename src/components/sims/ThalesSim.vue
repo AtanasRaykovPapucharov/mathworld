@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.thales.title')" :hint="$t('sims.thales.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 640 480" class="sim-svg" v-bind="drag.svgEvents">
+    <svg ref="svg" viewBox="0 0 640 480" class="sim-svg no-pan" v-bind="drag.svgEvents">
       <circle :cx="O.x" :cy="O.y" :r="R" fill="rgba(157,140,255,.06)" stroke="#9d8cff" stroke-width="3" />
       <line :x1="A.x" :y1="A.y" :x2="B.x" :y2="B.y" stroke="#a9a6d6" stroke-width="3" />
 

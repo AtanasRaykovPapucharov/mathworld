@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.regression.title')" :hint="$t('sims.regression.hint')" @reset="randomize">
-    <svg ref="svg" viewBox="0 0 640 440" class="sim-svg" v-bind="drag.svgEvents" @dblclick="addAt">
+    <svg ref="svg" viewBox="0 0 640 440" class="sim-svg no-pan" v-bind="drag.svgEvents" @dblclick="addAt">
       <rect x="50" y="20" width="560" height="380" fill="rgba(255,255,255,.02)" />
       <line x1="50" y1="400" x2="610" y2="400" stroke="#a9a6d6" /><line x1="50" y1="20" x2="50" y2="400" stroke="#a9a6d6" />
       <text v-for="k in [0, 2, 4, 6, 8, 10]" :key="'x' + k" :x="X(k)" y="418" text-anchor="middle" class="ax">{{ k }}</text>

@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.pressure.title')" :hint="$t('sims.pressure.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg" v-bind="drag.svgEvents">
+    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg no-pan" v-bind="drag.svgEvents">
       <g v-for="(v, i) in VESSELS" :key="i">
         <polygon :points="v.liquid" :fill="liq.color" fill-opacity=".45" />
         <polyline :points="v.wall" fill="none" stroke="#cfe8ff" stroke-width="4" stroke-linejoin="round" />

@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.lever.title')" :hint="$t('sims.lever.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 380" class="sim-svg" v-bind="drag.svgEvents">
+    <svg ref="svg" viewBox="0 0 760 380" class="sim-svg no-pan" v-bind="drag.svgEvents">
       <polygon :points="`${PX},${PY + 8} ${PX - 34},${PY + 80} ${PX + 34},${PY + 80}`" fill="#62b6ff" />
       <rect x="250" :y="PY + 80" width="260" height="12" rx="6" fill="#4a4f8a" />
       <g :transform="`rotate(${theta} ${PX} ${PY})`">

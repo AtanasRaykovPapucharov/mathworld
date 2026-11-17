@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.clock.title')" :hint="$t('sims.clock.hint')" @reset="set(7 * 60 + 30)">
-    <svg ref="svg" viewBox="0 0 640 380" class="sim-svg" v-bind="svgEvents">
+    <svg ref="svg" viewBox="0 0 640 380" class="sim-svg no-pan" v-bind="svgEvents">
       <g transform="translate(200 190)">
         <circle r="168" fill="#1b1f42" stroke="#f5c451" stroke-width="8" />
         <!-- минутни деления -->

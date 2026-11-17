@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.explog.title')" :hint="$t('sims.explog.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg" v-bind="svgEvents">
+    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg no-pan" v-bind="svgEvents">
       <defs><clipPath id="el-clip"><rect width="760" height="420" /></clipPath></defs>
       <g stroke="#a9a6d6" stroke-opacity=".1"><line v-for="k in 25" :key="'v' + k" :x1="X(k - 13)" y1="0" :x2="X(k - 13)" y2="420" /><line v-for="k in 15" :key="'h' + k" x1="0" :y1="Y(k - 8)" x2="760" :y2="Y(k - 8)" /></g>
       <line x1="0" :y1="Y(0)" x2="760" :y2="Y(0)" stroke="#a9a6d6" stroke-opacity=".55" /><line :x1="X(0)" y1="0" :x2="X(0)" y2="420" stroke="#a9a6d6" stroke-opacity=".55" />

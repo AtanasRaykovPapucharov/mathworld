@@ -6,15 +6,23 @@
 
       <!-- избор на игра -->
       <div v-if="!game" class="row q-col-gutter-lg q-mt-sm">
-        <div v-for="g in GAMES" :key="g.id" class="col-12 col-md-4">
+        <div v-for="g in GAMES" :key="g.id" class="col-12 col-sm-6 col-md-4">
           <div class="glass game q-pa-lg column" :style="{ '--gc': g.color }" @click="open(g.id)">
-            <q-icon :name="g.icon" size="44px" :style="{ color: g.color }" />
-            <div class="font-title q-mt-sm" style="font-size:1.5rem">{{ $t(`play.arcade.${g.id}.name`) }}</div>
-            <p class="text-soft col q-mt-xs">{{ $t(`play.arcade.${g.id}.desc`) }}</p>
-            <div v-if="g.id !== 'duel'" class="text-faint">{{ $t('play.arcade.best', { n: play.arcade[g.id] || 0 }) }}</div>
+            <div class="row items-center no-wrap">
+              <q-icon :name="g.icon" size="44px" :style="{ color: g.color }" />
+              <q-badge v-if="g.isNew" rounded color="accent" text-color="dark" class="q-ml-sm" :label="$t('play.arcade.new')" />
+            </div>
+            <div class="font-title q-mt-sm" style="font-size:1.5rem">{{ $t(g.key ? `${g.key}.name` : `play.arcade.${g.id}.name`) }}</div>
+            <p class="text-soft col q-mt-xs">{{ $t(g.key ? `${g.key}.desc` : `play.arcade.${g.id}.desc`) }}</p>
+            <div v-if="g.id === 'conquest'" class="text-faint">{{ $t('cq.best', { n: play.arcade.conquest || 0 }) }}</div>
+            <div v-else-if="g.id !== 'duel'" class="text-faint">{{ $t('play.arcade.best', { n: play.arcade[g.id] || 0 }) }}</div>
           </div>
         </div>
       </div>
+
+      <!-- „Завоевател“ и „Двойки“ -->
+      <div v-else-if="game === 'conquest'" class="glass q-pa-md q-pa-sm-lg"><ConquestGame @exit="game = null" /></div>
+      <div v-else-if="game === 'pairs'" class="glass q-pa-md q-pa-sm-lg"><PairsGame @exit="game = null" /></div>
 
       <!-- „Прецени на око“ -->
       <div v-else-if="game === 'est'" class="glass q-pa-lg">
@@ -80,6 +88,8 @@
 </template>
 
 <script setup>
+import ConquestGame from 'components/arcade/ConquestGame.vue'
+import PairsGame from 'components/arcade/PairsGame.vue'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePlay } from 'stores/play'
@@ -88,7 +98,11 @@ import { sfx } from 'src/composables/sound'
 
 const { t, locale } = useI18n(); const play = usePlay()
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(v)
-const GAMES = [{ id: 'est', icon: 'visibility', color: '#f5c451' }, { id: 'blitz', icon: 'bolt', color: '#ff6b81' }, { id: 'duel', icon: 'people', color: '#62b6ff' }]
+const GAMES = [
+  { id: 'conquest', key: 'cq', icon: 'flag', color: '#7fe0a8', isNew: true },
+  { id: 'pairs', key: 'cq.pairs', icon: 'style', color: '#b49cff', isNew: true },
+  { id: 'est', icon: 'visibility', color: '#f5c451' }, { id: 'blitz', icon: 'bolt', color: '#ff6b81' }, { id: 'duel', icon: 'people', color: '#62b6ff' }
+]
 const game = ref(null); const score = ref(0); const reward = ref(0)
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1))
 

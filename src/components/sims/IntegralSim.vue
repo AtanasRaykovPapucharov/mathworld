@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.integral.title')" :hint="$t('sims.integral.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg" v-bind="svgEvents">
+    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg no-pan" v-bind="svgEvents">
       <line x1="40" :y1="Y(0)" x2="740" :y2="Y(0)" stroke="#a9a6d6" stroke-opacity=".6" /><line :x1="X(0)" y1="20" :x2="X(0)" :y2="Y(0)" stroke="#a9a6d6" stroke-opacity=".6" />
       <text v-for="k in 5" :key="k" :x="X(k - 1)" :y="Y(0) + 20" text-anchor="middle" class="tk">{{ k - 1 }}</text>
       <path :d="area" fill="#62b6ff" fill-opacity=".18" />

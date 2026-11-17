@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.derivative.title')" :hint="$t('sims.derivative.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg" v-bind="svgEvents">
+    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg no-pan" v-bind="svgEvents">
       <defs><clipPath id="dv-clip"><rect x="20" y="10" width="720" height="400" /></clipPath></defs>
       <g stroke="#a9a6d6" stroke-opacity=".12"><line v-for="k in 9" :key="'v' + k" :x1="X(k - 5)" y1="10" :x2="X(k - 5)" y2="410" /><line v-for="k in 9" :key="'h' + k" x1="20" :y1="Y(k - 5)" x2="740" :y2="Y(k - 5)" /></g>
       <line x1="20" :y1="Y(0)" x2="740" :y2="Y(0)" stroke="#a9a6d6" stroke-opacity=".5" /><line :x1="X(0)" y1="10" :x2="X(0)" y2="410" stroke="#a9a6d6" stroke-opacity=".5" />

@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.unitcircle.title')" :hint="$t('sims.unitcircle.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg" v-bind="svgEvents">
+    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg no-pan" v-bind="svgEvents">
       <defs><clipPath id="uc-clip"><rect x="20" y="20" width="370" height="380" /></clipPath></defs>
       <!-- оси и окръжност -->
       <line x1="30" :y1="CY" x2="390" :y2="CY" stroke="#a9a6d6" stroke-opacity=".5" /><line :x1="CX" y1="25" :x2="CX" y2="395" stroke="#a9a6d6" stroke-opacity=".5" />

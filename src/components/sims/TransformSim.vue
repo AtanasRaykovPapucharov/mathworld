@@ -4,7 +4,7 @@
       <q-btn-toggle v-model="mode" rounded unelevated no-caps toggle-color="primary" toggle-text-color="dark" color="dark" text-color="grey-4"
         :options="[{ label: $t('sims.transform.reflect'), value: 'reflect' }, { label: $t('sims.transform.rotate'), value: 'rotate' }, { label: $t('sims.transform.translate'), value: 'translate' }]" />
     </div>
-    <svg ref="svg" viewBox="0 0 640 480" class="sim-svg" v-bind="drag.svgEvents">
+    <svg ref="svg" viewBox="0 0 640 480" class="sim-svg no-pan" v-bind="drag.svgEvents">
       <!-- огледало -->
       <g v-if="mode === 'reflect'">
         <line :x1="ext[0].x" :y1="ext[0].y" :x2="ext[1].x" :y2="ext[1].y" stroke="#62b6ff" stroke-width="4" style="filter: drop-shadow(0 0 6px #62b6ff)" />

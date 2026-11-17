@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.moon.title')" :hint="$t('sims.moon.hint')" @reset="deg = 45">
-    <svg ref="svg" viewBox="0 0 760 340" class="sim-svg" v-bind="svgEvents">
+    <svg ref="svg" viewBox="0 0 760 340" class="sim-svg no-pan" v-bind="svgEvents">
       <!-- поглед отгоре: слънцето свети отляво -->
       <g transform="translate(200 170)">
         <line v-for="k in 7" :key="k" x1="-190" :y1="-120 + k * 30" x2="-150" :y2="-120 + k * 30" stroke="#ffe7a3" stroke-opacity=".5" stroke-width="2" />

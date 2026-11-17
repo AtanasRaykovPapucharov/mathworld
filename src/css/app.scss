@@ -76,10 +76,13 @@ h3 { font-size: 1.35rem; font-weight: 700; }
   width: 100%;
   height: auto;
   display: block;
-  touch-action: none;
+  // по подразбиране страницата се превърта и с пръст върху симулацията;
+  // само симулациите с влачене (клас no-pan) спират превъртането
+  touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
 }
+.sim-svg.no-pan { touch-action: none; }
 .sim-svg { fill: var(--ink); }
 .sim-svg text { font-family: 'Nunito', sans-serif; }
 .sim-svg .lbl { font-weight: 800; }
@@ -166,5 +169,20 @@ html.calm *, html.calm *::before, html.calm *::after {
 // По-големи зони за докосване на телефон
 @media (max-width: 599px) {
   .q-btn.q-btn--dense.q-btn--round { min-width: 38px; min-height: 38px; }
-  .page-wrap { padding: 16px 14px 40px; }
+  .page-wrap { padding: 16px 16px 40px; }
+  // редовете с филтри (q-btn-toggle) се плъзгат настрани в себе си, вместо да разширяват страницата
+  .q-btn-toggle { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .q-btn-toggle::-webkit-scrollbar { display: none; }
+  .q-btn-toggle > .q-btn { flex: none; }
+  // големият отстъп между колоните е твърде широк за телефон
+  .q-col-gutter-lg { margin-left: -16px; margin-top: -16px; }
+  .q-col-gutter-lg > * { padding-left: 16px; padding-top: 16px; }
+  // заглавията не бива да излизат от екрана
+  h1, h2, h3 { overflow-wrap: anywhere; }
+  // диалозите: почти на цял екран, с място за пръстите
+  .q-dialog__inner--minimized { padding: 12px; }
+  .q-dialog__inner--minimized > div { max-width: 100%; }
+  // полетата не уголемяват страницата при фокус (iOS приближава при шрифт < 16px)
+  input, textarea, select { font-size: 16px !important; }
 }
+html, body { overflow-x: clip; } // clip (не hidden) — не чупи position: sticky

@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.faraday.title')" :hint="$t('sims.faraday.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg" v-bind="svgEvents">
+    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg no-pan" v-bind="svgEvents">
       <!-- намотка -->
       <g>
         <rect x="330" y="110" width="140" height="120" rx="10" fill="#2a2f55" fill-opacity=".5" />

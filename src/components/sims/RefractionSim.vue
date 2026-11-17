@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.refraction.title')" :hint="$t('sims.refraction.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 440" class="sim-svg" v-bind="drag.svgEvents">
+    <svg ref="svg" viewBox="0 0 760 440" class="sim-svg no-pan" v-bind="drag.svgEvents">
       <rect x="0" y="0" width="760" :height="OY" :fill="M1.color" :fill-opacity="M1.op" />
       <rect x="0" :y="OY" width="760" :height="440 - OY" :fill="M2.color" :fill-opacity="M2.op" />
       <text x="16" y="28" class="med">{{ $t('sims.refraction.m.' + M1.id) }} · n₁ = {{ nf(M1.n) }}</text>

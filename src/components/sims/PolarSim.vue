@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.polar.title')" :hint="$t('sims.polar.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg" v-bind="svgEvents">
+    <svg ref="svg" viewBox="0 0 760 420" class="sim-svg no-pan" v-bind="svgEvents">
       <!-- декартова мрежа -->
       <g v-if="grid !== 'polar'" stroke="#62b6ff" stroke-opacity=".14"><line v-for="i in 21" :key="'v' + i" :x1="X(i - 11)" y1="0" :x2="X(i - 11)" y2="420" /><line v-for="i in 13" :key="'h' + i" x1="0" :y1="Y(i - 7)" x2="760" :y2="Y(i - 7)" /></g>
       <!-- полярна мрежа -->

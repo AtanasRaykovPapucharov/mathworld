@@ -24,6 +24,7 @@ import nobel from './nobel.js'
 import chaos from './chaos.js'
 import effects from './effects.js'
 import films from './films.js'
+import conquest from './conquest.js'
 
 const base = {
   app: {
@@ -93,6 +94,15 @@ const base = {
     n: 'Chapter {n}',
     steps: { story: 'Story', explore: 'Explore', challenge: 'Challenge', done: 'Crystal' },
     whatDoYouDo: 'What do you do?',
+    think: 'What do you think?',
+    thinkSub: 'Pick the answer that seems right to you. It is fine if you guess wrong — you will check it yourself in the lab.',
+    letterA: 'A',
+    letterB: 'B',
+    praise: 'You got it!',
+    seeOther: 'What if you had picked the other answer?',
+    otherSaid: 'Answer {l}:',
+    skipThink: 'Skip',
+    checkInLab: 'Let’s check in the lab',
     toExplore: 'Start exploring',
     toChallenge: 'I am ready for the challenge',
     reopenSim: 'Open the simulation again',
@@ -503,6 +513,7 @@ export default {
   map,
   nobel,
   films,
+  cq: conquest,
   worlds: { ...base.worlds, chemistry: chem.world, advanced: g12.world, space: space.world },
   chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters, ...junior.chapters, ...space.chapters, ...chaos.chapters, ...effects.chapters },
   sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims, ...g12.sims, ...quantum.sims, ...math2.sims, ...junior.sims, ...space.sims, ...chaos.sims, ...effects.sims }

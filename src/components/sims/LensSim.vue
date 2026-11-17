@@ -1,6 +1,6 @@
 <template>
   <SimFrame :title="$t('sims.lens.title')" :hint="$t('sims.lens.hint')" @reset="reset">
-    <svg ref="svg" viewBox="0 0 760 400" class="sim-svg" v-bind="drag.svgEvents">
+    <svg ref="svg" viewBox="0 0 760 400" class="sim-svg no-pan" v-bind="drag.svgEvents">
       <defs><clipPath id="lens-clip"><rect width="760" height="400" /></clipPath></defs>
       <line x1="0" x2="760" :y1="AY" :y2="AY" stroke="#a9a6d6" stroke-opacity=".6" />
       <path :d="`M${LX} ${AY - 150} Q${LX + 26} ${AY} ${LX} ${AY + 150} Q${LX - 26} ${AY} ${LX} ${AY - 150} Z`" fill="#62b6ff" fill-opacity=".25" stroke="#62b6ff" stroke-width="2" />

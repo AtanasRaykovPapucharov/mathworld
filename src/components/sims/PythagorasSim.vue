@@ -5,7 +5,7 @@
         :options="[{ label: $t('sims.pythagoras.squares'), value: 'squares' }, { label: $t('sims.pythagoras.proof'), value: 'proof' }]" />
     </div>
 
-    <svg v-if="mode === 'squares'" ref="svg" :viewBox="`${-7 * U} ${-12.5 * U} ${20 * U} ${19.5 * U}`" class="sim-svg" v-bind="drag.svgEvents">
+    <svg v-if="mode === 'squares'" ref="svg" :viewBox="`${-7 * U} ${-12.5 * U} ${20 * U} ${19.5 * U}`" class="sim-svg no-pan" v-bind="drag.svgEvents">
       <!-- квадрат върху b -->
       <rect :x="-bv * U" :y="-bv * U" :width="bv * U" :height="bv * U" fill="#f5c451" fill-opacity=".85" stroke="#141731" stroke-width="2" />
       <g stroke="#141731" stroke-opacity=".3"><line v-for="i in cells(bv)" :key="'bx' + i" :x1="-i * U" :x2="-i * U" :y1="-bv * U" y2="0" /><line v-for="i in cells(bv)" :key="'by' + i" :y1="-i * U" :y2="-i * U" :x1="-bv * U" x2="0" /></g>
@@ -33,7 +33,7 @@
       </g>
     </svg>
 
-    <svg v-else viewBox="0 0 520 420" class="sim-svg">
+    <svg v-else viewBox="0 0 520 420" class="sim-svg no-pan">
       <g :transform="`translate(${PX}, ${PY})`">
         <rect x="0" y="0" :width="S" :height="S" fill="none" stroke="#a9a6d6" stroke-width="2" stroke-dasharray="5 5" />
         <!-- „дупки“ -->

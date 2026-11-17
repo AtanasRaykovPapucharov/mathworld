@@ -2,7 +2,7 @@
   <SimFrame :title="$t('sims.linear.title')" :hint="$t('sims.linear.hint')" @reset="reset">
     <div class="row">
       <div class="col-12 col-sm-8">
-        <svg ref="svg" viewBox="0 0 520 520" class="sim-svg" v-bind="drag.svgEvents">
+        <svg ref="svg" viewBox="0 0 520 520" class="sim-svg no-pan" v-bind="drag.svgEvents">
           <defs><clipPath id="lf-clip"><rect x="10" y="10" width="500" height="500" rx="10" /></clipPath></defs>
           <g clip-path="url(#lf-clip)">
             <line v-for="i in 13" :key="'v' + i" :x1="px(i - 7)" :x2="px(i - 7)" y1="0" y2="520" stroke="rgba(255,255,255,.07)" />
