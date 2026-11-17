@@ -8,6 +8,7 @@ import { SCIENTISTS } from 'src/data/scientists'
 import { sfx } from 'src/composables/sound'
 import { i18n } from 'boot/i18n'
 import { useProgress } from './progress'
+import { useProfile } from './profile'
 
 const KEY = 'atlas.play.v1'
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } }
@@ -23,6 +24,8 @@ export function rarityOf (e) {
   return 'common'
 }
 export const RARITY_COLOR = { common: '#a9a6d6', rare: '#62b6ff', epic: '#c58cff', legendary: '#f5c451' }
+export const DAILY_EACH = 10 // 💎 за всяка мисия на деня
+export const DAILY_ALL = 20 // 💎 бонус за трите
 const WEIGHTS = { common: 70, rare: 22, epic: 7, legendary: 1 }
 
 /** Игровата част: мисии, серия от дни, задача на деня, комбо, карти, босове, аркада, опит и нива. */
@@ -38,10 +41,11 @@ export const usePlay = defineStore('play', () => {
   const bosses = ref(s.bosses || {})
   const arcade = ref(s.arcade || { est: 0, blitz: 0, duels: 0 })
   const pendingCards = ref([]) // показват се в диалог
-  const dailyPick = ref(s.dailyPick || { date: '', id: '' })
+  const dailyPick = ref(s.dailyPick || { date: '', ids: [], grade: 'none' })
+  const dailyDoneIds = ref(s.dailyDoneIds || { date: '', ids: [] }) // решените днес мисии на деня
   const scientists = ref(s.scientists || {}) // отключени учени: { id: време }
-  watch([bonus, xp, missions, streak, dailyDone, cards, bestCombo, bosses, arcade, dailyPick, scientists], () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ bonus: bonus.value, xp: xp.value, missions: missions.value, streak: streak.value, dailyDone: dailyDone.value, cards: cards.value, bestCombo: bestCombo.value, bosses: bosses.value, arcade: arcade.value, dailyPick: dailyPick.value, scientists: scientists.value })) } catch (e) { /* ignore */ }
+  watch([bonus, xp, missions, streak, dailyDone, cards, bestCombo, bosses, arcade, dailyPick, dailyDoneIds, scientists], () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ bonus: bonus.value, xp: xp.value, missions: missions.value, streak: streak.value, dailyDone: dailyDone.value, cards: cards.value, bestCombo: bestCombo.value, bosses: bosses.value, arcade: arcade.value, dailyPick: dailyPick.value, dailyDoneIds: dailyDoneIds.value, scientists: scientists.value })) } catch (e) { /* ignore */ }
   }, { deep: true })
 
   // ── нива ──
@@ -70,18 +74,42 @@ export const usePlay = defineStore('play', () => {
   }
   const missionCount = computed(() => Object.keys(missions.value).length)
 
-  // ── задача на деня и серия ──
-  // задачата на деня се избира веднъж на ден измежду отключените (предпочитат се нерешените)
-  function ensureDaily () {
-    if (dailyPick.value.date === today() && ALL_CHAPTERS.some(c => c.id === dailyPick.value.id)) return
+  // ── мисии на деня и серия ──
+  // Всеки ден се избират до 3 глави. Ако играчът е избрал клас в Профила — само от този клас и по-надолу
+  // (първата е от самия клас), независимо дали са отключени: мисията на деня е „пропуск“.
+  // Без избран клас — измежду отключените глави. Предпочитат се нерешените и различни светове.
+  function gradeKey () { const g = useProfile().grade; return g === null || g === undefined ? 'none' : String(g) }
+  function pickDaily (keep) {
     const progress = useProgress()
-    const open = ALL_CHAPTERS.filter(c => progress.isUnlocked(c.worldId, c.index))
-    const fresh = open.filter(c => !progress.isDone(c.id))
-    const pool = fresh.length ? fresh : open
-    let h = 0; for (const ch of today()) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-    dailyPick.value = { date: today(), id: pool[h % pool.length].id }
+    const key = gradeKey(); const g = Number(key)
+    let pool
+    if (key === 'none') pool = ALL_CHAPTERS.filter(c => progress.isUnlocked(c.worldId, c.index))
+    else pool = ALL_CHAPTERS.filter(c => g === 0 || c.grade <= g)
+    let h = 0; for (const ch of today() + key) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+    const rnd = () => { h = (h * 1103515245 + 12345) >>> 0; return h / 4294967296 }
+    const order = pool.map(c => ({ c, r: rnd() })).sort((a, b) => a.r - b.r).map(x => x.c)
+    const fresh = order.filter(c => !progress.isDone(c.id)); const old = order.filter(c => progress.isDone(c.id))
+    const ids = keep.slice(); const worlds = new Set(keep.map(id => ALL_CHAPTERS.find(c => c.id === id)?.worldId))
+    const take = (list, test, max = 3) => { for (const c of list) { if (ids.length >= max) return; if (!ids.includes(c.id) && test(c)) { ids.push(c.id); worlds.add(c.worldId) } } }
+    if (g > 0 && !ids.length) take([...fresh, ...old], c => c.grade === g, 1) // първата — от самия клас
+    // останалите — по-скоро от по-долните класове (преговор), ако има такива
+    if (g > 1) { take(fresh, c => c.grade < g && !worlds.has(c.worldId)); take(fresh, c => c.grade < g) }
+    take(fresh, c => !worlds.has(c.worldId)); take(fresh, () => true)
+    take(old, c => !worlds.has(c.worldId)); take(old, () => true)
+    return ids
   }
-  const dailyChapter = computed(() => ALL_CHAPTERS.find(c => c.id === dailyPick.value.id) || ALL_CHAPTERS[0])
+  function ensureDaily () {
+    const key = gradeKey(); const p = dailyPick.value
+    const valid = p.date === today() && Array.isArray(p.ids) && p.ids.length && p.ids.every(id => ALL_CHAPTERS.some(c => c.id === id))
+    if (valid && p.grade === key) return
+    const keep = valid ? p.ids.filter(id => dailyDoneIds.value.date === today() && dailyDoneIds.value.ids.includes(id)) : []
+    dailyPick.value = { date: today(), grade: key, ids: pickDaily(keep) }
+  }
+  const dailyChapters = computed(() => (dailyPick.value.ids || []).map(id => ALL_CHAPTERS.find(c => c.id === id)).filter(Boolean))
+  const dailyChapter = computed(() => dailyChapters.value[0] || ALL_CHAPTERS[0])
+  const isDailyDone = id => dailyDoneIds.value.date === today() && dailyDoneIds.value.ids.includes(id)
+  const isDaily = id => dailyPick.value.date === today() && (dailyPick.value.ids || []).includes(id)
+  const dailyAllDone = computed(() => dailyChapters.value.length > 0 && dailyChapters.value.every(c => isDailyDone(c.id)))
   const streakAlive = computed(() => streak.value.last === today() || dayDiff(streak.value.last || '2000-01-01', today()) === 1)
   function touchStreak () {
     const d = today(); const st = streak.value
@@ -153,9 +181,14 @@ export const usePlay = defineStore('play', () => {
     ensureDaily(); touchStreak()
     let dia = 0; let exp = stars * 10
     if (combo.value >= 3) { dia += combo.value * 2; exp += combo.value * 5 }
-    if (dailyChapter.value.id === chapterId && dailyDone.value !== today()) {
-      dailyDone.value = today(); dia += 20; exp += 30
-      Notify.create({ message: t('play.dailyDone'), caption: '+20 💎', icon: 'today', color: 'primary', textColor: 'dark' })
+    if (isDaily(chapterId) && !isDailyDone(chapterId)) {
+      const ids = dailyDoneIds.value.date === today() ? dailyDoneIds.value.ids : []
+      dailyDoneIds.value = { date: today(), ids: [...ids, chapterId] }
+      dia += DAILY_EACH; exp += 20
+      if (dailyAllDone.value) {
+        dailyDone.value = today(); dia += DAILY_ALL; exp += 30
+        Notify.create({ message: t('play.dailyAll'), caption: `+${DAILY_EACH + DAILY_ALL} 💎`, icon: 'emoji_events', color: 'primary', textColor: 'dark' })
+      } else Notify.create({ message: t('play.dailyDone'), caption: `+${DAILY_EACH} 💎`, icon: 'today', color: 'primary', textColor: 'dark' })
     }
     if (prevAt && Date.now() - prevAt > 7 * 86400000) { dia += 10; Notify.create({ message: t('play.fogCleared'), caption: '+10 💎', icon: 'cloud_off', color: 'info', textColor: 'dark' }) }
     gain(dia, exp)
@@ -179,7 +212,7 @@ export const usePlay = defineStore('play', () => {
     if (score > (arcade.value[mode] || 0)) arcade.value = { ...arcade.value, [mode]: score }
     touchStreak(); gain(dia, Math.round(score / 10))
   }
-  function reset () { bonus.value = 0; xp.value = 0; missions.value = {}; streak.value = { count: 0, best: 0, last: '' }; dailyDone.value = ''; cards.value = {}; bestCombo.value = 0; bosses.value = {}; arcade.value = { est: 0, blitz: 0, duels: 0 }; scientists.value = {} }
+  function reset () { bonus.value = 0; xp.value = 0; missions.value = {}; streak.value = { count: 0, best: 0, last: '' }; dailyDone.value = ''; dailyDoneIds.value = { date: '', ids: [] }; dailyPick.value = { date: '', ids: [], grade: 'none' }; cards.value = {}; bestCombo.value = 0; bosses.value = {}; arcade.value = { est: 0, blitz: 0, duels: 0 }; scientists.value = {} }
 
-  return { ensureDaily, bonus, xp, missions, streak, dailyDone, cards, combo, bestCombo, bosses, arcade, pendingCards, level, levelProgress, title, missionCount, dailyChapter, streakAlive, cardCount, scientists, sciUnlocked, sciCount, unlockScientists, report, onAnswer, onChapterSolved, dropCards, giveCard, beatBoss, arcadeScore, gain, reset }
+  return { ensureDaily, dailyChapters, isDaily, isDailyDone, dailyAllDone, bonus, xp, missions, streak, dailyDone, cards, combo, bestCombo, bosses, arcade, pendingCards, level, levelProgress, title, missionCount, dailyChapter, streakAlive, cardCount, scientists, sciUnlocked, sciCount, unlockScientists, report, onAnswer, onChapterSolved, dropCards, giveCard, beatBoss, arcadeScore, gain, reset }
 })

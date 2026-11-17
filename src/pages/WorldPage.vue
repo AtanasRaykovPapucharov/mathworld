@@ -171,7 +171,7 @@ const doneRatio = computed(() => {
 function state (i) {
   const c = world.value.chapters[i]
   if (progress.isDone(c.id)) return 'done'
-  return progress.isUnlocked(world.value.id, i) ? 'open' : 'locked'
+  return progress.isUnlocked(world.value.id, i) || play.isDaily(c.id) ? 'open' : 'locked'
 }
 // телескоп от Магазина: заключените глави могат да се разгледат в Лабораторията (без изпитание и кристал)
 const profile = useProfile()

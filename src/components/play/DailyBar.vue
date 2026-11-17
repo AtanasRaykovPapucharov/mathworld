@@ -1,15 +1,28 @@
 <template>
   <div class="daily row q-col-gutter-md q-mb-lg">
-    <!-- задача на деня -->
+    <!-- мисии на деня -->
     <div class="col-12 col-md-6">
-      <div class="glass card q-pa-md row no-wrap items-center" :class="{ done: doneToday }" :style="{ '--dc': color }" @click="go">
-        <div class="ic"><q-icon :name="doneToday ? 'task_alt' : 'today'" size="28px" /></div>
-        <div class="col q-ml-md">
-          <div class="text-overline" :style="{ color }">{{ $t('play.daily.kicker') }} · {{ $t(`worlds.${ch.worldId}.name`) }}</div>
-          <div class="text-weight-bold" style="font-size:1.1rem">{{ $t(`chapters.${ch.id}.title`) }}</div>
-          <div class="text-faint">{{ doneToday ? $t('play.daily.done') : $t('play.daily.reward') }}</div>
+      <div class="glass card q-pa-md daily-card" :class="{ done: play.dailyAllDone }">
+        <div class="row items-center no-wrap q-mb-xs">
+          <q-icon :name="play.dailyAllDone ? 'task_alt' : 'today'" size="22px" color="primary" class="q-mr-sm" />
+          <div class="text-overline text-gold col">{{ $t('play.daily.kicker') }}</div>
+          <router-link :to="{ name: 'profile', hash: '#grade' }" class="grade-link">
+            <q-icon name="school" size="16px" class="q-mr-xs" />{{ gradeLabel }}
+            <q-tooltip>{{ $t('play.daily.gradeTip') }}</q-tooltip>
+          </router-link>
         </div>
-        <q-icon v-if="!doneToday" name="play_circle" size="34px" :style="{ color }" />
+        <button v-for="c in play.dailyChapters" :key="c.id" type="button" class="task row no-wrap items-center" :class="{ ok: play.isDailyDone(c.id) }"
+          :style="{ '--dc': colorOf(c) }" @click="go(c)">
+          <span class="dot"><q-icon :name="play.isDailyDone(c.id) ? 'check' : c.icon" size="18px" /></span>
+          <span class="col ellipsis q-ml-sm text-left">
+            <b>{{ $t(`chapters.${c.id}.title`) }}</b>
+            <span class="text-faint sub">{{ $t(`worlds.${c.worldId}.name`) }} · {{ $t('play.daily.grade', { n: c.grade }) }}</span>
+          </span>
+          <span class="rew">{{ play.isDailyDone(c.id) ? '✓' : `+${DAILY_EACH} 💎` }}</span>
+        </button>
+        <div class="text-faint q-mt-xs foot">
+          {{ play.dailyAllDone ? $t('play.daily.done') : $t('play.daily.reward', { n: DAILY_ALL }) }}
+        </div>
       </div>
     </div>
     <!-- серия и ниво -->
@@ -34,23 +47,33 @@
 <script setup>
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { usePlay, today } from 'stores/play'
+import { useI18n } from 'vue-i18n'
+import { usePlay, DAILY_EACH, DAILY_ALL } from 'stores/play'
+import { useProfile } from 'stores/profile'
 import { PLAYABLE_WORLDS } from 'src/data/worlds'
 
-const play = usePlay(); const router = useRouter()
-const ch = computed(() => play.dailyChapter)
-const color = computed(() => PLAYABLE_WORLDS.find(w => w.id === ch.value.worldId)?.color || '#f5c451')
-const doneToday = computed(() => play.dailyDone === today())
+const play = usePlay(); const profile = useProfile(); const router = useRouter(); const { t } = useI18n()
+const colorOf = c => PLAYABLE_WORLDS.find(w => w.id === c.worldId)?.color || '#f5c451'
+const gradeLabel = computed(() => profile.grade === null ? t('play.daily.pickGrade') : profile.grade === 0 ? t('profile.gradeOther') : t('play.daily.upTo', { n: profile.grade }))
 play.ensureDaily()
-function go () { router.push({ name: 'chapter', params: { worldId: ch.value.worldId, chapterId: ch.value.id } }) }
+function go (c) { router.push({ name: 'chapter', params: { worldId: c.worldId, chapterId: c.id } }) }
 </script>
 
 <style scoped>
 .card { height: 100%; cursor: default; }
-.daily .col-md-6:first-child .card { cursor: pointer; border: 1px solid color-mix(in srgb, var(--dc) 40%, transparent); transition: transform .2s; }
-.daily .col-md-6:first-child .card:hover { transform: translateY(-2px); }
-.card.done { opacity: .75; }
-.ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: var(--dc); background: color-mix(in srgb, var(--dc) 15%, transparent); }
+.daily-card { border: 1px solid rgba(245,196,81,.3); }
+.daily-card.done { opacity: .8; }
+.grade-link { display: inline-flex; align-items: center; font-size: .8rem; padding: 2px 10px; border-radius: 999px; color: var(--gold-hi, #ffe7a3); background: rgba(245,196,81,.12); text-decoration: none; white-space: nowrap; }
+.grade-link:hover { background: rgba(245,196,81,.22); }
+.task { width: 100%; background: transparent; border: 0; color: inherit; font: inherit; padding: 6px 6px; border-radius: 12px; cursor: pointer; transition: background .2s; }
+.task:hover { background: color-mix(in srgb, var(--dc) 12%, transparent); }
+.task:focus-visible { outline: 2px solid var(--dc); }
+.task .sub { display: block; font-size: .8rem; }
+.task.ok b { text-decoration: line-through; opacity: .7; }
+.dot { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--dc); background: color-mix(in srgb, var(--dc) 16%, transparent); }
+.task.ok .dot { background: var(--dc); color: #141731; }
+.rew { font-size: .85rem; color: var(--dc); white-space: nowrap; margin-left: 8px; }
+.foot { font-size: .82rem; }
 .flame { font-size: 2.4rem; animation: fl 1.2s ease-in-out infinite alternate; }
 .flame.cold { filter: grayscale(1); opacity: .5; animation: none; }
 @keyframes fl { from { transform: scale(1) rotate(-5deg); } to { transform: scale(1.12) rotate(5deg); } }

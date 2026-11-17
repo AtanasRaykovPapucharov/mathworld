@@ -1,6 +1,68 @@
 // Мисии в симулациите: всяка проверява състоянието, което симулацията докладва (usePlay().report).
 // Текстовете са в i18n → play.missions.<id>.
 export const MISSIONS = {
+  // ── Интересни ефекти ──
+  GoldenRatioSim: [
+    { id: 'gr-rect', test: s => s.mode === 'rect' && s.count >= 10 },
+    { id: 'gr-angle', test: s => s.mode === 'flower' && Math.abs(s.angle - 137.5) < 0.15 },
+    { id: 'gr-fib', test: s => s.mode === 'fib' && s.n >= 12 }
+  ],
+  MeissnerSim: [
+    { id: 'ms-float', test: s => s.floated },
+    { id: 'ms-n2', test: s => s.sc && s.mat === 'ybco' && s.T >= 70 },
+    { id: 'ms-drop', test: s => s.dropped }
+  ],
+  ChladniSim: [
+    { id: 'cl-first', test: s => s.figures >= 1 },
+    { id: 'cl-three', test: s => s.figures >= 3 },
+    { id: 'cl-high', test: s => s.high }
+  ],
+  MagnusSim: [
+    { id: 'mg-shot', test: s => s.shots >= 1 },
+    { id: 'mg-goal', test: s => s.goals >= 1 },
+    { id: 'mg-both', test: s => s.top && s.bottom }
+  ],
+  RayleighSim: [
+    { id: 'ry-noon', test: s => s.noon },
+    { id: 'ry-sunset', test: s => s.sunset },
+    { id: 'ry-space', test: s => s.space }
+  ],
+  // ── Фрактали и хаос ──
+  FractalTreeSim: [
+    { id: 'ft-deep', test: s => s.depth >= 10 },
+    { id: 'ft-90', test: s => s.angle === 90 },
+    { id: 'ft-wind', test: s => s.wind }
+  ],
+  ChaosGameSim: [
+    { id: 'cg-1000', test: s => s.n === 3 && s.count >= 1000 },
+    { id: 'cg-20000', test: s => s.count >= 20000 },
+    { id: 'cg-golden', test: s => s.n === 5 && Math.abs(s.r - 0.62) < 0.015 && s.count >= 3000 }
+  ],
+  KochSim: [
+    { id: 'ko-1', test: s => s.n >= 1 },
+    { id: 'ko-4', test: s => s.n >= 4 },
+    { id: 'ko-6', test: s => s.n === 6 }
+  ],
+  LogisticSim: [
+    { id: 'lg-2', test: s => s.period === 2 },
+    { id: 'lg-3', test: s => s.period === 3 },
+    { id: 'lg-chaos', test: s => s.r >= 3.57 && s.period === 0 && s.twin }
+  ],
+  DoublePendulumSim: [
+    { id: 'dp-run', test: s => s.t >= 10 },
+    { id: 'dp-split', test: s => s.split },
+    { id: 'dp-tiny', test: s => s.split && s.diff <= 0.0011 }
+  ],
+  MandelbrotSim: [
+    { id: 'mb-zoom', test: s => s.zoom >= 100 },
+    { id: 'mb-deep', test: s => s.zoom >= 1000 },
+    { id: 'mb-julia', test: s => s.julia }
+  ],
+  LorenzSim: [
+    { id: 'lz-run', test: s => s.t >= 2 },
+    { id: 'lz-split', test: s => s.split },
+    { id: 'lz-calm', test: s => s.rho < 20 && s.t >= 5 }
+  ],
   // ── Светът на Звездите ──
   PlanetScaleSim: [
     { id: 'pl-jup', test: s => s.sent.jupiter },

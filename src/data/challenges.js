@@ -560,6 +560,66 @@ export const CHALLENGES = {
     return { type: 'number', params: { m }, answer: 3 * m, tol: 0.5, solution: `r = 3 km · ${m} = ${3 * m} km` }
   },
 
+  // ───────── Фрактали и хаос ─────────
+  fractaltree (d1, d2) {
+    const n = 3 + ((d1 + d2) % 5); const ans = 2 ** n - 1
+    return { type: 'number', params: { n }, answer: ans, solution: `1 + 2 + 4 + … + 2^${n - 1} = 2^${n} ${M} 1 = ${ans}` }
+  },
+  chaosgame (d1, d2) {
+    const n = 1 + ((d1 * 2 + d2) % 5); const ans = 3 ** n
+    return { type: 'number', params: { n }, answer: ans, solution: `3^${n} = ${ans}` }
+  },
+  koch (d1, d2) {
+    const a = [27, 54, 81][(d1 + d2) % 3]; const n = 1 + (d1 % 3)
+    const ans = 3 * a * (4 / 3) ** n
+    return { type: 'number', params: { a, n }, answer: Math.round(ans), tol: 0.5, solution: `P = 3 · ${a} · (4/3)^${n} = ${Math.round(ans)} cm` }
+  },
+  logistic (d1, d2, nf = (v, k) => v.toFixed(k)) {
+    const r = [2, 2.5, 3, 3.2, 3.5, 4][d1 - 1]; const x = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6][d2 - 1]
+    const ans = r * x * (1 - x)
+    const rs = nf(r, r % 1 ? 1 : 0)
+    return { type: 'number', params: { r: rs, x: nf(x, 1) }, answer: ans, tol: 0.005, solution: `x₁ = ${rs} · ${nf(x, 1)} · ${nf(1 - x, 1)} = ${nf(ans, 3)}` }
+  },
+  doublependulum (d1, d2) {
+    const big = [30, 100, 250, 500, 1000, 4000][(d1 + d2) % 6]; const ans = Math.ceil(Math.log2(big))
+    return { type: 'number', params: { big }, answer: ans, solution: `2^${ans - 1} = ${2 ** (ans - 1)} < ${big} ≤ 2^${ans} = ${2 ** ans}` }
+  },
+  lorenz (d1, d2) {
+    const d = 1 + (d1 % 3); const k = 2 + (d2 % 4); const target = 2 ** k
+    return { type: 'number', params: { d, t: target }, answer: d * k, solution: `1 → 2 → … → ${target} = 2^${k};  ${k} · ${d} = ${d * k}` }
+  },
+  mandelbrot (d1, d2, nf = (v, k) => v.toFixed(k)) {
+    const c = [-1, 1, 0.5, -2, 0.25, -0.5][(d1 + d2 * 2) % 6]
+    const z1 = c; const z2 = z1 * z1 + c
+    return { type: 'number', params: { c: nf(c, 2) }, answer: z2, tol: 0.001, solution: `z₁ = 0² + c = ${nf(z1, 2)};  z₂ = (${nf(z1, 2)})² + (${nf(c, 2)}) = ${nf(z2, 4)}` }
+  },
+
+  // ───────── Интересни ефекти
+  golden (d1, d2) {
+    const a = d1; const b = d2; const ans = 3 * a + 5 * b
+    return { type: 'number', params: { a, b }, answer: ans, solution: `${a}, ${b}, ${a + b}, ${a + 2 * b}, ${2 * a + 3 * b}, ${ans}` }
+  },
+  magnus (d1, d2) {
+    const a = 4 + 2 * ((d1 + d2) % 3); const t = 1 + ((d1 * 2 + d2) % 3); const ans = (a * t * t) / 2
+    return { type: 'number', params: { a, t }, answer: ans, solution: `d = a · t² / 2 = ${a} · ${t * t} / 2 = ${ans} m` }
+  },
+  chladni (d1, d2) {
+    const f0 = 100 * d1
+    const modes = [[1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5]]
+    const [n, m] = modes[(d1 + d2) % 6]; const s = n * n + m * m; const ans = (f0 * s) / 5
+    return { type: 'number', params: { f0, n, m }, answer: ans, solution: `f = ${f0} · (${n}² + ${m}²) / (1² + 2²) = ${f0} · ${s} / 5 = ${ans} Hz` }
+  },
+  skyblue (d1, d2, nf) {
+    const pairs = [[400, 700], [450, 700], [450, 650], [400, 600], [500, 700], [420, 630]]
+    const [a, b] = pairs[(d1 + d2 * 2) % 6]; const exact = (b / a) ** 4; const ans = Math.round(exact * 100) / 100
+    return { type: 'number', params: { a, b }, answer: ans, tol: 0.02, solution: `(${b} / ${a})⁴ ≈ ${nf(ans, 2)}` }
+  },
+  meissner (d1, d2) {
+    const mats = [['Nb', 9], ['MgB₂', 39], ['YBa₂Cu₃O₇', 92], ['Bi₂Sr₂Ca₂Cu₃O₁₀', 110], ['Tl₂Ba₂Ca₂Cu₃O₁₀', 125], ['HgBa₂Ca₂Cu₃O₈', 133]]
+    const [mat, tc] = mats[(d1 + d2) % 6]; const ans = tc - 273
+    return { type: 'number', params: { mat, tc }, answer: ans, solution: `${tc} ${M} 273 = ${fmt(ans)} °C` }
+  },
+
   // ───────── Физика 2 (по идеи от simuphysics.com) ─────────
   kinematics (d1, d2) {
     const v0 = d1 + 1; const a = [1, 2, 4, 2, 1, 4][d2 - 1]; const t = [2, 4, 3, 2, 6, 5][d2 - 1]

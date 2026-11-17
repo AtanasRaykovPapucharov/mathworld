@@ -20,6 +20,32 @@
         </div>
       </div>
 
+      <!-- клас: мисиите на деня са от него и по-надолу -->
+      <div id="grade" class="glass q-pa-lg q-mb-lg grade-box">
+        <div class="row items-center q-mb-xs">
+          <q-icon name="school" color="primary" size="28px" class="q-mr-sm" />
+          <div class="text-h6 text-weight-bold">{{ $t('profile.gradeTitle') }}</div>
+        </div>
+        <p class="text-soft q-mb-md">{{ $t('profile.gradeIntro') }}</p>
+        <div class="grades" role="radiogroup" :aria-label="$t('profile.gradeTitle')">
+          <button v-for="g in 12" :key="g" type="button" role="radio" :aria-checked="profile.grade === g" class="gbtn" :class="{ on: profile.grade === g, jr: g <= 4 }"
+            :aria-label="$t('profile.gradeN', { n: g })" @click="setGrade(g)">{{ g }}</button>
+          <button type="button" role="radio" :aria-checked="profile.grade === 0" class="gbtn wide" :class="{ on: profile.grade === 0 }" @click="setGrade(0)">
+            {{ $t('profile.gradeOther') }}<q-tooltip>{{ $t('profile.gradeOtherHint') }}</q-tooltip>
+          </button>
+          <q-btn v-if="profile.grade !== null" flat dense rounded no-caps size="sm" color="grey-5" icon="close" :label="$t('profile.gradeClear')" @click="setGrade(null)" />
+        </div>
+        <div class="q-mt-md text-gold">
+          <q-icon name="today" class="q-mr-xs" />
+          {{ profile.grade === null ? $t('profile.gradeNone') : profile.grade === 0 ? $t('profile.gradeAll') : $t('profile.gradeNow', { n: profile.grade }) }}
+        </div>
+        <div v-if="profile.grade !== null" class="row q-gutter-sm q-mt-sm">
+          <router-link v-for="c in play.dailyChapters" :key="c.id" :to="{ name: 'chapter', params: { worldId: c.worldId, chapterId: c.id } }" class="dchip">
+            <q-icon :name="play.isDailyDone(c.id) ? 'task_alt' : c.icon" size="16px" class="q-mr-xs" />{{ $t(`chapters.${c.id}.title`) }} · {{ $t('profile.gradeN', { n: c.grade }) }}
+          </router-link>
+        </div>
+      </div>
+
       <!-- игрова статистика -->
       <div class="glass q-pa-lg q-mb-lg">
         <div class="row items-center q-mb-md">
@@ -98,6 +124,7 @@ import BookDialog from 'components/ui/BookDialog.vue'
 import UserAvatar from 'components/avatar/UserAvatar.vue'
 import AvatarBuilder from 'components/avatar/AvatarBuilder.vue'
 import { usePlay } from 'stores/play'
+import { sfx } from 'src/composables/sound'
 import { allMissionIds } from 'src/data/missions'
 
 const { t, locale } = useI18n(); const router = useRouter(); const $q = useQuasar()
@@ -131,6 +158,7 @@ const achievements = computed(() => [
   { id: 'bookworm', icon: 'auto_stories', on: count('books') >= 3 },
   { id: 'collector', icon: 'backpack', on: count('tools') >= 5 }
 ])
+function setGrade (g) { profile.grade = g; play.ensureDaily(); sfx('click') }
 </script>
 
 <style scoped>
@@ -154,4 +182,13 @@ a.stat { text-decoration: none; color: inherit; }
 .bag:hover { transform: translateY(-3px); }
 .bag .ic { color: var(--ic); }
 .bn { font-size: .85rem; font-weight: 800; margin-top: 4px; }
+.grades { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gbtn { min-width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: inherit; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: transform .15s, background .2s; }
+.gbtn.wide { padding: 0 16px; font-size: .95rem; }
+.gbtn.jr { border-color: rgba(127,224,168,.35); }
+.gbtn:hover { transform: translateY(-2px); background: rgba(245,196,81,.12); }
+.gbtn.on { background: var(--gold, #f5c451); color: #141731; border-color: transparent; box-shadow: 0 4px 14px rgba(245,196,81,.35); }
+.gbtn:focus-visible { outline: 2px solid var(--gold, #f5c451); outline-offset: 2px; }
+.dchip { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; background: rgba(98,182,255,.12); color: #cfe6ff; text-decoration: none; font-size: .85rem; }
+.dchip:hover { background: rgba(98,182,255,.22); }
 </style>

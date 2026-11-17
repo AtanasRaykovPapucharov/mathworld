@@ -16,7 +16,7 @@
         <div v-if="current.dup" class="text-soft q-mt-sm">+2 💎</div>
       </template>
       <q-btn unelevated rounded color="primary" text-color="dark" no-caps class="q-mt-lg" :icon="more ? 'arrow_forward' : current.sci ? 'school' : 'collections_bookmark'"
-        :label="more ? $t('play.nextCard') : current.sci ? $t('sci.toGallery') : $t('play.toAlbum')" @click="close" />
+        :label="more ? $t('play.nextCard') : current.sci ? $t('sci.toGallery') : $t('play.toAlbum')" @click="close(true)" />
       <q-btn v-if="!more" flat rounded no-caps color="grey-4" class="q-mt-xs" :label="$t('ui.close')" @click="close(false)" />
     </div>
   </q-dialog>

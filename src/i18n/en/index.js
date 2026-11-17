@@ -21,6 +21,9 @@ import buy from './buy.js'
 import space from './space.js'
 import map from './map.js'
 import nobel from './nobel.js'
+import chaos from './chaos.js'
+import effects from './effects.js'
+import films from './films.js'
 
 const base = {
   app: {
@@ -488,10 +491,10 @@ export default {
   formulas: shop.formulas,
   settings: extra.settings,
   search: extra.search,
-  curious: { ...curious, chapters: { ...curious.chapters, ...math2.curious, ...junior.curious, ...space.curious }, worlds: { ...curious.worlds, space: space.curiousWorld } },
+  curious: { ...curious, chapters: { ...curious.chapters, ...math2.curious, ...junior.curious, ...space.curious, ...chaos.curious, ...effects.curious }, worlds: { ...curious.worlds, space: space.curiousWorld } },
   avatar,
-  essence: { ...essence, chapters: { ...essence.chapters, ...junior.essence, ...space.essence } },
-  play: { ...play, missions: { ...play.missions, ...junior.missions, ...space.missions }, boss: { ...play.boss, names: { ...play.boss.names, space: space.boss.name }, taunts: { ...play.boss.taunts, space: space.boss.taunt } } },
+  essence: { ...essence, chapters: { ...essence.chapters, ...junior.essence, ...space.essence, ...chaos.essence, ...effects.essence } },
+  play: { ...play, missions: { ...play.missions, ...junior.missions, ...space.missions, ...chaos.missions, ...effects.missions }, boss: { ...play.boss, names: { ...play.boss.names, space: space.boss.name }, taunts: { ...play.boss.taunts, space: space.boss.taunt } } },
   sci,
   journey,
   el,
@@ -499,7 +502,8 @@ export default {
   buy,
   map,
   nobel,
+  films,
   worlds: { ...base.worlds, chemistry: chem.world, advanced: g12.world, space: space.world },
-  chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters, ...junior.chapters, ...space.chapters },
-  sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims, ...g12.sims, ...quantum.sims, ...math2.sims, ...junior.sims, ...space.sims }
+  chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters, ...junior.chapters, ...space.chapters, ...chaos.chapters, ...effects.chapters },
+  sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims, ...g12.sims, ...quantum.sims, ...math2.sims, ...junior.sims, ...space.sims, ...chaos.sims, ...effects.sims }
 }

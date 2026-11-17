@@ -40,7 +40,7 @@ const route = useRoute()
 const { t } = useI18n()
 const j = useJourney()
 
-const PAGES = { lab: ['nav.lab', 'science'], shop: ['nav.shop', 'storefront'], profile: ['nav.profile', 'person'], path: ['nav.path', 'route'], arcade: ['play.arcade.title', 'sports_esports'], album: ['play.album.title', 'collections_bookmark'], scientists: ['sci.nav', 'school'], map: ['map.nav', 'travel_explore'], nobel: ['nobel.nav', 'military_tech'], formulas: ['nav.formulas', 'menu_book'] }
+const PAGES = { lab: ['nav.lab', 'science'], shop: ['nav.shop', 'storefront'], profile: ['nav.profile', 'person'], path: ['nav.path', 'route'], arcade: ['play.arcade.title', 'sports_esports'], album: ['play.album.title', 'collections_bookmark'], scientists: ['sci.nav', 'school'], map: ['map.nav', 'travel_explore'], nobel: ['nobel.nav', 'military_tech'], films: ['films.nav', 'movie'], formulas: ['nav.formulas', 'menu_book'] }
 const show = computed(() => route.name && route.name !== 'cover')
 const world = computed(() => getWorld(route.params.worldId))
 const wColor = computed(() => world.value?.color || '#f5c451')

@@ -141,7 +141,8 @@ const progress = useProgress()
 
 const chapter = computed(() => getChapter(props.worldId, props.chapterId))
 const world = computed(() => chapter.value?.world)
-if (!chapter.value || !progress.isUnlocked(props.worldId, chapter.value.index)) router.replace({ name: 'world', params: { worldId: props.worldId } })
+// мисиите на деня са „пропуск“ — отварят се и когато главата още е заключена
+if (!chapter.value || !(progress.isUnlocked(props.worldId, chapter.value.index) || usePlay().isDaily(props.chapterId))) router.replace({ name: 'world', params: { worldId: props.worldId } })
 else useProfile().visit(props.worldId, props.chapterId)
 
 const STEPS = [
