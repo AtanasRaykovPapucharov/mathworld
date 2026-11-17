@@ -217,8 +217,8 @@ const DOT_LAYOUT = Object.fromEntries(WORLDS.map(w => {
 }))
 const dot = (w, i) => DOT_LAYOUT[w.id][i]
 
-// Връзки от центъра (Физиката) към всеки друг свят, леко извити.
-const hub = WORLDS.find(w => w.id === 'physics')
+// Връзки от центъра (Върхът на Знанието) към всеки друг свят, леко извити.
+const hub = WORLDS.find(w => w.id === 'advanced')
 const links = WORLDS.filter(w => w !== hub).map((w, i) => {
   const x0 = hub.island.x; const y0 = hub.island.y; const x1 = w.island.x; const y1 = w.island.y
   const mx = (x0 + x1) / 2; const my = (y0 + y1) / 2; const nx = -(y1 - y0); const ny = x1 - x0; const L = Math.hypot(nx, ny) || 1

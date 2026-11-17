@@ -122,7 +122,7 @@ export const WORLDS = [
     color: '#62b6ff',
     glow: '#cfe8ff',
     icon: 'bolt',
-    island: { x: 500, y: 345, r: 112, seed: 19 },
+    island: { x: 500, y: 142, r: 110, seed: 19 },
     chapters: [
       ch('lever', 'LeverSim', 'balance', 6),
       ch('archimedes', 'BuoyancySim', 'pool', 7),
@@ -204,7 +204,7 @@ export const WORLDS = [
     color: '#ff7ad9',
     glow: '#ffd0f2',
     icon: 'all_inclusive',
-    island: { x: 500, y: 100, r: 88, seed: 41 },
+    island: { x: 500, y: 380, r: 98, seed: 41 },
     chapters: [
       ch('derivative', 'DerivativeSim', 'show_chart', 12),
       ch('analysis', 'FunctionAnalysisSim', 'insights', 12),
