@@ -20,7 +20,7 @@
           <line x1="0" y1="0" :x2="20 * Math.cos(needle)" :y2="20 * Math.sin(needle)" stroke="#ff6b81" stroke-width="3" class="needle" />
           <circle r="3" fill="#fff" />
         </g>
-        <text :x="probe.x + 34" :y="probe.y - 82" class="val">{{ inside ? nf(p / 1000) + ' kPa' : '—' }}</text>
+        <text :x="probe.x + 34" :y="probe.y - 82" class="val">{{ inside ? nf(p / 1000) + ' kPa' : '-' }}</text>
       </g>
     </svg>
     <template #controls>
@@ -47,7 +47,7 @@ const nf = val => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG
 const svg = ref(null); const drag = useSvgDrag(svg)
 const SURF = 120; const BOT = 380; const PXM = 26
 const LIQ = [{ id: 'water', rho: 1000, color: '#62b6ff' }, { id: 'salt', rho: 1200, color: '#3dd6c6' }, { id: 'oil', rho: 900, color: '#f5c451' }, { id: 'honey', rho: 1400, color: '#ffb86b' }]
-// три съда с различна форма — едно и също ниво
+// три съда с различна форма, едно и също ниво
 const shapes = [
   [[90, 60], [90, BOT], [220, BOT], [220, 60]],
   [[260, 60], [330, BOT], [420, BOT], [490, 60]],

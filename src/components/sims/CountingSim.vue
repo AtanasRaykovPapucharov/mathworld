@@ -48,7 +48,7 @@ const balls = computed(() => LET.slice(0, n.value))
 const fact = m => (m <= 1 ? 1 : m * fact(m - 1))
 const C = (a, b) => fact(a) / (fact(b) * fact(a - b))
 function fix () { if (!rep.value && k.value > n.value) k.value = n.value; drawnNow.value = [] }
-// всички извадки — изброени
+// всички извадки, изброени
 const outcomes = computed(() => {
   const res = []
   const rec = (pre, start) => {

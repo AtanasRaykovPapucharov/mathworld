@@ -6,7 +6,7 @@
       <p class="text-soft" style="max-width:720px">{{ $t('sci.subtitle') }}</p>
 
       <div class="row items-center q-gutter-sm q-mb-md">
-        <q-btn-toggle v-model="filter" unelevated rounded no-caps dense toggle-color="primary" color="grey-10" text-color="grey-4" class="filters"
+        <q-btn-toggle v-model="filter" unelevated rounded no-caps dense toggle-color="primary" toggle-text-color="dark" color="grey-10" text-color="grey-4" class="filters"
           :options="FILTERS.map(f => ({ value: f, label: $t('sci.filters.' + f) }))" />
         <q-input v-model="q" dense outlined rounded clearable :placeholder="$t('sci.search')" class="search">
           <template #prepend><q-icon name="search" /></template>
@@ -74,6 +74,10 @@
             <div class="text-overline text-gold">{{ $t('sci.essence') }}</div>
             <p class="q-mb-none">{{ $t(`sci.people.${cur.id}.essence`) }}</p>
           </div>
+          <div v-if="eventOf(cur)" class="q-mt-md">
+            <q-btn dense unelevated no-caps rounded size="sm" color="grey-9" icon="travel_explore" :label="`${$t('map.onMap')}: ${$t(`map.ev.${eventOf(cur).id}.t`)}`"
+              :to="{ name: 'map', query: { ev: eventOf(cur).id } }" @click="dialog = false" />
+          </div>
           <div v-if="related(cur).length" class="q-mt-md">
             <div class="text-overline text-soft">{{ $t('sci.related') }}</div>
             <div class="row q-gutter-xs">
@@ -91,6 +95,7 @@
 </template>
 
 <script setup>
+import { EVENTS } from 'src/data/events'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -114,12 +119,13 @@ const dialog = ref(false)
 
 const BY_ID = Object.fromEntries(ALL_CHAPTERS.map(c => [c.id, c]))
 const related = s => s.chapters.map(id => BY_ID[id]).filter(Boolean)
+const eventOf = s => EVENTS.find(e => e.sci === s.id)
 const play = usePlay()
 const profile = useProfile()
 const { buyScientist, SCIENTIST_PRICE } = usePurchase()
 const isUnlocked = s => play.sciUnlocked(s.id)
 const unlockedCount = computed(() => play.sciCount)
-const years = s => `${fmtYear(s.born, t('sci.bc'))} – ${fmtYear(s.died, t('sci.bc'))}`
+const years = s => (s.died ? `${fmtYear(s.born, t('sci.bc'))} – ${fmtYear(s.died, t('sci.bc'))}` : `${t('sci.bornIn')} ${fmtYear(s.born, t('sci.bc'))}`)
 const emblem = s => te(`sci.people.${s.id}.emblem`) ? t(`sci.people.${s.id}.emblem`) : s.emblem
 const norm = x => String(x || '').toLocaleLowerCase()
 

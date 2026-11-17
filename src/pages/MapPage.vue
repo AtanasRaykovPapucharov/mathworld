@@ -20,6 +20,9 @@
               <span>{{ $t('map.years') }}</span>
               <b>{{ yearText(range.min) }} – {{ yearText(range.max) }}</b>
             </div>
+            <div class="hist" :title="$t('map.density')" aria-hidden="true">
+              <i v-for="(h, k) in hist" :key="k" :class="{ in: h.in }" :style="{ height: h.v + '%' }" />
+            </div>
             <q-range v-model="range" :min="YEAR_MIN" :max="YEAR_MAX" :step="1" color="primary" :disable="playing" />
             <div class="row q-gutter-sm items-center">
               <q-btn unelevated rounded dense no-caps color="primary" text-color="dark" class="q-px-md" :icon="playing ? 'pause' : 'history'" :label="playing ? $t('map.pause') : $t('map.play')" @click="togglePlay" />
@@ -27,6 +30,7 @@
               <q-space />
               <span class="text-faint" style="font-size:.8rem">{{ $t('map.shown', { n: filtered.length, m: EVENTS.length }) }}</span>
             </div>
+            <q-btn unelevated rounded no-caps color="accent" text-color="dark" icon="travel_explore" class="full-width q-mt-sm" :label="$t('map.quiz.start')" @click="startQuiz" />
           </div>
         </div>
         <q-separator dark />
@@ -48,6 +52,8 @@
         <div v-if="playing || range.max < YEAR_MAX" class="year-badge">{{ yearText(range.max) }}</div>
         <div class="map-tools column q-gutter-xs">
           <q-btn round dense color="dark" text-color="white" icon="zoom_out_map" @click="fitAll"><q-tooltip>{{ $t('map.fit') }}</q-tooltip></q-btn>
+          <q-btn round dense color="dark" text-color="white" icon="casino" :disable="quiz.on || !filtered.length" @click="randomEvent"><q-tooltip>{{ $t('map.random') }}</q-tooltip></q-btn>
+          <q-btn round dense color="accent" text-color="dark" icon="travel_explore" :disable="quiz.on" @click="startQuiz"><q-tooltip>{{ $t('map.quiz.name') }}</q-tooltip></q-btn>
           <q-btn round dense :color="tiles !== 'offline' ? 'primary' : 'dark'" :text-color="tiles !== 'offline' ? 'dark' : 'white'" icon="layers">
             <q-tooltip>{{ $t('map.layers') }}</q-tooltip>
             <q-menu anchor="bottom right" self="top right" class="bg-dark">
@@ -63,7 +69,7 @@
         </div>
         <!-- карта на събитието -->
         <transition name="fade-up">
-          <div v-if="sel" class="detail glass" :style="{ '--c': FIELD_COLORS[sel.f] }">
+          <div v-if="sel && !quiz.on" class="detail glass" :style="{ '--c': FIELD_COLORS[sel.f] }">
             <q-btn flat round dense icon="close" class="close" @click="sel = null" />
             <div class="row items-center q-gutter-sm no-wrap">
               <span class="dot big" :style="{ background: FIELD_COLORS[sel.f] }"><q-icon :name="FIELD_ICONS[sel.f]" size="20px" /></span>
@@ -75,6 +81,8 @@
             </div>
             <p class="q-mt-sm q-mb-sm">{{ $t(`map.ev.${sel.id}.d`) }}</p>
             <div class="row items-center q-gutter-sm">
+              <q-btn flat round dense icon="chevron_left" :disable="selIdx <= 0" @click="stepSel(-1)"><q-tooltip>{{ $t('map.prev') }}</q-tooltip></q-btn>
+              <q-btn flat round dense icon="chevron_right" :disable="selIdx < 0 || selIdx >= filtered.length - 1" @click="stepSel(1)"><q-tooltip>{{ $t('map.next') }}</q-tooltip></q-btn>
               <router-link v-if="selSci" :to="{ name: 'scientists', query: { id: selSci.id } }" class="sci-chip">
                 <ScientistPortrait :s="selSci" :size="30" :locked="!play.sciUnlocked(selSci.id)" />
                 <span>{{ $t(`sci.people.${selSci.id}.name`) }}<span v-if="!play.sciUnlocked(selSci.id)" class="text-faint"> · {{ $t('map.locked') }}</span></span>
@@ -84,10 +92,38 @@
             </div>
           </div>
         </transition>
+        <!-- игра „Къде се е случило?“ -->
+        <div v-if="quiz.on" ref="quizEl" class="detail quizcard glass" :style="{ '--c': quiz.done ? '#f5c451' : FIELD_COLORS[quiz.ev.f] }">
+          <q-btn flat round dense icon="close" class="close" @click="exitQuiz"><q-tooltip>{{ $t('map.quiz.exit') }}</q-tooltip></q-btn>
+          <template v-if="!quiz.done">
+            <div class="text-overline" :style="{ color: FIELD_COLORS[quiz.ev.f] }">{{ $t('map.quiz.round', { n: quiz.round + 1, m: ROUNDS }) }} · {{ $t('map.fields.' + quiz.ev.f) }} · {{ yearText(quiz.ev.y) }}</div>
+            <div class="d-t">{{ $t(`map.ev.${quiz.ev.id}.t`) }}</div>
+            <p class="q-mt-xs q-mb-sm">{{ hidePlace($t(`map.ev.${quiz.ev.id}.d`)) }}</p>
+            <div v-if="quiz.dist === null" class="hintline"><q-icon name="touch_app" class="q-mr-xs" />{{ $t('map.quiz.click') }}</div>
+            <div v-else>
+              <div class="res-place"><q-icon name="place" color="primary" /><b>{{ $t(`map.ev.${quiz.ev.id}.p`) }}</b> <span class="text-soft">· {{ $t('map.quiz.km', { d: nfInt(quiz.dist) }) }}</span></div>
+              <div class="row items-center justify-between no-wrap q-mt-xs">
+              <div class="pts">{{ $t('map.quiz.pts', { n: quiz.last }) }}</div>
+              <q-btn unelevated rounded no-caps color="primary" text-color="dark" icon-right="arrow_forward" :label="quiz.round + 1 < ROUNDS ? $t('map.quiz.next') : $t('map.quiz.finish')" @click="nextQuiz" />
+              </div>
+            </div>
+            <div class="qbar q-mt-sm"><i v-for="k in ROUNDS" :key="k" :class="{ done: k - 1 < quiz.round || (k - 1 === quiz.round && quiz.dist !== null) }" /></div>
+          </template>
+          <template v-else>
+            <div class="text-overline text-gold">{{ $t('map.quiz.name') }}</div>
+            <div class="d-t">{{ quiz.total >= 400 ? $t('map.quiz.great') : quiz.total >= 250 ? $t('map.quiz.good') : $t('map.quiz.ok') }}</div>
+            <p class="q-mt-xs q-mb-xs">{{ $t('map.quiz.total', { n: quiz.total, m: ROUNDS * 100 }) }} · <span class="text-gold">{{ $t('map.quiz.reward', { n: quiz.reward }) }}</span></p>
+            <div class="text-faint q-mb-sm" style="font-size:.85rem">{{ $t('map.quiz.best', { n: play.arcade.geo || 0 }) }}</div>
+            <div class="row q-gutter-sm">
+              <q-btn unelevated rounded no-caps color="primary" text-color="dark" icon="replay" :label="$t('map.quiz.again')" @click="startQuiz" />
+              <q-btn outline rounded no-caps color="grey-4" icon="map" :label="$t('map.quiz.exit')" @click="exitQuiz" />
+            </div>
+          </template>
+        </div>
       </section>
     </div>
     <!-- превключвател на телефон -->
-    <div class="mobile-tabs lt-md">
+    <div v-if="!quiz.on" class="mobile-tabs lt-md">
       <q-btn-toggle v-model="mobileTab" unelevated rounded no-caps toggle-color="primary" toggle-text-color="dark" color="dark" text-color="grey-4"
         :options="[{ value: 'map', label: $t('map.mapTab'), icon: 'map' }, { value: 'list', label: $t('map.list'), icon: 'list' }]" />
     </div>
@@ -96,6 +132,8 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
+import { loadLeaflet } from 'src/composables/leaflet'
 import { useI18n } from 'vue-i18n'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
@@ -107,13 +145,14 @@ import ScientistPortrait from 'components/play/ScientistPortrait.vue'
 import { sfx } from 'src/composables/sound'
 
 const { t, locale } = useI18n()
+const route = useRoute()
 const play = usePlay()
-const mapEl = ref(null); const listEl = ref(null)
+const mapEl = ref(null); const listEl = ref(null); const quizEl = ref(null)
 const q = ref('')
-const on = reactive({ math: true, phys: true, chem: true, astro: true })
+const on = reactive(Object.fromEntries(FIELDS.map(f => [f, true])))
 const range = ref({ min: YEAR_MIN, max: YEAR_MAX })
 const sel = ref(null)
-// изглед: вградена карта (без интернет) или плочки от OpenStreetMap (без ключ) — тъмни или светли
+// изглед: вградена карта (без интернет) или плочки от OpenStreetMap (без ключ) тъмни или светли
 const STYLES = ['dark', 'light', 'offline']
 const tiles = ref(STYLES.includes(localStorage.getItem('atlas.map.style')) ? localStorage.getItem('atlas.map.style') : 'dark')
 let autoFallback = false // временното минаване на вградената карта (без интернет) не се запомня
@@ -154,16 +193,24 @@ function clusterIcon (c) {
   const size = n < 5 ? 36 : n < 15 ? 44 : 54
   return L.divIcon({ className: 'ev-cluster', html: `<span style="background:conic-gradient(${stops});width:${size}px;height:${size}px"><b>${n}</b></span>`, iconSize: [size, size] })
 }
+let alive = true
 async function initMap () {
-  const LNS = await import('leaflet')
-  L = { ...LNS } // markercluster разширява глобалния обект L
-  window.L = L
-  await import('leaflet.markercluster')
+  L = await loadLeaflet()
+  if (!alive || !mapEl.value) return
+  markers.clear(); prevMarker = null
   map = L.map(mapEl.value, { worldCopyJump: true, minZoom: 2, maxZoom: 12, zoomControl: true, attributionControl: true }).setView([35, 15], 2)
   map.attributionControl.setPrefix('Leaflet')
   // континентите са вградени (работят и без интернет)
   const [{ feature }, topo] = await Promise.all([import('topojson-client'), import('world-atlas/countries-110m.json')])
+  if (!alive || !map) return
   const geo = feature(topo.default || topo, (topo.default || topo).objects.countries)
+  // полигони, които пресичат 180-ия меридиан (Чукотка, Фиджи), иначе се чертаят като ивици през цялата карта
+  const fixRing = ring => { for (let i = 1; i < ring.length; i++) if (Math.abs(ring[i][0] - ring[i - 1][0]) > 180) return ring.map(([x, y]) => [x < 0 ? x + 360 : x, y]); return ring }
+  geo.features.forEach(f => {
+    const g = f.geometry; if (!g || f.id === '010') return // Антарктида обикаля полюса и е наред
+    if (g.type === 'Polygon') g.coordinates = g.coordinates.map(fixRing)
+    else if (g.type === 'MultiPolygon') g.coordinates = g.coordinates.map(pl => pl.map(fixRing))
+  })
   land = L.geoJSON(geo, { style: landStyle, interactive: false, attribution: 'Natural Earth' }).addTo(map)
   setTiles()
   cluster = L.markerClusterGroup({ iconCreateFunction: clusterIcon, showCoverageOnHover: false, maxClusterRadius: 46, spiderfyOnMaxZoom: true })
@@ -174,21 +221,27 @@ async function initMap () {
     markers.set(ev.id, m)
   })
   map.addLayer(cluster)
+  quizLayer = L.layerGroup().addTo(map)
+  map.on('click', onMapClick)
   refresh()
   fitAll()
+  // дълбоки връзки: /map?ev=<id> отваря събитие, /map?quiz=1 пуска играта
+  const ev = EVENTS.find(x => x.id === route.query.ev)
+  if (ev) nextTick(() => select(ev, true))
+  else if (route.query.quiz) startQuiz()
 }
 const landStyle = () => ({ color: 'rgba(245,196,81,.28)', weight: 0.7, fillColor: '#232857', fillOpacity: tiles.value !== 'offline' ? 0.0 : 0.9 })
 function setTiles () {
   if (!map) return
   if (tileLayer) { map.removeLayer(tileLayer); tileLayer = null }
   if (tiles.value !== 'offline') {
-    // стандартните плочки на OpenStreetMap — не искат ключ; тъмният вид е CSS филтър върху тях
+    // стандартните плочки на OpenStreetMap, не искат ключ; тъмният вид е CSS филтър върху тях
     tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, className: tiles.value === 'dark' ? 'osm-dark' : 'osm-light',
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map)
     tileLayer.bringToBack()
-    // без интернет плочките не идват — тогава автоматично минаваме на вградената карта
+    // без интернет плочките не идват, тогава автоматично минаваме на вградената карта
     let loaded = false; let fails = 0
     tileLayer.on('tileload', () => { loaded = true })
     tileLayer.on('tileerror', () => { fails++; if (!loaded && fails >= 4 && tiles.value !== 'offline') { autoFallback = true; tiles.value = 'offline' } })
@@ -207,6 +260,82 @@ function fitAll () {
   if (!map || !filtered.value.length) return
   map.fitBounds(L.latLngBounds(filtered.value.map(ev => [ev.lat, ev.lng])), { padding: [40, 40], maxZoom: 5 })
 }
+const selIdx = computed(() => (sel.value ? filtered.value.findIndex(e => e.id === sel.value.id) : -1))
+function stepSel (d) { const e = filtered.value[selIdx.value + d]; if (e) select(e, true) }
+function randomEvent () { const list = filtered.value; if (list.length) select(list[Math.floor(Math.random() * list.length)], true) }
+function onKey (e) {
+  if (quiz.on || !sel.value || /input|textarea/i.test(e.target?.tagName || '')) return
+  if (e.key === 'ArrowRight') stepSel(1)
+  else if (e.key === 'ArrowLeft') stepSel(-1)
+  else if (e.key === 'Escape') sel.value = null
+}
+// плътност на откритията по години (без филтъра за години, за да се вижда къде е избраният отрязък)
+const BINS = 48
+const hist = computed(() => {
+  void locale.value
+  const c = Array(BINS).fill(0); const w = (YEAR_MAX - YEAR_MIN) / BINS
+  SORTED.forEach(ev => { if (on[ev.f] && matches(ev)) c[Math.min(BINS - 1, Math.floor((ev.y - YEAR_MIN) / w))]++ })
+  const mx = Math.max(1, ...c)
+  return c.map((v, k) => ({ v: v ? 12 + (v / mx) * 88 : 0, in: YEAR_MIN + (k + 1) * w > range.value.min && YEAR_MIN + k * w <= range.value.max }))
+})
+
+// ── игра „Къде се е случило?“ ──
+const ROUNDS = 5
+let quizLayer = null
+const quiz = reactive({ on: false, done: false, round: 0, pool: [], ev: null, dist: null, last: 0, total: 0, reward: 0 })
+const nfInt = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG').format(Math.round(v))
+// мястото не се издава в описанието
+const hidePlace = d => { const p = t(`map.ev.${quiz.ev.id}.p`).split(',')[0].trim(); return p.length > 2 ? d.split(p).join('…') : d }
+function haversine (a, b) {
+  const R = 6371; const r = x => (x * Math.PI) / 180
+  const dLat = r(b.lat - a.lat); const dLng = r(b.lng - a.lng)
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)))
+}
+function startQuiz () {
+  if (!map) return
+  playing.value = false; sel.value = null; mobileTab.value = 'map'
+  if (prevMarker) { prevMarker.m.setIcon(iconFor(prevMarker.ev, false)); prevMarker = null }
+  const pool = [...EVENTS].sort(() => Math.random() - 0.5).slice(0, ROUNDS)
+  Object.assign(quiz, { on: true, done: false, round: 0, pool, ev: pool[0], dist: null, last: 0, total: 0, reward: 0 })
+  if (map.hasLayer(cluster)) map.removeLayer(cluster)
+  quizLayer.clearLayers()
+  map.flyTo([30, 15], 2, { duration: 0.6 })
+  mapEl.value?.classList.add('quiz-cursor')
+  sfx('whoosh')
+}
+function onMapClick (e) {
+  if (!quiz.on || quiz.done || quiz.dist !== null) return
+  const g = e.latlng.wrap(); const ev = quiz.ev
+  const d = haversine({ lat: g.lat, lng: g.lng }, { lat: ev.lat, lng: ev.lng })
+  quiz.dist = d; quiz.last = Math.round(100 * Math.exp(-d / 2500)); quiz.total += quiz.last
+  sfx(quiz.last >= 70 ? 'success' : quiz.last >= 30 ? 'ding' : 'error')
+  const guess = L.marker([g.lat, g.lng], { icon: L.divIcon({ className: 'ev-icon', html: '<span class="ev-guess">?</span>', iconSize: [26, 26], iconAnchor: [13, 13] }), interactive: false })
+  const real = L.marker([ev.lat, ev.lng], { icon: iconFor(ev, true), interactive: false })
+  const line = L.polyline([[g.lat, g.lng], [ev.lat, ev.lng]], { color: '#ffe7a3', weight: 2, dashArray: '6 8', interactive: false })
+  quizLayer.addLayer(line); quizLayer.addLayer(guess); quizLayer.addLayer(real)
+  // картата на играта стои отдолу: двете точки се показват над нея
+  nextTick(() => {
+    const h = (quizEl.value?.offsetHeight || 160) + 30
+    map.flyToBounds(L.latLngBounds([[g.lat, g.lng], [ev.lat, ev.lng]]), { paddingTopLeft: [50, 60], paddingBottomRight: [60, h], maxZoom: 6, duration: 0.7 })
+  })
+}
+function nextQuiz () {
+  if (quiz.round + 1 >= ROUNDS) {
+    quiz.done = true; quiz.reward = Math.round(quiz.total / 25)
+    play.arcadeScore('geo', quiz.total, quiz.reward); sfx('win')
+    return
+  }
+  quiz.round++; quiz.ev = quiz.pool[quiz.round]; quiz.dist = null
+  quizLayer.clearLayers(); map.flyTo([30, 15], 2, { duration: 0.6 })
+}
+function exitQuiz () {
+  quiz.on = false; quizLayer?.clearLayers()
+  mapEl.value?.classList.remove('quiz-cursor')
+  if (map && !map.hasLayer(cluster)) map.addLayer(cluster)
+  fitAll()
+}
+
 let prevMarker = null
 function select (ev, fly) {
   sel.value = ev; sfx('pop')
@@ -242,8 +371,8 @@ function togglePlay () {
 function resetRange () { playing.value = false; range.value = { min: YEAR_MIN, max: YEAR_MAX } }
 watch(mobileTab, v => { if (v === 'map') nextTick(() => map?.invalidateSize()) })
 
-onMounted(initMap)
-onBeforeUnmount(() => { cancelAnimationFrame(raf); map?.remove(); map = null })
+onMounted(() => { initMap(); window.addEventListener('keydown', onKey) })
+onBeforeUnmount(() => { alive = false; cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); map?.remove(); map = null; cluster = null; quizLayer = null; markers.clear() })
 </script>
 
 <style scoped>
@@ -258,6 +387,19 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); map?.remove(); map = null })
 .fchip.off { opacity: .35; filter: grayscale(.6); }
 .yrs { font-size: .85rem; color: var(--ink-soft); }
 .yrs b { color: var(--gold-hi); }
+.hist { display: flex; align-items: flex-end; gap: 1px; height: 26px; margin: 6px 6px -4px; }
+.hist i { flex: 1; min-height: 0; border-radius: 2px 2px 0 0; background: rgba(169,166,214,.28); transition: background .2s; }
+.hist i.in { background: color-mix(in srgb, var(--gold) 75%, transparent); }
+.hintline { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: rgba(245,196,81,.12); color: var(--gold-hi); font-weight: 700; font-size: .9rem; animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { background: rgba(245,196,81,.24); } }
+.res-place { font-size: .92rem; line-height: 1.35; }
+.quizcard p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.pts { font-weight: 900; font-size: 1.15rem; color: var(--gold-hi); }
+.qbar { display: flex; gap: 4px; }
+.qbar i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.12); }
+.qbar i.done { background: var(--c); }
+.lmap.quiz-cursor { cursor: crosshair; }
+.lmap.quiz-cursor :deep(.leaflet-grab) { cursor: crosshair; }
 .list { overflow-y: auto; padding: 6px; }
 .item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 7px 8px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; cursor: pointer; transition: background .15s; }
 .item:hover { background: rgba(255,255,255,.05); }
@@ -288,10 +430,11 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); map?.remove(); map = null })
 </style>
 
 <style>
-/* Leaflet рисува извън компонента — затова тези стилове са глобални */
+/* Leaflet рисува извън компонента, затова тези стилове са глобални */
 .ev-icon { background: none; border: 0; }
 .ev-pin { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--c); color: #141731; border: 2px solid #141731; box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent), 0 4px 10px rgba(0,0,0,.5); transition: transform .2s; }
 .ev-pin .material-icons { font-size: 17px; }
+.ev-guess { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: #141731; font-weight: 900; font-family: 'Nunito', sans-serif; border: 2px solid #141731; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
 .ev-pin:hover, .ev-pin.on { transform: scale(1.25); }
 .ev-pin.on { box-shadow: 0 0 0 4px #fff, 0 0 18px var(--c); }
 .ev-cluster { background: none; border: 0; }

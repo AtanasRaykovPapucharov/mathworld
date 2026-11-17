@@ -13,7 +13,7 @@
         <path v-for="(s, i) in segments" :key="'s' + i" :d="s.d" fill="none" :stroke="s.up ? '#5be39b' : '#ff6b81'" stroke-width="4" />
         <g v-for="(p, i) in points" :key="'p' + i">
           <circle :cx="X(p.x)" :cy="Y(p.y)" :r="p.t === 'zero' ? 5 : 8" :fill="COL[p.t]" stroke="#fff" stroke-width="2" />
-          <text v-if="p.t !== 'zero'" :x="X(p.x)" :y="Y(p.y) + (p.t === 'min' ? 26 : -14)" text-anchor="middle" class="tk" :style="{ fill: COL[p.t] }">{{ $t('sims.fanal.' + p.t) }}</text>
+          <text v-if="p.t !== 'zero'" :x="X(p.x)" :y="Y(p.y) + (p.t === 'min' ? 26 : -14)" text-anchor="middle" class="tk halo" :style="{ fill: COL[p.t] }">{{ $t('sims.fanal.' + p.t) }}</text>
         </g>
       </g>
       <text x="20" y="28" class="lbl" style="fill:#f5c451">f(x) = {{ fStr }}</text>
@@ -75,7 +75,7 @@ const points = computed(() => {
     if (l > 0 && r < 0) out.push({ x, y: f(x), t: 'max' }); else if (l < 0 && r > 0) out.push({ x, y: f(x), t: 'min' })
   }
   if (Math.abs(co.a) > 1e-9) { const xi = -co.b / (3 * co.a); out.push({ x: xi, y: f(xi), t: 'infl' }) }
-  // нули на f — сканиране със смяна на знака
+  // нули на f, сканиране със смяна на знака
   for (let i = 0; i < 480; i++) { const x1 = -12 + i * 0.05; const x2 = x1 + 0.05; if (f(x1) === 0 || f(x1) * f(x2) < 0) { let lo = x1; let hi = x2; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m } out.push({ x: (lo + hi) / 2, y: 0, t: 'zero' }) } }
   return out
 })

@@ -21,7 +21,7 @@
     <template #controls>
       <div class="row justify-center q-gutter-md q-mb-md">
         <div class="readout formula" style="font-size:1.15rem">F = k · |q₁ · q₂| / r² = {{ nf(F) }} N</div>
-        <div class="readout">{{ q1 * q2 === 0 ? '—' : attract ? $t('sims.coulomb.attract') : $t('sims.coulomb.repel') }}</div>
+        <div class="readout">{{ q1 * q2 === 0 ? '-' : attract ? $t('sims.coulomb.attract') : $t('sims.coulomb.repel') }}</div>
       </div>
       <div class="sim-controls">
         <div class="ctl"><div class="ctl-label">q₁ <b>{{ q1 }} μC</b></div><q-slider v-model="q1" :min="-5" :max="5" markers color="negative" /></div>
@@ -66,6 +66,6 @@ function reset () { q1.value = 3; q2.value = -2; x1.value = 260; x2.value = 500;
 </script>
 
 <style scoped>
-.q { font-size: 20px; font-weight: 800; fill: #fff; pointer-events: none; }
+.q { font-size: 20px; font-weight: 800; fill: #141731; pointer-events: none; }
 .lbl { font-size: 14px; font-weight: 800; fill: #f5c451; }
 </style>

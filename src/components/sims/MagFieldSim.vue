@@ -85,7 +85,7 @@ import SimFrame from 'components/ui/SimFrame.vue'
 import { useReport } from 'src/composables/report'
 
 // Магнитна индукция B. Прав проводник: B = μ₀I/(2πr), линиите са окръжности (правило на дясната ръка).
-// Соленоид (разрез): сбор от полетата на навивките — вътре почти еднородно, B ≈ μ₀·N·I/ℓ.
+// Соленоид (разрез): сбор от полетата на навивките, вътре почти еднородно, B ≈ μ₀·N·I/ℓ.
 // Сила на Ампер: F = B·I·ℓ върху проводник в магнитно поле. Мащаб: 1 px = 1 mm.
 const { locale } = useI18n()
 const mode = ref('wire'); const I = ref(8); const earth = ref(true); const nTurns = ref(8); const Bm = ref(0.1)
@@ -96,19 +96,19 @@ const fmtB = b => (b >= 1e-3 ? fmt(b * 1000) + ' mT' : fmt(b * 1e6) + ' μT')
 const cross = (x, y) => `M${x - 4} ${y - 4} L${x + 4} ${y + 4} M${x + 4} ${y - 4} L${x - 4} ${y + 4}`
 const turns = computed(() => Array.from({ length: nTurns.value }, (_, i) => CX - SL / 2 + 10 + (i * (SL - 20)) / Math.max(1, nTurns.value - 1)))
 
-// поле на безкраен проводник в равнината (ток I към нас > 0): B = μ₀I/(2πr), посока — обратно на часовника
+// поле на безкраен проводник в равнината (ток I към нас > 0): B = μ₀I/(2πr), посока, обратно на часовника
 function wireB (px, py, wx, wy, cur) {
   const dx = (px - wx) / 1000; const dy = (py - wy) / 1000; const r2 = dx * dx + dy * dy; if (r2 < 1e-6) return [0, 0]
   const k = (MU * cur) / (2 * Math.PI * r2)
   return [k * dy, -k * dx] // в екранни координати (y надолу): обратно на часовника за ток към нас
 }
-// за соленоида всяка навивка се вижда като два проводника: горе ток към нас, долу — от нас.
+// за соленоида всяка навивка се вижда като два проводника: горе ток към нас, долу, от нас.
 // 2D сечението е безкрайно дълго в дълбочина, затова умножаваме, за да отговаря вътре на μ₀·N·I/ℓ.
 function field (px, py) {
   let bx = 0; let by = 0
   if (mode.value === 'wire') [bx, by] = wireB(px, py, CX, CY, I.value)
   else {
-    const scale = 0.5 // 2D „соленоид“ от двойки проводници дава вътре μ₀·n·I — същата формула
+    const scale = 0.5 // 2D „соленоид“ от двойки проводници дава вътре μ₀·n·I, същата формула
     for (const tx of turns.value) {
       const a = wireB(px, py, tx, CY - 52, I.value * scale * 2); const b = wireB(px, py, tx, CY + 52, -I.value * scale * 2)
       bx += a[0] + b[0]; by += a[1] + b[1]

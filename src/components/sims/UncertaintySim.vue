@@ -3,7 +3,7 @@
     <svg viewBox="0 0 760 420" class="sim-svg">
       <g transform="translate(20, 15)">
         <rect width="720" height="200" rx="10" fill="#1b1f3f" stroke="#3a3f73" />
-        <text x="12" y="22" class="gt" style="fill:#62b6ff">{{ $t('sims.uncert.position') }} — ψ(x)</text>
+        <text x="12" y="22" class="gt" style="fill:#62b6ff">{{ $t('sims.uncert.position') }}, ψ(x)</text>
         <line x1="10" y1="110" x2="710" y2="110" stroke="#a9a6d6" stroke-opacity=".3" />
         <path :d="envX" fill="#62b6ff" fill-opacity=".15" />
         <polyline :points="waveX" fill="none" stroke="#62b6ff" stroke-width="2.5" />
@@ -12,7 +12,7 @@
       </g>
       <g transform="translate(20, 225)">
         <rect width="720" height="180" rx="10" fill="#1b1f3f" stroke="#3a3f73" />
-        <text x="12" y="22" class="gt" style="fill:#5be39b">{{ $t('sims.uncert.momentum') }} — |φ(p)|²</text>
+        <text x="12" y="22" class="gt" style="fill:#5be39b">{{ $t('sims.uncert.momentum') }}: |φ(p)|²</text>
         <line x1="10" y1="160" x2="710" y2="160" stroke="#a9a6d6" stroke-opacity=".3" />
         <path :d="envP" fill="#5be39b" fill-opacity=".3" stroke="#5be39b" stroke-width="2.5" />
         <line :x1="pc - sp * PP" y1="170" :x2="pc + sp * PP" y2="170" stroke="#f5c451" stroke-width="3" />

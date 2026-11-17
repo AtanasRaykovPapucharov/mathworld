@@ -39,7 +39,7 @@ import { ref, computed, onMounted } from 'vue'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { useReport } from 'src/composables/report'
 
-// Логистично отображение — най-простият пример как от едно правило се ражда хаос.
+// Логистично отображение, най-простият пример как от едно правило се ражда хаос.
 const RMIN = 2.5; const RMAX = 4
 const r = ref(2.8); const x0 = ref(0.2); const twin = ref(false)
 const cv = ref(null)

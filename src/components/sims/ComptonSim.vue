@@ -77,4 +77,4 @@ onMounted(() => { raf = requestAnimationFrame(loop) })
 onBeforeUnmount(() => cancelAnimationFrame(raf))
 </script>
 
-<style scoped>.lbl { font-size: 17px; font-weight: 800; font-style: italic; } .tk { font-size: 13px; fill: #c9c6ee; font-weight: 700; } .em { font-size: 13px; font-weight: 900; fill: #fff; pointer-events: none; }</style>
+<style scoped>.lbl { font-size: 17px; font-weight: 800; font-style: italic; } .tk { font-size: 13px; fill: #c9c6ee; font-weight: 700; } .em { font-size: 13px; font-weight: 900; fill: #141731; pointer-events: none; }</style>

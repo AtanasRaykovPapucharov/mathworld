@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useProfile } from 'stores/profile'
 import { avatarSrc } from './avatar'
 
-/* Аватарът на играча като кръгла картинка — сглобеното лице, качената
+/* Аватарът на играча като кръгла картинка, сглобеното лице, качената
    снимка или (по подразбиране) лице, генерирано от името. */
 const props = defineProps({
   avatar: { type: Object, default: undefined }, // чернова за преглед вместо записания

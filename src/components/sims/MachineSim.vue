@@ -71,7 +71,7 @@ function move (e) {
   rebuild()
 }
 function up () { dragOff = null }
-// ъгълът се пази в цели градуси — иначе натрупаната грешка от π/12 променя (хаотичната) физика
+// ъгълът се пази в цели градуси, иначе натрупаната грешка от π/12 променя (хаотичната) физика
 function rotate (dir) { if (sel.value < 0) return; const t = tools[sel.value]; t.deg = (t.deg || 0) + dir * 15; t.a = (t.deg * Math.PI) / 180; rebuild() }
 function wheel (e) { if (state.value === 'edit' && sel.value >= 0) rotate(e.deltaY > 0 ? 1 : -1) }
 

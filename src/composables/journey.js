@@ -1,13 +1,13 @@
 // Пътеводител: един източник на истина за „откъде идваш, къде си, накъде отиваш“.
 // Голямото пътешествие минава през световете в реда на PLAYABLE_WORLDS,
-// а във всеки свят — през главите в техния ред (той е и редът на историята).
+// а във всеки свят, през главите в техния ред (той е и редът на историята).
 import { computed, reactive } from 'vue'
 import { PLAYABLE_WORLDS, ALL_CHAPTERS, getWorld } from 'src/data/worlds'
 import { useProgress } from 'stores/progress'
 import { useProfile } from 'stores/profile'
 import { usePlay } from 'stores/play'
 
-// Текущата стъпка в главата (История → Изследвай → Изпитание → Кристал) — споделя се с лентата горе.
+// Текущата стъпка в главата (История → Изследвай → Изпитание → Кристал) споделя се с лентата горе.
 export const live = reactive({ chapterId: null, stage: null, step: 0 })
 export const STEP_IDS = ['story', 'explore', 'challenge', 'done']
 
@@ -53,7 +53,7 @@ export function useJourney () {
     if (!play.bosses[worldId]) return { kind: 'boss', worldId }
     return afterBoss(worldId)
   }
-  /** След Пазителя на света — към следващия недовършен свят. */
+  /** След Пазителя на света, към следващия недовършен свят. */
   const afterBoss = worldId => {
     for (let w = nextWorld(worldId); w; w = nextWorld(w.id)) if (!worldComplete(w.id)) return { kind: 'world', worldId: w.id, chapter: frontier(w.id) }
     const any = PLAYABLE_WORLDS.find(w => !worldComplete(w.id))

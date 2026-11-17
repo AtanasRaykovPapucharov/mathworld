@@ -38,7 +38,7 @@
                 <p v-for="(p, i) in paras" :key="i" class="para" :style="{ animationDelay: i * 0.35 + 's' }">{{ p }}</p>
               </div>
             </div>
-            <!-- „Ти как мислиш?“ — малко предсказание преди лабораторията -->
+            <!-- „Ти как мислиш?“ малко предсказание преди лабораторията -->
             <div class="think q-mt-lg">
               <div class="row items-center no-wrap q-mb-xs">
                 <span class="think-ico" aria-hidden="true">🤔</span>
@@ -168,7 +168,7 @@ const progress = useProgress()
 
 const chapter = computed(() => getChapter(props.worldId, props.chapterId))
 const world = computed(() => chapter.value?.world)
-// мисиите на деня са „пропуск“ — отварят се и когато главата още е заключена
+// мисиите на деня са „пропуск“ отварят се и когато главата още е заключена
 if (!chapter.value || !(progress.isUnlocked(props.worldId, chapter.value.index) || usePlay().isDaily(props.chapterId))) router.replace({ name: 'world', params: { worldId: props.worldId } })
 else useProfile().visit(props.worldId, props.chapterId)
 
@@ -183,8 +183,8 @@ const maxStep = ref(0)
 const choice = ref(null)
 const showOther = ref(false)
 function pick (opt) { if (choice.value !== opt) { choice.value = opt; showOther.value = false; sfx('pop') } }
-// Ако отговорът на героя започва с „Точно!“, „Браво“… — значи си познал. Проверяваме българския текст
-// (той е един и същ по смисъл на двата езика); когато не е ясно, не показваме нищо — никога „грешно“.
+// Ако отговорът на героя започва с „Точно!“, „Браво“… значи си познал. Проверяваме българския текст
+// (той е един и същ по смисъл на двата езика); когато не е ясно, не показваме нищо, никога „грешно“.
 const PRAISE = /^[„"“]?\s*(Точно|Правилно|Браво|Именно|Позна|Вярно|Чудесно|Отлично|Абсолютно|Прав си|Права си)/
 // какво се чете на глас: историята и въпросът с двата отговора
 const storyToRead = computed(() => [...paras.value, t('chapter.think'), `${t('chapter.letterA')}: ${t(`chapters.${props.chapterId}.choice.a`)}`, `${t('chapter.letterB')}: ${t(`chapters.${props.chapterId}.choice.b`)}`])

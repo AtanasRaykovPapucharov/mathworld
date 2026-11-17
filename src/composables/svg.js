@@ -27,7 +27,7 @@ export function useSvgDrag (svgRef) {
 
 const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
-/** Плавно „догонване“ на числова стойност — за анимирани преходи при плъзгачи. */
+/** Плавно „догонване“ на числова стойност, за анимирани преходи при плъзгачи. */
 export function useTween (source, ms = 450) {
   const out = ref(source())
   let raf = 0
@@ -60,7 +60,7 @@ export function animate (ms, onFrame, ease = easeInOut) {
 
 export const sleep = ms => new Promise(r => setTimeout(r, ms))
 
-/** Гладка затворена „клякса“ — за острови и хълмове на картите (детерминирана по seed). */
+/** Гладка затворена „клякса“ за острови и хълмове на картите (детерминирана по seed). */
 export function blobPath (cx, cy, r, seed = 1, n = 9, jitter = 0.22, squash = 0.72) {
   let s = seed * 9301 + 49297
   const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280 }

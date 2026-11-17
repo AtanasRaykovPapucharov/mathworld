@@ -89,7 +89,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 </script>
 
 <style scoped>
-.m { font-size: 13px; font-weight: 800; fill: #fff; }
+.m { font-size: 13px; font-weight: 800; fill: #141731; }
 .v { font-size: 13px; font-weight: 800; }
 .hdr { font-size: 15px; font-weight: 800; }
 .ax { font-size: 13px; fill: #a9a6d6; }

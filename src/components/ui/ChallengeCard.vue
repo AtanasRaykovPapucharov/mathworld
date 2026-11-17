@@ -10,7 +10,7 @@
       </q-btn>
       <!-- помагала от Магазина -->
       <q-btn v-for="tool in tools" :key="tool.id" flat round dense :icon="tool.icon" :color="tool.on ? 'primary' : 'grey-5'" @click="tool.toggle">
-        <q-tooltip>{{ $t(`shop.items.${tool.id}.name`) }} — {{ $t(`shop.items.${tool.id}.desc`) }}</q-tooltip>
+        <q-tooltip>{{ $t(`shop.items.${tool.id}.name`) }}: {{ $t(`shop.items.${tool.id}.desc`) }}</q-tooltip>
       </q-btn>
       <q-btn v-if="challenge && !solved && !showSolution && profile.has('joker')" flat rounded dense no-caps icon="style" color="pink-3" :label="'× ' + profile.owned.joker" @click="joker">
         <q-tooltip>{{ $t('shop.useJoker') }}</q-tooltip>
@@ -118,7 +118,7 @@ const feedback = ref(null)
 const solved = ref(false)
 const shaking = ref(false)
 const showSolution = ref(false)
-// помагала: линийка — подсказка, транспортир — формула, колба — решението без отговора, микроскоп — колко си близо
+// помагала: линийка, подсказка, транспортир, формула, колба, решението без отговора, микроскоп, колко си близо
 const showHint = ref(false); const showFormula = ref(false); const showStep = ref(false); const closeness = ref('')
 const tools = computed(() => {
   if (!challenge.value) return []

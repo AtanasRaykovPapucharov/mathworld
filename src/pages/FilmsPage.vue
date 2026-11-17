@@ -6,7 +6,7 @@
       <p class="text-soft" style="max-width:760px">{{ $t('films.subtitle') }}</p>
 
       <div class="row items-center q-gutter-sm q-mb-md">
-        <q-btn-toggle v-model="filter" unelevated rounded no-caps dense toggle-color="primary" color="grey-10" text-color="grey-4" class="filters"
+        <q-btn-toggle v-model="filter" unelevated rounded no-caps dense toggle-color="primary" toggle-text-color="dark" color="grey-10" text-color="grey-4" class="filters"
           :options="FILTERS.map(x => ({ value: x, label: $t('films.filters.' + x) }))" />
         <q-input v-model="q" dense outlined rounded clearable :placeholder="$t('films.search')" class="search">
           <template #prepend><q-icon name="search" /></template>
@@ -34,7 +34,7 @@
               <div v-if="bgTitle(fm)" class="ot">{{ fm.title }}</div>
               <div class="meta">
                 {{ fm.year }}<template v-if="fm.ch"> · {{ fm.ch }}</template> · {{ fm.by }}
-                <q-badge rounded class="q-ml-xs" :color="age(fm) === 16 ? 'red-5' : age(fm) === 12 ? 'orange-6' : 'positive'" :label="$t('films.age.' + age(fm))" />
+                <q-badge rounded class="q-ml-xs" text-color="dark" :color="age(fm) === 16 ? 'red-3' : age(fm) === 12 ? 'orange-4' : 'positive'" :label="$t('films.age.' + age(fm))" />
               </div>
               <p class="d">{{ $t('films.d.' + fm.id) }}</p>
               <div class="chips">
@@ -81,7 +81,7 @@ const BY_CH = Object.fromEntries(ALL_CHAPTERS.map(c => [c.id, c]))
 const chOf = id => BY_CH[id]
 const age = fm => fm.age || 'all'
 const bgTitle = fm => (locale.value !== 'en' && te(`films.bgTitle.${fm.id}`) ? t(`films.bgTitle.${fm.id}`) : '')
-// „кадърът“ е оригинална рисунка: градиент по темата и голям знак — без чужди плакати
+// „кадърът“ е оригинална рисунка: градиент по темата и голям знак, без чужди плакати
 function posterStyle (fm) {
   const a = COLORS[fm.fields[0]]; const b = COLORS[fm.fields[1] || fm.fields[0]]
   const h = [...fm.id].reduce((s, ch) => s + ch.charCodeAt(0), 0) % 360

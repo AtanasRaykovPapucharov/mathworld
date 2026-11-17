@@ -1,4 +1,4 @@
-// Събития от историята на математиката, физиката, химията и астрономията — за картата на откритията.
+// Събития от историята на математиката, физиката, химията и астрономията, за картата на откритията.
 // y: година (отрицателна = пр.н.е.); f: math | phys | chem | astro; lat/lng: мястото;
 // sci: учен от Галерията; ch: свързана глава. Текстовете (заглавие, място, описание) са в i18n → map.ev.<id>.
 const e = (id, y, f, lat, lng, sci = null, ch = null) => ({ id, y, f, lat, lng, sci, ch })
@@ -15,6 +15,7 @@ export const EVENTS = [
   e('brahmagupta', 628, 'math', 25.00, 72.27, 'brahmagupta', 'harbor'),
   e('alkhwarizmi', 820, 'math', 33.31, 44.36, 'alkhwarizmi', 'scales'),
   e('khayyam', 1070, 'math', 39.65, 66.96, 'khayyam', 'scales'),
+  e('alkindi', 850, 'cs', 33.31, 44.36, 'alkindi', 'freq'),
   e('fibonacci', 1202, 'math', 43.72, 10.40, 'fibonacci', 'stairs'),
   // ── ренесанс и научна революция ──
   e('copernicus', 1543, 'astro', 54.36, 19.68, 'copernicus', 'planets'),
@@ -48,7 +49,7 @@ export const EVENTS = [
   e('galois', 1832, 'math', 48.84, 2.35, 'galois', null),
   e('bessel', 1838, 'astro', 54.70, 20.50, null, 'parallax'),
   e('doppler', 1842, 'phys', 50.09, 14.42, 'doppler', 'doppler'),
-  e('lovelace', 1843, 'math', 51.50, -0.15, 'lovelace', 'stairs'),
+  e('lovelace', 1843, 'cs', 51.50, -0.15, 'lovelace', 'stairs'),
   e('joule', 1843, 'phys', 53.47, -2.25, 'joule', 'heat'),
   e('boole', 1854, 'math', 51.90, -8.47, 'boole', 'events'),
   e('riemann', 1859, 'math', 52.52, 13.40, 'riemann', 'integral'),
@@ -86,12 +87,12 @@ export const EVENTS = [
   e('godel', 1931, 'math', 48.21, 16.37, 'godel', null),
   e('positron', 1932, 'phys', 34.14, -118.13, 'dirac', 'annihilation'),
   e('kolmogorov', 1933, 'math', 55.70, 37.53, 'kolmogorov', 'events'),
-  e('turing', 1936, 'math', 52.21, 0.11, 'turing', 'folding'),
+  e('turing', 1936, 'cs', 52.21, 0.11, 'turing', 'folding'),
   e('nadjakov', 1937, 'phys', 42.69, 23.33, 'nadjakov', 'photoelectric'),
   e('meitner', 1938, 'phys', 57.87, 11.98, 'meitner', 'atom'),
   e('pauling', 1939, 'chem', 34.14, -118.12, 'pauling', 'bonds'),
   e('seaborg', 1941, 'chem', 37.87, -122.26, 'seaborg', 'table'),
-  e('atanasoff', 1942, 'math', 42.03, -93.62, 'atanasoff', 'folding'),
+  e('atanasoff', 1942, 'cs', 42.03, -93.62, 'atanasoff', 'binary'),
   e('fermi', 1942, 'phys', 41.79, -87.60, 'fermi', 'atom'),
   e('vonneumann', 1945, 'math', 40.35, -74.66, 'vonneumann', 'matrix'),
   e('rfranklin', 1952, 'chem', 51.51, -0.12, 'rfranklin', 'bonds'),
@@ -106,11 +107,20 @@ export const EVENTS = [
   e('mirzakhani', 2014, 'math', 37.57, 126.98, 'mirzakhani', 'polar'),
   e('ligo', 2015, 'astro', 30.56, -90.77, 'einstein', 'relativity'),
   e('oganesson', 2016, 'chem', 56.74, 37.17, null, 'table'),
-  e('eht', 2019, 'astro', -23.03, -67.75, 'hawking', 'blackhole')
+  e('eht', 2019, 'astro', -23.03, -67.75, 'hawking', 'blackhole'),
+  // ── шифри и кибернетика ──
+  e('bletchley', 1940, 'cs', 52.00, -0.74, 'turing', 'caesar'),
+  e('wiener', 1948, 'cs', 42.36, -71.09, 'wiener', 'thermostat'),
+  e('shannon', 1948, 'cs', 40.68, -74.40, 'shannon', 'twenty'),
+  e('hamming', 1950, 'cs', 40.69, -74.39, 'hamming', 'hamming'),
+  e('perceptron', 1958, 'cs', 42.94, -78.73, 'rosenblatt', 'perceptron'),
+  e('life', 1970, 'cs', 52.20, 0.12, 'conway', 'life'),
+  e('dh', 1976, 'cs', 37.43, -122.17, 'diffie', 'dh'),
+  e('rsa', 1977, 'cs', 42.36, -71.09, null, 'rsa')
 ]
 
-export const FIELDS = ['math', 'phys', 'chem', 'astro']
-export const FIELD_COLORS = { math: '#f5c451', phys: '#62b6ff', chem: '#ffb86b', astro: '#9d8cff' }
-export const FIELD_ICONS = { math: 'functions', phys: 'bolt', chem: 'science', astro: 'auto_awesome' }
+export const FIELDS = ['math', 'phys', 'chem', 'astro', 'cs']
+export const FIELD_COLORS = { math: '#f5c451', phys: '#62b6ff', chem: '#ffb86b', astro: '#9d8cff', cs: '#a3e635' }
+export const FIELD_ICONS = { math: 'functions', phys: 'bolt', chem: 'science', astro: 'auto_awesome', cs: 'memory' }
 export const YEAR_MIN = -600
 export const YEAR_MAX = 2026

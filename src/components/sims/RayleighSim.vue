@@ -79,7 +79,7 @@ function draw () {
     bands.forEach((b, k) => {
       const k2 = (dim / maxY) * 0.9
       const mx = Math.max(...b.lin); const L = (b.lin[0] + b.lin[1] + b.lin[2]) / 3
-      const vivid = b.lin.map(v => L + (v - L) * 2.1) // малко по-наситено — както го вижда окото
+      const vivid = b.lin.map(v => L + (v - L) * 2.1) // малко по-наситено, както го вижда окото
       grad.addColorStop(k / 34, css(vivid.map(v => (v / mx) * b.Y), k2))
     })
     ctx.fillStyle = grad; ctx.fillRect(0, 0, 700, HOR)

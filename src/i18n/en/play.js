@@ -11,7 +11,7 @@ export default {
   chest: 'Chest for {n} days in a row: +50 💎 and 3 cards!',
   dailyDone: 'Daily mission complete!',
   dailyAll: 'All three daily missions complete!',
-  fogCleared: 'The fog is driven back — reviewing pays off!',
+  fogCleared: 'The fog is driven back, reviewing pays off!',
   fog: 'the fog is returning',
   newCard: 'New card!',
   dupCard: 'Duplicate card',
@@ -20,12 +20,12 @@ export default {
   rarity: { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary' },
   daily: {
     kicker: 'Daily missions',
-    done: 'All of today’s missions are done — come back tomorrow!',
+    done: 'All of today’s missions are done, come back tomorrow!',
     reward: 'Solve all three for a bonus of +{n} 💎',
     grade: 'grade {n}',
     upTo: 'up to grade {n}',
     pickGrade: 'Choose your grade',
-    gradeTip: 'Daily missions are picked for your grade — change it in your Profile',
+    gradeTip: 'Daily missions are picked for your grade, change it in your Profile',
     streak: 'Streak',
     days: '{n} days in a row',
     chestIn: 'Chest in {n} days'
@@ -46,7 +46,7 @@ export default {
     fight: 'Fight!',
     strike: 'Strike',
     locked: 'The boss appears when you rescue every chapter of the world.',
-    ready: 'Ready to fight. Questions from the whole world — 5 right answers beat it, 3 mistakes beat you.',
+    ready: 'Ready to fight. Questions from the whole world: 5 right answers beat it, 3 mistakes beat you.',
     beaten: 'Beaten! You can challenge it again.',
     won: 'Victory!',
     lost: 'This time the boss won…',
@@ -56,7 +56,7 @@ export default {
     laugh: 'Ha-ha! The fog grows thicker…',
     names: { numbers: 'The Chaos of Digits', algebra: 'The Unknown X', geometry: 'The Warper', chance: 'The Lord of Randomness', chemistry: 'The Alchemist of Fog', physics: 'Entropus', advanced: 'Infinity' },
     taunts: {
-      numbers: 'I will scramble every digit — and no one will know what 7 × 8 is!',
+      numbers: 'I will scramble every digit, and no one will know what 7 × 8 is!',
       algebra: 'I am x. You will never find me!',
       geometry: 'I will bend every angle and turn circles into squares!',
       chance: 'Everything is random… or is it? I bet you will get it wrong!',
@@ -90,12 +90,12 @@ export default {
   },
   nula: {
     good1: 'Well done!', good2: 'Super brain!', good3: 'The fog is retreating!', good4: 'A true cartographer!', good5: 'Bullseye!', good6: 'Brilliant!',
-    bad1: 'Almost — try again.', bad2: 'Hmm, check once more.', bad3: 'Mistakes are steps forward.', bad4: 'Don’t give up!', bad5: 'Think about the hint.', bad6: 'Next time it will work!'
+    bad1: 'Almost, try again.', bad2: 'Hmm, check once more.', bad3: 'Mistakes are steps forward.', bad4: 'Don’t give up!', bad5: 'Think about the hint.', bad6: 'Next time it will work!'
   },
   missions: {
     'atom-o16': 'Build oxygen-16: 8 protons, 8 neutrons, 8 electrons',
     'atom-na': 'Make a Na⁺ ion (11 protons, 10 electrons)',
-    'atom-d': 'Build deuterium — hydrogen with 1 neutron',
+    'atom-d': 'Build deuterium, hydrogen with 1 neutron',
     'atom-cl': 'Make a chloride ion Cl⁻',
     'atom-au': 'Build a neutral gold-197 atom',
     'pt-hg': 'Find the only metal that is liquid at room temperature',

@@ -43,7 +43,7 @@ const PLANETS = [
 const MIN_PER_AU = 8.32
 const { locale, t } = useI18n()
 const nf = (v, d) => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: d, minimumFractionDigits: d }).format(v)
-const X = au => 80 + (Math.log(Math.max(au, 0.3) / 0.3) / Math.log(31 / 0.3)) * 650 // логаритмичен мащаб — иначе вътрешните планети се сливат
+const X = au => 80 + (Math.log(Math.max(au, 0.3) / 0.3) / Math.log(31 / 0.3)) * 650 // логаритмичен мащаб, иначе вътрешните планети се сливат
 const sel = ref(2); const photon = ref(-1); const busy = ref(false); const sent = ref({})
 const cur = computed(() => PLANETS[sel.value])
 const lightText = computed(() => {

@@ -8,12 +8,12 @@
     <template #controls>
       <div class="row justify-center q-gutter-md q-mb-md">
         <template v-if="mode === 'square'">
-          <div class="readout formula" style="font-size:1.1rem">P ≈ {{ hit }}/{{ total }} = {{ total ? nf(hit / total) : '—' }} &nbsp;·&nbsp; {{ $t('sims.darts.exact') }} π/4 ≈ {{ nf(Math.PI / 4) }}</div>
+          <div class="readout formula" style="font-size:1.1rem">P ≈ {{ hit }}/{{ total }} = {{ total ? nf(hit / total) : '-' }} &nbsp;·&nbsp; {{ $t('sims.darts.exact') }} π/4 ≈ {{ nf(Math.PI / 4) }}</div>
           <div class="readout formula" style="font-size:1.1rem">π ≈ 4 · {{ total ? nf(hit / total) : '…' }} = <span class="text-positive">{{ total ? nf((4 * hit) / total) : '…' }}</span></div>
         </template>
         <template v-else>
           <div class="readout formula" style="font-size:1.1rem">P = (β − α)/(b − a) = ({{ nf(beta) }} − {{ nf(alpha) }})/10 = {{ nf((beta - alpha) / 10) }}</div>
-          <div class="readout">{{ $t('sims.darts.measured') }}: {{ total ? nf(hit / total) : '—' }}</div>
+          <div class="readout">{{ $t('sims.darts.measured') }}: {{ total ? nf(hit / total) : '-' }}</div>
         </template>
       </div>
       <div class="sim-controls">

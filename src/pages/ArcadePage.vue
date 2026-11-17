@@ -93,14 +93,16 @@ import PairsGame from 'components/arcade/PairsGame.vue'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePlay } from 'stores/play'
+import { useRouter } from 'vue-router'
 import { parseAnswer } from 'src/data/challenges'
 import { sfx } from 'src/composables/sound'
 
-const { t, locale } = useI18n(); const play = usePlay()
+const { t, locale } = useI18n(); const play = usePlay(); const router = useRouter()
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(v)
 const GAMES = [
   { id: 'conquest', key: 'cq', icon: 'flag', color: '#7fe0a8', isNew: true },
   { id: 'pairs', key: 'cq.pairs', icon: 'style', color: '#b49cff', isNew: true },
+  { id: 'geo', key: 'map.quiz', icon: 'travel_explore', color: '#a3e635', isNew: true },
   { id: 'est', icon: 'visibility', color: '#f5c451' }, { id: 'blitz', icon: 'bolt', color: '#ff6b81' }, { id: 'duel', icon: 'people', color: '#62b6ff' }
 ]
 const game = ref(null); const score = ref(0); const reward = ref(0)
@@ -166,6 +168,7 @@ function onKey (e) {
 
 function finish (mode, sc, dia) { reward.value = dia; play.arcadeScore(mode, sc, dia) }
 function open (id) {
+  if (id === 'geo') { router.push({ name: 'map', query: { quiz: '1' } }); return }
   clearInterval(timer); game.value = id; score.value = 0; reward.value = 0
   if (id === 'est') { round.value = -1; nextEst() }
   if (id === 'blitz') {

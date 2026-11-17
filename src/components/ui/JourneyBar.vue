@@ -76,7 +76,7 @@ function describe (s) {
   return t('journey.end')
 }
 
-// „продължи“: в света — твоето място в него; другаде — следващата крачка в пътешествието
+// „продължи“: в света, твоето място в него; другаде, следващата крачка в пътешествието
 const resumeStep = computed(() => {
   if (route.name === 'world' && world.value) {
     const here = j.hereIn(world.value.id)

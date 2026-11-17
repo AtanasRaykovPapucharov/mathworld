@@ -1,8 +1,8 @@
-// Генератори на изпитания. Заровете (d1, d2 ∈ 1..6) определят числата —
+// Генератори на изпитания. Заровете (d1, d2 ∈ 1..6) определят числата
 // всяко хвърляне дава ново, но равностойно изпитание.
 // Всеки генератор връща:
 //   { type: 'number' | 'choice', params, answer, tol?, choices?, solution }
-// solution е математически запис (без думи) — еднакъв за двата езика.
+// solution е математически запис (без думи) еднакъв за двата езика.
 
 const M = '−' // истински знак минус
 const fmt = n => (n < 0 ? M + Math.abs(n) : String(n))
@@ -343,7 +343,7 @@ export const CHALLENGES = {
     return { type: 'number', params: { p, k }, answer: p * k, solution: `p₁V₁ = p₂V₂  →  p₂ = ${p} · ${k} = ${p * k} kPa` }
   },
 
-  // ───────── 12. клас — висша математика и съвременна физика ─────────
+  // ───────── 12. клас, висша математика и съвременна физика ─────────
   derivative (d1, d2) {
     const a = d1; const b = [-2, -1, 1, 2, 3, 4][d2 - 1]; const x0 = (d1 + d2) % 4 + 1
     const ans = 2 * a * x0 + b
@@ -644,6 +644,63 @@ export const CHALLENGES = {
   inventor (d1, d2, nf) {
     const v = 2 * (1 + ((d1 + d2) % 5)); const h = (v * v) / 20
     return { type: 'number', params: { h: nf(h, 1) }, answer: v, solution: `m·g·h = m·v²/2 ⇒ v = √(2 · 10 · ${nf(h, 1)}) = √${v * v} = ${v} m/s` }
+  },
+
+  // ───────── Светът на Шифрите: криптография и кибернетика
+  binary (d1, d2) {
+    const n = (d1 * 7 + d2 * 5) % 60 + 5; const b = n.toString(2)
+    const parts = [...b].map((c, i) => (c === '1' ? 2 ** (b.length - 1 - i) : 0)).filter(Boolean)
+    return { type: 'number', params: { b }, answer: n, solution: `${b}₂ = ${parts.join(' + ')} = ${n}` }
+  },
+  caesar (d1, d2) {
+    const x = (d1 * 5 + d2 * 3) % 26; const k = 3 + ((d1 + d2) % 8); const ans = (x + k) % 26
+    return { type: 'number', params: { x, k }, answer: ans, solution: `(${x} + ${k}) mod 26 = ${x + k} mod 26 = ${ans}` }
+  },
+  twenty (d1, d2) {
+    const N = [8, 16, 30, 50, 100, 200, 500, 1000, 1024, 2000, 64][(d1 * 2 + d2) % 11]; const ans = Math.ceil(Math.log2(N))
+    return { type: 'number', params: { N }, answer: ans, solution: `2^${ans - 1} = ${2 ** (ans - 1)} < ${N} ≤ 2^${ans} = ${2 ** ans} ⇒ ${ans}` }
+  },
+  freq (d1, d2) {
+    const n = [200, 400, 500][(d1 + d2) % 3]; const pct = [5, 8, 10, 12][(d1 * d2) % 4]; const k = (n * pct) / 100
+    return { type: 'number', params: { n, k }, answer: pct, solution: `${k} / ${n} · 100 = ${pct} %` }
+  },
+  thermostat (d1, d2) {
+    const a = 20 + (d1 % 4); const b = a - (1 + (d2 % 4)); const k = [2, 3, 5][(d1 + d2) % 3]; const ans = k * (a - b)
+    return { type: 'number', params: { a, b, k }, answer: ans, solution: `P = ${k} · (${a} ${M} ${b}) = ${k} · ${a - b} = ${ans}` }
+  },
+  life (d1, d2) {
+    const alive = d1 % 2 === 1; const n = (d1 + d2 + (alive ? 0 : 1)) % 9
+    const lives = alive ? n === 2 || n === 3 : n === 3
+    return {
+      type: 'choice',
+      params: { state: alive ? 't:sims.life.alive' : 't:sims.life.dead', n },
+      choices: [{ key: 'sims.life.willLive' }, { key: 'sims.life.willDie' }],
+      answer: lives ? 0 : 1,
+      solution: `${alive ? '● ' : '○ '}${n} → ${lives ? '●' : '○'}  (${alive ? '2–3' : '3'})`
+    }
+  },
+  dh (d1, d2) {
+    const g = [2, 3, 5][d1 % 3]; const a = 2 + (d2 % 5); const p = [7, 11, 13, 17, 23][(d1 + d2) % 5]
+    let r = 1; for (let i = 0; i < a; i++) r = (r * g) % p
+    return { type: 'number', params: { g, a, p }, answer: r, solution: `${g}^${a} = ${g ** a} = ${Math.floor(g ** a / p)} · ${p} + ${r} ⇒ ${r}` }
+  },
+  hamming (d1, d2) {
+    const bits = [d1 % 2, d2 % 2, (d1 + d2) % 2, Math.floor(d1 / 2) % 2, Math.floor(d2 / 2) % 2, (d1 * d2) % 2]
+    const ones = bits.reduce((s, x) => s + x, 0); const ans = ones % 2
+    return { type: 'number', params: { bits: bits.join(' ') }, answer: ans, solution: `${bits.join(' ')} → ${ones} ⇒ p = ${ans} (${ones} + ${ans} = ${ones + ans})` }
+  },
+  robot (d1, d2) {
+    const e = 2 + d1; const k = [2, 3, 4, 5][d2 % 4]; const ans = e * k
+    return { type: 'number', params: { e, k }, answer: ans, solution: `ω = Kp · e = ${k} · ${e} = ${ans}°/s` }
+  },
+  rsa (d1, d2) {
+    const pr = [3, 5, 7, 11, 13, 17]; const p = pr[d1 - 1]; const q = pr[(d1 + d2) % 6] === p ? pr[(d1 + d2 + 1) % 6] : pr[(d1 + d2) % 6]; const ans = (p - 1) * (q - 1)
+    return { type: 'number', params: { p, q }, answer: ans, solution: `φ = (${p} ${M} 1)(${q} ${M} 1) = ${p - 1} · ${q - 1} = ${ans}` }
+  },
+  perceptron (d1, d2) {
+    const w1 = d1 - 3; const w2 = 4 - d2; const b = (d1 + d2) % 3 - 1; const x1 = d2 % 2; const x2 = 1
+    const ans = w1 * x1 + w2 * x2 + b
+    return { type: 'number', params: { w1: fmt(w1), w2: fmt(w2), b: fmt(b), x1, x2 }, answer: ans, solution: `${fmt(w1)} · ${x1} + ${fmt(w2)} · ${x2} + ${fmt(b)} = ${fmt(ans)}` }
   },
 
   // ───────── Физика 2 (по идеи от simuphysics.com) ─────────

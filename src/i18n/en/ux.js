@@ -6,7 +6,7 @@ export default {
   bigTextHint: 'Handy for a classroom projector or young readers',
   calm: 'Less motion',
   calmHint: 'Stops the animations that are not needed',
-  sections: { journey: 'Journey', play: 'Games and collections', me: 'Me' },
+  sections: { journey: 'Journey', games: 'Games', collections: 'Collections', me: 'Personal' },
   toTop: 'Back to top',
   loading: 'Loading the simulation…',
   failed: 'The simulation did not load.',

@@ -6,13 +6,13 @@ export default {
       title: 'Communicating Vessels',
       story: [
         'In the Water City there are four vessels: a wide one, a narrow one, an ordinary one and a funnel. A pipe with a tap joins them at the bottom. Drip the plumber pours water into the first one only.',
-        'The Fog boasts: “When we open the tap, the water will rise highest in the narrow vessel — it is the narrowest!”'
+        'The Fog boasts: “When we open the tap, the water will rise highest in the narrow vessel, it is the narrowest!”'
       ],
       choice: {
         a: 'The narrow one will fill highest',
         b: 'The level will be the same everywhere',
         ra: 'Drip smiles: “Let’s check. Open the tap and watch closely.”',
-        rb: '“Exactly! The water stops flowing when the pressure at the bottom is equal — and that depends only on the height.”'
+        rb: '“Exactly! The water stops flowing when the pressure at the bottom is equal, and that depends only on the height.”'
       },
       sim: 'Open the tap and watch the water spread. Pour into the narrow vessel. Then add oil or petrol to the U-tube and compare the heights.',
       idea: {
@@ -35,8 +35,8 @@ export default {
       choice: {
         a: 'If the dots spread apart, the car is speeding up',
         b: 'The dots are always equally spaced',
-        ra: '“Exactly! In one second the car covers a distance equal to its average speed — a bigger gap means a bigger speed.”',
-        rb: 'Only if the speed does not change. Vela presses the accelerator — see what happens to the dots.'
+        ra: '“Exactly! In one second the car covers a distance equal to its average speed, a bigger gap means a bigger speed.”',
+        rb: 'Only if the speed does not change. Vela presses the accelerator, see what happens to the dots.'
       },
       sim: 'Choose a starting speed v₀ and an acceleration a, then let the car go. Compare the gaps between the drops with the bars on the graph.',
       idea: {
@@ -59,7 +59,7 @@ export default {
       choice: {
         a: 'The bells must be equally spaced',
         b: 'The bells must be further and further apart',
-        ra: 'Try equal spacing — you will hear them ring faster and faster. Why?',
+        ra: 'Try equal spacing, you will hear them ring faster and faster. Why?',
         rb: '“Well done! The ball speeds up, so each second it covers more: 1 : 4 : 9 : 16 from the start.”'
       },
       sim: 'Choose an angle, a body and the friction, then let go. Listen to the bells and watch the v(t) graph. Compare the block and the ball.',
@@ -72,48 +72,48 @@ export default {
         q: 'A trolley’s speed rises from {v1} m/s to {v2} m/s in {t} s. What is its acceleration (in m/s²)?',
         hint: 'Find how much the speed increased and divide by the time.'
       },
-      outro: 'The bells ring in an even beat — tick, tick, tick. Galileo hands you a crystal with a tiny bell.'
+      outro: 'The bells ring in an even beat, tick, tick, tick. Galileo hands you a crystal with a tiny bell.'
     },
     bz: {
       title: 'The Chemical Clock',
       story: [
-        'In the Chemistry Lab, Professor Hela mixes a few colourless solutions. The beaker turns red… then blue… then red again — all by itself, over and over.',
+        'In the Chemistry Lab, Professor Hela mixes a few colourless solutions. The beaker turns red… then blue… then red again, all by itself, over and over.',
         'The Fog declares: “Impossible! A reaction goes one way and stops.” Scientists once thought so too.'
       ],
       choice: {
         a: 'Some reactions can tick like a clock',
         b: 'Someone is secretly adding dye',
-        ra: '“Exactly! This is the Belousov–Zhabotinsky reaction — a chemical clock. Two substances chase each other: one builds up, the other shuts it down.”',
+        ra: '“Exactly! This is the Belousov–Zhabotinsky reaction, a chemical clock. Two substances chase each other: one builds up, the other shuts it down.”',
         rb: 'Hela shakes her head: nobody is adding anything. See for yourself what happens in the beaker.'
       },
-      sim: 'Watch the beaker oscillate. Change the amount of bromide f — when does the ticking stop? Then touch the liquid in the Petri dish and break the wave.',
+      sim: 'Watch the beaker oscillate. Change the amount of bromide f, when does the ticking stop? Then touch the liquid in the Petri dish and break the wave.',
       idea: {
         title: 'An oscillating reaction',
-        text: 'In the Belousov–Zhabotinsky reaction an intermediate speeds up its own production, while the catalyst (ferriin — blue, ferroin — red) holds it back with a delay. So the concentrations swing: red → blue → red. In a thin unstirred layer, rings and spirals appear — chemistry that draws.',
+        text: 'In the Belousov–Zhabotinsky reaction an intermediate speeds up its own production, while the catalyst (ferriin, blue, ferroin, red) holds it back with a delay. So the concentrations swing: red → blue → red. In a thin unstirred layer, rings and spirals appear, chemistry that draws.',
         formula: 'red ⇄ blue'
       },
       challenge: {
         q: 'The beaker changes from red to blue and back every {p} s. How many seconds do {m} full cycles take?',
-        hint: 'One cycle takes {p} s — multiply by the number of cycles.'
+        hint: 'One cycle takes {p} s, multiply by the number of cycles.'
       },
       outro: 'The beaker keeps ticking in red and blue. Hela hands you a crystal with a tiny spiral turning inside.'
     },
     bfield: {
       title: 'Compasses Around a Current',
       story: [
-        'In 1820 Hans Christian Ørsted is giving a lecture. A compass happens to sit next to a wire carrying current — and its needle twitches.',
+        'In 1820 Hans Christian Ørsted is giving a lecture. A compass happens to sit next to a wire carrying current, and its needle twitches.',
         'The Fog says it is a coincidence. But every time the current is switched on, the needle turns again.'
       ],
       choice: {
         a: 'The current creates a magnetic field',
         b: 'The compass is broken',
-        ra: '“Exactly! Every wire carrying current is surrounded by a magnetic field — its lines are circles around the wire.”',
-        rb: 'Swap in a new compass — the same thing happens. Ørsted shows you why.'
+        ra: '“Exactly! Every wire carrying current is surrounded by a magnetic field, its lines are circles around the wire.”',
+        rb: 'Swap in a new compass, the same thing happens. Ørsted shows you why.'
       },
       sim: 'Switch on the current and watch the compasses. Drag the probe and measure B at different distances. Reverse the current. Then try the solenoid and the Ampère force.',
       idea: {
         title: 'Magnetic induction',
-        text: 'The magnetic induction B tells how strong the magnetic field is (unit: tesla, T). Around a straight wire B = μ₀·I/(2π·r) — twice as far, half as strong. Inside a solenoid the field is almost uniform: B = μ₀·N·I/ℓ. A magnetic field pushes on a wire carrying current with a force F = B·I·ℓ.',
+        text: 'The magnetic induction B tells how strong the magnetic field is (unit: tesla, T). Around a straight wire B = μ₀·I/(2π·r) twice as far, half as strong. Inside a solenoid the field is almost uniform: B = μ₀·N·I/ℓ. A magnetic field pushes on a wire carrying current with a force F = B·I·ℓ.',
         formula: 'B = μ₀·I / (2π·r)  ·  F = B·I·ℓ'
       },
       challenge: {
@@ -126,12 +126,12 @@ export default {
       title: 'The Inventor’s Workshop',
       story: [
         'Ina the inventor has built a workshop full of strange parts: dominoes, fans, conveyor belts and a seesaw.',
-        'She wants to get a ball into a bucket — in the most complicated and fun way possible. The Fog sneers: “Why not just drop it in?”'
+        'She wants to get a ball into a bucket, in the most complicated and fun way possible. The Fog sneers: “Why not just drop it in?”'
       ],
       choice: {
         a: 'Because it is more interesting and we learn',
         b: 'Straight in is better',
-        ra: '“Exactly! Each part passes the energy to the next — potential, kinetic, potential again. That is how you learn physics.”',
+        ra: '“Exactly! Each part passes the energy to the next, potential, kinetic, potential again. That is how you learn physics.”',
         rb: 'Straight in is faster, but in the workshop the goal is to see energy travel. Ina shows you the parts.'
       },
       sim: 'Place and rotate the part on each level, then press “Start”. In free mode, build your own machine from all the parts.',
@@ -156,17 +156,17 @@ export default {
     inventor: {
       title: 'The Inventor’s Workshop', hint: 'Place the part and press “Start”.',
       lv: { domino: 'Dominoes', fan: 'Fan', conveyor: 'Conveyor', seesaw: 'Seesaw' },
-      free: 'Free build', won: 'You did it!', lost: 'Try again', overlap: 'Parts overlap', freeGoal: 'Build your machine and press “Start”. Add a bucket — and the first blue ball must land in it. Share the puzzle with a friend!',
+      free: 'Free build', won: 'You did it!', lost: 'Try again', overlap: 'Parts overlap', freeGoal: 'Build your machine and press “Start”. Add a bucket, and the first blue ball must land in it. Share the puzzle with a friend!',
       goal: { domino: 'Make the dominoes fall and push the blue ball into the bucket.', fan: 'Get the ball over the wall with the fan.', conveyor: 'Lift the ball out of the pit with the conveyor.', seesaw: 'Drop the weight on the seesaw to launch the ball up to the bell.' },
       add: 'Add:', part: { plank: 'Plank', bouncer: 'Spring', fan: 'Fan', conveyor: 'Conveyor', domino: 'Domino', ball2: 'Ball', weight: 'Weight', bucket: 'Bucket' },
-      share: 'Share', load: 'Open a code', copied: 'Link to your machine copied — send it to a friend!', badCode: 'This code is not from the Workshop.',
+      share: 'Share', load: 'Open a code', copied: 'Link to your machine copied, send it to a friend!', badCode: 'This code is not from the Workshop.',
       del: 'Remove', clear: 'Clear all', start: 'Start', edit: 'Edit', rotL: 'Rotate left', rotR: 'Rotate right', showHint: 'Hint',
       how: 'Drag the part and rotate it with the buttons or the mouse wheel.',
       what: { plank: 'guides', bouncer: 'bounces', fan: 'blows along the arrow', conveyor: 'carries along the chevrons' }
     }
   },
   essence: {
-    vessels: 'In communicating vessels with one liquid the level is the same — the pressure at the bottom depends only on the height.',
+    vessels: 'In communicating vessels with one liquid the level is the same, the pressure at the bottom depends only on the height.',
     speedlaw: 'In uniformly accelerated motion v = v₀ + a·t; the v(t) graph is a straight line.',
     incline: 'Acceleration a = Δv/Δt; on a frictionless incline a = g·sin α.',
     bz: 'The Belousov–Zhabotinsky reaction oscillates by itself: red ⇄ blue; in a thin layer it draws waves and spirals.',
@@ -175,9 +175,9 @@ export default {
   },
   curious: {
     vessels: 'The locks of the Panama Canal work like communicating vessels and lift ships about 26 m up to Gatun Lake.',
-    speedlaw: 'School labs often use a “ticker timer” — a device that marks a dot on a tape 50 times a second.',
+    speedlaw: 'School labs often use a “ticker timer”, a device that marks a dot on a tape 50 times a second.',
     incline: 'Galileo timed his balls with a water clock: he weighed the water that flowed out while the ball rolled down.',
-    bz: 'Journals rejected Belousov’s paper — they did not believe a reaction could oscillate. In 1980 he (posthumously) and Zhabotinsky received the Lenin Prize.',
+    bz: 'Journals rejected Belousov’s paper, they did not believe a reaction could oscillate. In 1980 he (posthumously) and Zhabotinsky received the Lenin Prize.',
     bfield: 'Ørsted noticed the effect during a lecture in 1820. Only weeks later Ampère was already measuring the force between two wires carrying current.',
     inventor: 'Rube Goldberg was an American cartoonist who drew elaborate machines for simple tasks. Today there are student contests named after him.'
   },

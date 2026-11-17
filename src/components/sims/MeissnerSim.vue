@@ -25,8 +25,8 @@
         <ellipse cx="0" :cy="PLANE - magY + 3" :rx="34 + gapPx * 0.1" :ry="5" fill="#000" :fill-opacity="0.35 - Math.min(0.25, gapPx / 300)" />
         <rect x="-30" y="-44" width="60" height="22" rx="4" fill="#ff6b81" />
         <rect x="-30" y="-22" width="60" height="22" rx="4" fill="#62b6ff" />
-        <text x="0" y="-29" text-anchor="middle" class="lbl" style="fill:#fff">N</text>
-        <text x="0" y="-7" text-anchor="middle" class="lbl" style="fill:#fff">S</text>
+        <text x="0" y="-29" text-anchor="middle" class="lbl" style="fill:#141731">N</text>
+        <text x="0" y="-7" text-anchor="middle" class="lbl" style="fill:#141731">S</text>
       </g>
       <!-- състояние -->
       <text x="16" y="30" class="lbl" :style="{ fill: sc ? '#7fe0a8' : '#ffb86b' }">{{ sc ? $t('sims.meissner.sc') : $t('sims.meissner.normal') }}</text>
@@ -70,7 +70,7 @@ import { sfx } from 'src/composables/sound'
 import { useReport } from 'src/composables/report'
 
 // Ефект на Майснер: под критичната температура свръхпроводникът изтласква магнитното поле от себе си.
-// Полето отгоре се изчислява като поле на магнита + „огледален“ магнит с обратна посока под повърхността —
+// Полето отгоре се изчислява като поле на магнита + „огледален“ магнит с обратна посока под повърхността
 // така никоя линия не прониква в свръхпроводника и магнитът левитира.
 const MATS = {
   pb: { f: 'Pb', tc: 7.2 },
@@ -121,7 +121,7 @@ function trace () {
         x += (bx / m) * 3; y += (by / m) * 3
         if (i % 2) d += `L${x.toFixed(1)} ${y.toFixed(1)}`
         if (x < -20 || x > 720 || y < -20 || y > 440) break
-        if (sc.value && y > PLANE - 3) y = PLANE - 3 // полето не влиза — линията се плъзга по повърхността
+        if (sc.value && y > PLANE - 3) y = PLANE - 3 // полето не влиза, линията се плъзга по повърхността
         if (i > 10 && Math.hypot(x - 350, y - my) < 18) break
       }
       out.push(d)

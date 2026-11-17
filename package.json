@@ -1,8 +1,8 @@
 {
   "name": "mathworld-book",
   "version": "0.1.0",
-  "description": "Атласът на Изгубените Числа — интерактивна книга-игра за училищна математика / The Atlas of Lost Numbers — an interactive math gamebook",
-  "productName": "Атласът на Изгубените Числа",
+  "description": "Атласът на Знанието — интерактивна книга-игра по математика, физика, химия, астрономия и информатика / The Atlas of Knowledge — an interactive science gamebook",
+  "productName": "Атласът на Знанието",
   "private": true,
   "type": "module",
   "scripts": {

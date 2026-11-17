@@ -104,4 +104,4 @@ function reset () { cancelAnimationFrame(raf); spinning.value = false; deg.value
 onBeforeUnmount(() => cancelAnimationFrame(raf))
 </script>
 
-<style scoped>.lbl { font-size: 15px; font-weight: 800; } .tk { font-size: 12px; fill: #a9a6d6; } .quad { font-size: 16px; fill: #a9a6d6; opacity: .35; font-weight: 800; }</style>
+<style scoped>.lbl { font-size: 15px; font-weight: 800; } .tk { font-size: 12px; fill: #a9a6d6; } .quad { font-size: 16px; fill: #a9a6d6; opacity: .7; font-weight: 800; }</style>

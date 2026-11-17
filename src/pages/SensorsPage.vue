@@ -34,7 +34,7 @@
               <div class="row q-gutter-md q-mt-sm">
                 <div class="readout">|a| = <b>{{ nf(aNow) }} m/s²</b></div>
                 <div class="readout">{{ $t('sens.max') }}: <b>{{ nf(maxA) }} m/s²</b></div>
-                <div v-if="withG" class="readout">{{ $t('sens.min') }}: <b>{{ minG > 50 ? '—' : nf(minG) }} m/s²</b></div>
+                <div v-if="withG" class="readout">{{ $t('sens.min') }}: <b>{{ minG > 50 ? '-' : nf(minG) }} m/s²</b></div>
                 <div class="readout">x <b>{{ nf(ax) }}</b> · y <b>{{ nf(ay) }}</b> · z <b>{{ nf(az) }}</b></div>
               </div>
             </template>
@@ -53,8 +53,8 @@
                 <line v-if="pitch" :x1="fx(pitch)" :x2="fx(pitch)" y1="10" y2="200" stroke="#ffe7a3" stroke-dasharray="4 4" />
               </svg>
               <div class="row q-gutter-md q-mt-sm items-center">
-                <div class="readout big">{{ pitch ? Math.round(pitch) + ' Hz' : '—' }}</div>
-                <div class="readout">{{ $t('sens.note') }}: <b>{{ note || '—' }}</b></div>
+                <div class="readout big">{{ pitch ? Math.round(pitch) + ' Hz' : '-' }}</div>
+                <div class="readout">{{ $t('sens.note') }}: <b>{{ note || '-' }}</b></div>
                 <div class="readout">{{ $t('sens.loud') }}: <b>{{ Math.round(level) }} %</b></div>
               </div>
             </template>
@@ -78,8 +78,8 @@
                   <circle r="6" fill="#ffe7a3" />
                 </svg>
                 <div class="column q-gutter-sm">
-                  <div class="readout big">{{ heading === null ? '—' : Math.round(heading) + '°' }}</div>
-                  <div class="readout">{{ $t('sens.turn') }}: <b>{{ heading === null || zero === null ? '—' : (dev > 0 ? '+' : '') + Math.round(dev) + '°' }}</b></div>
+                  <div class="readout big">{{ heading === null ? '-' : Math.round(heading) + '°' }}</div>
+                  <div class="readout">{{ $t('sens.turn') }}: <b>{{ heading === null || zero === null ? '-' : (dev > 0 ? '+' : '') + Math.round(dev) + '°' }}</b></div>
                   <div v-if="micro !== null" class="readout">|B| = <b>{{ Math.round(micro) }} μT</b></div>
                 </div>
               </div>
@@ -111,7 +111,7 @@ import { useI18n } from 'vue-i18n'
 import { ALL_CHAPTERS } from 'src/data/worlds'
 
 // Сензорна лаборатория: телефонът като уред. Датчик за движение (DeviceMotion), микрофон (Web Audio)
-// и компас (DeviceOrientation / Magnetometer). Всичко остава на устройството — нищо не се записва и не се изпраща.
+// и компас (DeviceOrientation / Magnetometer). Всичко остава на устройството, нищо не се записва и не се изпраща.
 const { t, tm, rt, locale } = useI18n(); const route = useRoute()
 const tab = ref(['motion', 'sound', 'compass'].includes(route.query.tab) ? route.query.tab : 'motion')
 const nf = n => { const s = (Math.round(n * 10) / 10).toFixed(1); return locale.value === 'en' ? s : s.replace('.', ',') }
@@ -128,7 +128,7 @@ function onMotion (e) {
   const g = withG.value ? e.accelerationIncludingGravity : (e.acceleration && e.acceleration.x !== null ? e.acceleration : null)
   let x; let y; let z
   if (g) { x = g.x || 0; y = g.y || 0; z = g.z || 0 } else {
-    // някои телефони дават само ускорението с гравитацията — махаме земното приблизително
+    // някои телефони дават само ускорението с гравитацията, махаме земното приблизително
     const G = e.accelerationIncludingGravity || {}; x = G.x || 0; y = G.y || 0; z = (G.z || 0); const m = Math.hypot(x, y, z); const k = m ? Math.max(0, m - 9.81) / m : 0; x *= k; y *= k; z *= k
   }
   gotMotion = true
@@ -161,7 +161,7 @@ async function startMic () {
   if (!navigator.mediaDevices?.getUserMedia) { micErr.value = t('sens.noMic'); return }
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }) } catch { micErr.value = t('sens.denied'); return }
   audio = new (window.AudioContext || window.webkitAudioContext)()
-  // създаден след разрешението, звукът може да е „заспал“ — събуждаме го изрично
+  // създаден след разрешението, звукът може да е „заспал“ събуждаме го изрично
   try { await audio.resume() } catch {}
   analyser = audio.createAnalyser(); analyser.fftSize = 4096; analyser.smoothingTimeConstant = 0.6
   audio.createMediaStreamSource(stream).connect(analyser)
@@ -191,7 +191,7 @@ function loopMic () {
     }
     bars.value = out
     const tbuf = new Float32Array(2048); analyser.getFloatTimeDomainData(tbuf)
-    // последният тон остава на екрана още малко — иначе между звуците веднага изчезва
+    // последният тон остава на екрана още малко, иначе между звуците веднага изчезва
     const pNow = detectPitch(tbuf, audio.sampleRate); const tNow = performance.now()
     if (pNow) { pitch.value = pNow; lastPitchAt = tNow } else if (tNow - lastPitchAt > 1500) pitch.value = 0
   }
@@ -233,6 +233,7 @@ onBeforeUnmount(stopAll)
 <style scoped>
 .graph { width: 100%; height: auto; background: #0b0d22; border-radius: 12px; }
 .tiny { font-size: 10px; }
+.lbl { fill: #c9cbe6; font-weight: 700; }
 .big { font-size: 1.4rem; font-weight: 800; }
 .dial { width: 220px; max-width: 70vw; }
 .warn { padding: 8px 12px; border-radius: 10px; background: rgba(255,184,107,.12); color: #ffd3a0; margin-bottom: 8px; }

@@ -39,7 +39,7 @@ import SimFrame from 'components/ui/SimFrame.vue'
 
 const { locale } = useI18n()
 const fmt = (v, d) => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: d }).format(v)
-const nf = v => fmt(v, 2); const nf4 = v => (Number.isFinite(v) ? fmt(v, 4) : '—')
+const nf = v => fmt(v, 2); const nf4 = v => (Number.isFinite(v) ? fmt(v, 4) : '-')
 const S = 34; const X = u => 380 + u * S; const Y = v => 200 - v * 40
 const fact = k => (k <= 1 ? 1 : k * fact(k - 1))
 // коефициенти на реда на Маклорен (около 0)

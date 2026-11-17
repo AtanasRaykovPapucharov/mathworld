@@ -32,7 +32,7 @@
         :options="[{ label: $t('cq.solo'), value: false, icon: 'smart_toy' }, { label: $t('cq.duo'), value: true, icon: 'group' }]" />
       <div class="row items-center q-gutter-sm">
         <template v-for="h in humans" :key="h">
-          <span class="text-soft" :style="{ color: PLAYERS[h].color }">{{ duo ? pName(h) + ' — ' : '' }}{{ $t('cq.level') }}</span>
+          <span class="text-soft" :style="{ color: PLAYERS[h].color }">{{ duo ? pName(h) + ': ' : '' }}{{ $t('cq.level') }}</span>
           <q-select v-model="grades[h]" dense outlined emit-value map-options :options="gradeOpts" style="min-width: 140px" />
         </template>
         <q-btn rounded outline no-caps color="primary" icon="shuffle" :label="$t('cq.random')" @click="pending = REGIONS.filter(r => !homes.includes(r.id))[Math.floor(Math.random() * (REGIONS.length - homes.length))].id" />
@@ -111,7 +111,7 @@ import { usePlay } from 'stores/play'
 import { sfx } from 'src/composables/sound'
 
 // „Завоевател“: трима играчи си поделят областите на България. Превземаш съседна област, като решиш задача;
-// противниците също се разширяват и понякога нападат — тогава защитаваш с вярна задача.
+// противниците също се разширяват и понякога нападат, тогава защитаваш с вярна задача.
 // Родните области (🏰) не могат да бъдат превзети. След 14 рунда печели този с най-много области.
 // Режим „Двама играчи“: двама души на едно устройство (всеки със свой клас) + Шумът като компютър.
 defineEmits(['exit'])
@@ -148,7 +148,7 @@ const statusText = computed(() => {
 function say (text) { log.value = [{ k: logK++, text }, ...log.value].slice(0, 4) }
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-// разстояния по съседство — компютърните играчи тръгват далеч от хората и един от друг
+// разстояния по съседство, компютърните играчи тръгват далеч от хората и един от друг
 function dist (from) {
   const d = { [from]: 0 }; const q = [from]
   while (q.length) { const x = q.shift(); for (const n of REGION[x].n) if (d[n] === undefined) { d[n] = d[x] + 1; q.push(n) } }
@@ -215,7 +215,7 @@ async function enemies () {
     if (!cand.length) continue
     const free = cand.filter(r => own.value[r.id] === undefined)
     const taken = cand.filter(r => own.value[r.id] !== undefined)
-    // свободните области първо; после — нападение
+    // свободните области първо; после, нападение
     const pool = free.length && (Math.random() < 0.8 || !taken.length) ? free : taken
     const target = pool[Math.floor(Math.random() * pool.length)]
     const victim = own.value[target.id]

@@ -56,7 +56,7 @@ const mine = ref([3, 7, 15, 22, 34, 41]); const drawn = ref([]); const counts = 
 const games = computed(() => counts.value.reduce((s, v) => s + v, 0))
 const freq = computed(() => counts.value.map(c => (games.value ? c / games.value : 0)))
 const lastHits = computed(() => drawn.value.filter(d => mine.value.includes(d)).length)
-const bar = f => Math.min(180, Math.sqrt(f) * 230) // корен — за да се виждат и малките вероятности
+const bar = f => Math.min(180, Math.sqrt(f) * 230) // корен, за да се виждат и малките вероятности
 function toggle (x) { if (busy.value) return; drawn.value = []; const i = mine.value.indexOf(x); if (i >= 0) mine.value.splice(i, 1); else if (mine.value.length < 6) mine.value.push(x) }
 function quick () { const s = new Set(); while (s.size < 6) s.add(1 + Math.floor(Math.random() * 49)); mine.value = [...s].sort((a, b) => a - b); drawn.value = [] }
 function sample () { const s = new Set(); while (s.size < 6) s.add(1 + Math.floor(Math.random() * 49)); return [...s] }

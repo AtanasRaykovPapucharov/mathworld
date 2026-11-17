@@ -1,9 +1,9 @@
-// The World of Stars — astrophysics from grade 4 to 12. The characters { } @ $ | are special.
+// The World of Stars, astrophysics from grade 4 to 12. The characters { } @ $ | are special.
 export default {
   world: {
     name: 'The World of Stars',
     tagline: 'Where numbers reach the edge of the universe.',
-    desc: 'An island under the open sky: planets, the Moon, stars, galaxies and black holes. Here we measure things no ruler will ever reach — only light and mathematics.'
+    desc: 'An island under the open sky: planets, the Moon, stars, galaxies and black holes. Here we measure things no ruler will ever reach, only light and mathematics.'
   },
   curiousWorld: 'When you look at the stars, you look into the past. Sunlight travels for 8 minutes, light from the nearest star for more than 4 years, and from the Andromeda galaxy for 2.5 million years. The universe is about 13.8 billion years old.',
   boss: { name: 'The Star Eater', taunt: 'I am the darkness between the stars. No light escapes me!' },
@@ -11,19 +11,19 @@ export default {
     planets: {
       title: 'The Journey of Light',
       story: [
-        'Stargazer Lumen wants to send a greeting to every planet — with light, the fastest thing in the universe.',
+        'Stargazer Lumen wants to send a greeting to every planet, with light, the fastest thing in the universe.',
         'The Fog claims light gets everywhere instantly. Lumen grabs a stopwatch and measures.'
       ],
       choice: {
         a: 'Light arrives instantly',
-        b: 'Light travels too — just very fast',
+        b: 'Light travels too, just very fast',
         ra: 'Lumen shows the stopwatch: 8 whole minutes to Earth! More than 4 hours to Neptune.',
         rb: '“Exactly! 300,000 km per second, but the planets are so far that it still takes minutes and hours.”'
       },
       sim: 'Pick a planet and send light from the Sun. How long does it travel? And how many years would a car take?',
       idea: {
         title: 'The astronomical unit and light time',
-        text: 'The Earth–Sun distance is 1 astronomical unit (AU) ≈ 150 million km. Light covers it in about 8 minutes. The farther the planet, the more minutes — in proportion.',
+        text: 'The Earth–Sun distance is 1 astronomical unit (AU) ≈ 150 million km. Light covers it in about 8 minutes. The farther the planet, the more minutes, in proportion.',
         formula: 't ≈ 8 min · d (AU)'
       },
       challenge: {
@@ -36,12 +36,12 @@ export default {
       title: 'The Faces of the Moon',
       story: [
         'Every evening the Moon looks different: a thin crescent, a half, a full circle. The village children think someone is eating it.',
-        'The Fog whispers that the Earth’s shadow covers it. Old astronomer Selena knows the truth — and will show you from above.'
+        'The Fog whispers that the Earth’s shadow covers it. Old astronomer Selena knows the truth, and will show you from above.'
       ],
       choice: {
         a: 'The Earth’s shadow covers it',
         b: 'We see different parts of its lit half',
-        ra: 'That is an eclipse — and eclipses are rare. Phases happen every night. Selena takes you to look from above.',
+        ra: 'That is an eclipse, and eclipses are rare. Phases happen every night. Selena takes you to look from above.',
         rb: '“Exactly! The Sun always lights half the Moon. We just see it from different sides.”'
       },
       sim: 'Drag the Moon along its orbit. On the right is what we see from Earth. When is it full moon?',
@@ -60,7 +60,7 @@ export default {
       title: 'Why We Have Seasons',
       story: [
         'In summer the Sun is high and the day is long; in winter it is low and the day is short. Why?',
-        'The Fog says: “Because in summer the Earth is closer to the Sun.” But then it would be summer in Australia in July too — and there it is winter!'
+        'The Fog says: “Because in summer the Earth is closer to the Sun.” But then it would be summer in Australia in July too, and there it is winter!'
       ],
       choice: {
         a: 'In summer the Earth is closer to the Sun',
@@ -71,7 +71,7 @@ export default {
       sim: 'Choose a month and a latitude. See how high the Sun is at noon and how long the day is.',
       idea: {
         title: 'The height of the Sun at noon',
-        text: 'The Earth’s axis is tilted by 23.4°. So the Sun’s height at noon depends on the latitude φ and on the season (the declination δ — from +23.4° in June to −23.4° in December).',
+        text: 'The Earth’s axis is tilted by 23.4°. So the Sun’s height at noon depends on the latitude φ and on the season (the declination δ, from +23.4° in June to −23.4° in December).',
         formula: 'h = 90° − φ + δ'
       },
       challenge: {
@@ -89,7 +89,7 @@ export default {
       choice: {
         a: 'My mass will go down',
         b: 'My mass stays the same, my weight changes',
-        ra: 'Mass is how much matter is in you — it does not disappear. What changes is the pull of the planet.',
+        ra: 'Mass is how much matter is in you, it does not disappear. What changes is the pull of the planet.',
         rb: '“Exactly! The mass is the same, but the weight P = m · g depends on the planet’s gravity.”'
       },
       sim: 'Pick a world and jump. The scale shows your weight in newtons. Where will you jump highest?',
@@ -107,14 +107,14 @@ export default {
     parallax: {
       title: 'The Parallax of Stars',
       story: [
-        'Hold a finger in front of your nose and close one eye, then the other — the finger “jumps”. The closer it is, the more it jumps.',
+        'Hold a finger in front of your nose and close one eye, then the other, the finger “jumps”. The closer it is, the more it jumps.',
         'Astronomers do the same, but instead of two eyes they use the Earth on opposite sides of its orbit. The Fog says the stars are too far to measure.'
       ],
       choice: {
         a: 'The stars cannot be measured',
         b: 'I will look at them half a year apart',
         ra: 'People thought so for a long time. But in 1838 Bessel measured the parallax of a star!',
-        rb: '“Exactly! In half a year the Earth moves 300 million km — enough to see the shift.”'
+        rb: '“Exactly! In half a year the Earth moves 300 million km, enough to see the shift.”'
       },
       sim: 'Move the Earth by half a year and watch the nearby star shift against the distant ones. Change the distance.',
       idea: {
@@ -138,19 +138,19 @@ export default {
         a: 'I will look for the planet with a telescope',
         b: 'I will watch for the star dimming',
         ra: 'The planet is too small and dark next to its bright star. But its shadow gives it away!',
-        rb: '“Exactly! The transit — the small dip — tells us how big the planet is.”'
+        rb: '“Exactly! The transit, the small dip, tells us how big the planet is.”'
       },
       sim: 'Choose the planet’s size and run a transit. Watch the light curve.',
       idea: {
         title: 'The transit method',
-        text: 'When a planet passes in front of its star, it covers part of the star’s disc. The light drops by the ratio of the areas — the square of the ratio of the radii.',
+        text: 'When a planet passes in front of its star, it covers part of the star’s disc. The light drops by the ratio of the areas, the square of the ratio of the radii.',
         formula: 'ΔF / F = (Rₚ / R★)²'
       },
       challenge: {
         q: 'A planet’s radius is {k} of its star’s radius. By what percentage does the light drop during a transit?',
         hint: 'Square the ratio and multiply by 100%.'
       },
-      outro: 'There is a new planet in the catalogue — and it bears your name. You get a crystal with a small dark dot.'
+      outro: 'There is a new planet in the catalogue, and it bears your name. You get a crystal with a small dark dot.'
     },
     starcolor: {
       title: 'The Colour of Stars',
@@ -162,7 +162,7 @@ export default {
         a: 'The colour is random',
         b: 'The colour shows the temperature',
         ra: 'It is not random! A hotter body glows at shorter wavelengths.',
-        rb: '“Exactly! Red stars are “cool” — about 3000 K — and blue ones are over 10,000 K.”'
+        rb: '“Exactly! Red stars are “cool”, about 3000 K, and blue ones are over 10,000 K.”'
       },
       sim: 'Change the star’s temperature. See its colour and where the peak of its spectrum is.',
       idea: {
@@ -186,9 +186,9 @@ export default {
         a: 'We are at the centre',
         b: 'Space is stretching everywhere',
         ra: 'It would look the same from any galaxy! Try it in the simulation.',
-        rb: '“Exactly! Like raisins in rising dough — each moves away from every other.”'
+        rb: '“Exactly! Like raisins in rising dough, each moves away from every other.”'
       },
-      sim: 'Start the expansion. Click another galaxy to make it “ours” — do all the others still run away from it?',
+      sim: 'Start the expansion. Click another galaxy to make it “ours”, do all the others still run away from it?',
       idea: {
         title: 'Hubble’s law',
         text: 'The speed at which a galaxy moves away is proportional to its distance. The Hubble constant H₀ ≈ 70 km/s per megaparsec.',
@@ -209,20 +209,20 @@ export default {
       choice: {
         a: 'Black holes are made up',
         b: 'Anything can become a black hole if squeezed enough',
-        ra: 'They are real — at the centre of our galaxy there is one with the mass of 4 million Suns!',
+        ra: 'They are real, at the centre of our galaxy there is one with the mass of 4 million Suns!',
         rb: '“Exactly! The Sun would have to shrink to a radius of 3 km, and the Earth to 9 mm.”'
       },
-      sim: 'Choose a mass and see the Schwarzschild radius. Move the test body closer — when does the escape velocity equal the speed of light?',
+      sim: 'Choose a mass and see the Schwarzschild radius. Move the test body closer, when does the escape velocity equal the speed of light?',
       idea: {
         title: 'The Schwarzschild radius',
-        text: 'A black hole has a boundary — the event horizon. It lies at the Schwarzschild radius, where the escape velocity equals the speed of light. The radius grows in proportion to the mass.',
+        text: 'A black hole has a boundary, the event horizon. It lies at the Schwarzschild radius, where the escape velocity equals the speed of light. The radius grows in proportion to the mass.',
         formula: 'rₛ = 2GM / c² ≈ 3 km · M / M☉'
       },
       challenge: {
         q: 'What is the Schwarzschild radius, in kilometres, of a black hole with {m} solar masses? (For one solar mass it is about 3 km.)',
         hint: 'The radius is proportional to the mass: multiply by 3 km.'
       },
-      outro: 'You have reached the edge of the known. You get the darkest crystal — and the most precious.'
+      outro: 'You have reached the edge of the known. You get the darkest crystal, and the most precious.'
     }
   },
   sims: {
@@ -243,7 +243,7 @@ export default {
     parallax: { title: 'Parallax', hint: 'Move the Earth and change the star’s distance.', bg: 'distant stars', shift: 'shift', ly: 'light years', dist: 'Distance', half: '+ half a year', proxima: 'Proxima Centauri' },
     transit: { title: 'Transit', hint: 'Choose a size and send the planet across.', curve: 'Star brightness', time: 'time →', depth: 'Dimming', run: 'Run a transit', earth: 'like Earth in front of the Sun', jupiter: 'like Jupiter in front of the Sun' },
     starcolor: { title: 'Temperature and colour', hint: 'Change the temperature.', temp: 'Temperature', stars: { betelgeuse: 'Betelgeuse', sun: 'the Sun', sirius: 'Sirius', rigel: 'Rigel' } },
-    hubble: { title: 'Expansion', hint: 'Start it and click another galaxy.', home: 'the green one is “ours” — click another', scale: 'Scale', perMpc: 'per Mpc', expand: 'Expand', pause: 'Pause', again: 'Restart' },
+    hubble: { title: 'Expansion', hint: 'Start it and click another galaxy.', home: 'the green one is “ours”, click another', scale: 'Scale', perMpc: 'per Mpc', expand: 'Expand', pause: 'Pause', again: 'Restart' },
     blackhole: {
       title: 'Black hole', hint: 'Choose a mass and move the test body closer.', photon: 'photon sphere (1.5 rₛ)', mass: 'Mass', escape: 'Escape velocity', horizon: 'Horizon: not even light escapes!', outside: 'Outside the horizon: light escapes.', mkm: 'million km', million: 'million', earthMass: 'Earth’s mass',
       presets: { earth: 'Earth', sun: 'the Sun', stellar: 'stellar (10 M☉)', sgr: 'Sagittarius A*' }
@@ -251,25 +251,25 @@ export default {
   },
   essence: {
     planets: 'Light is the fastest thing, but space is huge: 8 minutes to the Sun, more than 4 hours to Neptune.',
-    moonphases: 'The Moon is not “eaten” — half of it is always lit, and we see it from different angles.',
+    moonphases: 'The Moon is not “eaten”, half of it is always lit, and we see it from different angles.',
     seasons: 'The seasons come from the tilt of the Earth’s axis, not from the distance to the Sun.',
     weight: 'Mass is the same everywhere; weight P = m · g depends on the planet.',
     parallax: 'The farther the star, the less it shifts: d = 1/p.',
     exoplanet: 'A planet gives itself away by covering a little of its star: the dip is (Rp/R★)².',
     starcolor: 'A star’s colour is a thermometer: hotter shines bluer.',
     hubble: 'The universe is expanding: farther galaxies run away faster, v = H₀ · d.',
-    blackhole: 'A black hole is a body squeezed below its Schwarzschild radius — not even light gets out.'
+    blackhole: 'A black hole is a body squeezed below its Schwarzschild radius, not even light gets out.'
   },
   curious: {
     planets: 'If the Sun were the size of a football, the Earth would be a pinhead 25 metres away.',
     moonphases: 'From Earth we always see the same side of the Moon. Its far side was first photographed in 1959.',
-    seasons: 'In January the Earth is closest to the Sun — and in Bulgaria it is winter then.',
+    seasons: 'In January the Earth is closest to the Sun, and in Bulgaria it is winter then.',
     weight: 'On the Moon the Apollo astronauts hopped like kangaroos, because they weighed 6 times less.',
     parallax: 'The parallax of the nearest star is smaller than the width of a coin seen from about 5 km away.',
-    exoplanet: 'More than 5000 exoplanets are known today — the first one around a Sun-like star was found in 1995.',
-    starcolor: 'Blue stars live short lives — a few million years — while red dwarfs can shine for trillions of years.',
+    exoplanet: 'More than 5000 exoplanets are known today, the first one around a Sun-like star was found in 1995.',
+    starcolor: 'Blue stars live short lives, a few million years, while red dwarfs can shine for trillions of years.',
     hubble: 'The Hubble Space Telescope is named after Edwin Hubble and has orbited the Earth since 1990.',
-    blackhole: 'If the Earth became a black hole, it would be the size of a marble — about 9 mm.'
+    blackhole: 'If the Earth became a black hole, it would be the size of a marble, about 9 mm.'
   },
   missions: {
     'pl-jup': 'Send light to Jupiter',

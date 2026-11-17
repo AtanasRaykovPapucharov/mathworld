@@ -7,7 +7,7 @@ export default function () {
     : (process.env.VUE_ROUTER_MODE === 'history' ? createWebHistory : createWebHashHistory)
 
   return createRouter({
-    // котва (#grade): страниците се зареждат лениво — изчакваме елемента да се появи
+    // котва (#grade): страниците се зареждат лениво, изчакваме елемента да се появи
     scrollBehavior: (to) => {
       if (!to.hash) return { left: 0, top: 0 }
       return new Promise(resolve => {

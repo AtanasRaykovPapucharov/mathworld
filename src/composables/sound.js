@@ -1,4 +1,4 @@
-// Звукови ефекти, синтезирани с Web Audio API — без звукови файлове (малко, бързо, офлайн).
+// Звукови ефекти, синтезирани с Web Audio API, без звукови файлове (малко, бързо, офлайн).
 // Употреба: import { sfx } from 'src/composables/sound'; sfx('success')
 import { watch } from 'vue'
 
@@ -62,13 +62,13 @@ function noise ({ dur = 0.2, vol = 0.2, at = 0, filter = 1200, q = 1, attack = 0
   const src = c.createBufferSource(); src.buffer = buf
   const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = filter; bp.Q.value = q
   const g = c.createGain()
-  // плавно появяване и затихване — без „пукане“
+  // плавно появяване и затихване, без „пукане“
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
   src.connect(bp); bp.connect(g); g.connect(sfxBus); src.start(t); src.stop(t + dur + 0.05)
 }
 
 // Всички ефекти са меки: синусоиди (без квадратни и трионни вълни), ниски честоти,
-// плавно начало и затихване, тихи нива. Акордите са от пентатоника — винаги звучат приятно.
+// плавно начало и затихване, тихи нива. Акордите са от пентатоника, винаги звучат приятно.
 const SOUNDS = {
   click: () => tone({ f: 620, f2: 560, dur: 0.07, vol: 0.035, attack: 0.008 }),
   tick: () => tone({ f: 880, dur: 0.05, vol: 0.025, attack: 0.006 }),
@@ -78,7 +78,7 @@ const SOUNDS = {
   dice: () => { for (let i = 0; i < 5; i++) tone({ f: 500 + Math.random() * 200, dur: 0.06, vol: 0.03, at: i * 0.08 + Math.random() * 0.02, attack: 0.008 }) },
   land: () => tone({ f: 180, f2: 120, dur: 0.22, vol: 0.09, attack: 0.02 }),
   success: () => [523.25, 659.25, 783.99].forEach((f, i) => tone({ f, dur: 0.5, vol: 0.06, at: i * 0.11, attack: 0.03 })),
-  // грешка: две тихи, ниски, слизащи ноти — подсказка, а не наказание
+  // грешка: две тихи, ниски, слизащи ноти, подсказка, а не наказание
   error: () => { tone({ f: 392, dur: 0.22, vol: 0.05, attack: 0.03 }); tone({ f: 329.63, dur: 0.32, vol: 0.05, at: 0.14, attack: 0.03 }) },
   crystal: () => [880, 1046.5, 1318.5, 1568].forEach((f, i) => tone({ f, dur: 0.9, vol: 0.035, at: 0.2 + i * 0.1, attack: 0.04 })),
   ding: () => { tone({ f: 1046.5, dur: 1.0, vol: 0.06, attack: 0.02 }); tone({ f: 1568, dur: 0.7, vol: 0.02, attack: 0.03 }) },

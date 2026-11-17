@@ -45,7 +45,7 @@ import SimFrame from 'components/ui/SimFrame.vue'
 
 const { locale } = useI18n()
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 3 }).format(v)
-// Събития при хвърляне на два зара (a — първи, b — втори)
+// Събития при хвърляне на два зара (a, първи, b, втори)
 const TESTS = {
   sum7: (a, b) => a + b === 7,
   even: (a, b) => (a + b) % 2 === 0,

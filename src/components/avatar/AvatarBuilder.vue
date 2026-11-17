@@ -20,7 +20,7 @@ const GROUPS = [
   { key: 'hair', parts: ['hair', 'hairColor'] },
   { key: 'eyes', parts: ['eyes', 'eyeColor'] },
   { key: 'face', parts: ['brows', 'browColor', 'nose', 'mouth', 'facial'] },
-  { key: 'accessory', parts: ['headwear', 'eyewear', 'ears', 'extras'] }, // четири групи — шапка и очила заедно
+  { key: 'accessory', parts: ['headwear', 'eyewear', 'ears', 'extras'] }, // четири групи, шапка и очила заедно
   { key: 'clothes', parts: ['shirt', 'background'] }
 ]
 
@@ -40,12 +40,12 @@ watch(open, isOpen => {
   history.value = []
 })
 
-/* Всяка промяна може да се върне — да опиташ не струва нищо. */
+/* Всяка промяна може да се върне, да опиташ не струва нищо. */
 const history = ref([])
 const remember = () => { history.value.push({ config: config.value, image: image.value }); if (history.value.length > 40) history.value.shift() }
 function undo () { const last = history.value.pop(); if (!last) return; config.value = last.config; image.value = last.image; sfx('click') }
 function set (part, value) { remember(); image.value = null; config.value = { ...config.value, [part]: value }; sfx('click') }
-/** Друг избор само за една част — лицето се „побутва“, не се прави наново. */
+/** Друг избор само за една част, лицето се „побутва“, не се прави наново. */
 function rollPart (part) {
   remember(); image.value = null
   const list = AVATAR_OPTIONS[part]; const others = list.filter(v => v !== config.value[part])

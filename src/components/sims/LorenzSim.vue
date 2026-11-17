@@ -26,8 +26,8 @@ import SimFrame from 'components/ui/SimFrame.vue'
 import { sfx } from 'src/composables/sound'
 import { useReport } from 'src/composables/report'
 
-// Атракторът на Лоренц: три уравнения за конвекция във въздуха. Две почти еднакви начала —
-// разлика една стохилядна — след малко се разделят напълно („ефектът на пеперудата“).
+// Атракторът на Лоренц: три уравнения за конвекция във въздуха. Две почти еднакви начала
+// разлика една стохилядна, след малко се разделят напълно („ефектът на пеперудата“).
 const SIG = 10; const BETA = 8 / 3
 const cv = ref(null); const running = ref(false); const rho = ref(28); const view = ref(20)
 const t = ref(0); const gap = ref(1e-5); const split = ref(false)

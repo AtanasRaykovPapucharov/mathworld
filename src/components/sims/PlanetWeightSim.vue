@@ -51,7 +51,7 @@ const nf = (v, d) => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg
 const sel = ref(3); const m = ref(40); const busy = ref(false); const jumped = ref({}); const jumpY = ref(0)
 const cur = computed(() => BODIES[sel.value])
 const F = computed(() => m.value * cur.value.g)
-const V0 = 2.5 // скорост на отскока, m/s — еднаква навсякъде
+const V0 = 2.5 // скорост на отскока, m/s, еднаква навсякъде
 const jumpH = computed(() => (V0 * V0) / (2 * cur.value.g))
 let raf = 0
 function jump () {

@@ -1,5 +1,5 @@
 // Филми за математика, физика, химия и космос.
-// Линковете водят към търсене (YouTube, Уикипедия, IMDb) — така винаги работят и не зависят от един качен клип.
+// Линковете водят към търсене (YouTube, Уикипедия, IMDb) така винаги работят и не зависят от един качен клип.
 // kind: doc (документален), series (поредица), film (игрален); age: all | 12 | 16 (ориентир за възраст)
 const f = (id, title, year, kind, fields, by, extra = {}) => ({ id, title, year, kind, fields, by, ...extra })
 const AK = 'Jim Al-Khalili'
@@ -7,7 +7,6 @@ const AK = 'Jim Al-Khalili'
 export const FILMS = [
   // ── Джим Ал-Халили ──
   f('atom', 'Atom', 2007, 'series', ['phys', 'chem'], AK, { ch: 'BBC Four', eps: 3, sci: ['rutherford', 'bohr', 'einstein'], chapters: ['atom'] }),
-  f('scienceislam', 'Science and Islam', 2009, 'series', ['math', 'phys', 'chem'], AK, { ch: 'BBC Four', eps: 3, sci: ['alkhwarizmi', 'khayyam'], chapters: ['scales'] }),
   f('volatile', 'Chemistry: A Volatile History', 2010, 'series', ['chem'], AK, { ch: 'BBC Four', eps: 3, sci: ['lavoisier', 'mendeleev', 'curie'], chapters: ['table'] }),
   f('chaos', 'The Secret Life of Chaos', 2010, 'doc', ['math', 'phys'], AK, { ch: 'BBC Four', sci: ['turing', 'lorenzE', 'mandelbrotB'], chapters: ['lorenz', 'mandelbrot', 'logistic'] }),
   f('everything', 'Everything and Nothing', 2011, 'series', ['phys', 'astro'], AK, { ch: 'BBC Four', eps: 2, sci: ['hubble', 'einstein'], chapters: ['hubble'] }),
@@ -42,8 +41,7 @@ export const FILMS = [
   f('imitation', 'The Imitation Game', 2014, 'film', ['math'], 'Morten Tyldum', { age: 12, sci: ['turing'], chapters: ['folding'] }),
   f('hiddenfigures', 'Hidden Figures', 2016, 'film', ['math', 'astro'], 'Theodore Melfi', { age: 'all', chapters: ['orbits'] }),
   f('theoryeverything', 'The Theory of Everything', 2014, 'film', ['phys', 'astro'], 'James Marsh', { age: 12, sci: ['hawking'], chapters: ['blackhole'] }),
-  f('radioactive', 'Radioactive', 2019, 'film', ['chem', 'phys'], 'Marjane Satrapi', { age: 12, sci: ['curie'], chapters: ['atom'] }),
-  f('oppenheimer', 'Oppenheimer', 2023, 'film', ['phys'], 'Christopher Nolan', { age: 16, sci: ['einstein', 'fermi'], chapters: ['atom'] })
+  f('radioactive', 'Radioactive', 2019, 'film', ['chem', 'phys'], 'Marjane Satrapi', { age: 12, sci: ['curie'], chapters: ['atom'] })
 ]
 
 export const AL_KHALILI = AK

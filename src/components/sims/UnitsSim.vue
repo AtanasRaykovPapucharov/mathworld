@@ -10,7 +10,7 @@
           <text v-if="i < ladder.length - 1" x="104" y="44" class="mul">× {{ ladder[i + 1].f }}</text>
         </g>
       </g>
-      <!-- лента: големите мерки са цели блокове, малките — парченца -->
+      <!-- лента: големите мерки са цели блокове, малките, парченца -->
       <g transform="translate(330 70)">
         <text x="0" y="-12" class="lbl">{{ $t('sims.units.bar') }}</text>
         <rect v-for="i in big" :key="'b' + i" :x="0" :y="(i - 1) * 26" :width="300" height="20" rx="5" fill="#f5c451" />

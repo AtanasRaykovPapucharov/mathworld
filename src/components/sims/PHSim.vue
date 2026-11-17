@@ -46,7 +46,7 @@
         <q-btn unelevated rounded color="info" text-color="dark" no-caps label="+5 ml" :disable="V >= 100" @click="add(5)" />
         <q-btn outline rounded color="grey-4" no-caps :icon="auto ? 'pause' : 'water_drop'" :label="$t('sims.ph.drip')" @click="toggle" />
         <q-select v-model="sel" dense outlined dark emit-value map-options options-dense color="primary" style="min-width: 220px" :label="$t('sims.ph.everyday')"
-          :options="ITEMS.map((s, i) => ({ label: `${$t('sims.ph.items.' + s.k)} — pH ${nf(s.ph)}`, value: i }))" />
+          :options="ITEMS.map((s, i) => ({ label: `${$t('sims.ph.items.' + s.k)}, pH ${nf(s.ph)}`, value: i }))" />
         <q-btn-toggle v-model="ind" rounded unelevated no-caps toggle-color="primary" toggle-text-color="dark" color="dark" text-color="grey-4"
           :options="[{ label: $t('sims.ph.universal'), value: 'u' }, { label: $t('sims.ph.phenol'), value: 'p' }]" />
       </div>

@@ -15,7 +15,7 @@ export default {
   save: 'Запази',
   cancel: 'Отказ',
   saved: 'Аватарът е запазен!',
-  badImage: 'Тази картинка не става — опитай PNG, JPEG или WebP.',
+  badImage: 'Тази картинка не става, опитай PNG, JPEG или WebP.',
   downloadFailed: 'Не успях да изтегля картинката.',
   colorN: 'Цвят {n}',
   rollPart: 'Случайно: {part}',

@@ -59,7 +59,7 @@ function reset () { Object.assign(L, { m: 4, d: 3 }); Object.assign(R, { m: 2, d
 </script>
 
 <style scoped>
-.ax { font-size: 12px; fill: #141731; font-weight: 800; }
+.ax { font-size: 12px; fill: #e8e6ff; font-weight: 800; }
 .lbl { font-size: 14px; font-weight: 800; }
 .status { font-size: 20px; font-weight: 800; }
 </style>

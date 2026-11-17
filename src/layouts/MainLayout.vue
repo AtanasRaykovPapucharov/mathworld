@@ -13,7 +13,14 @@
         <q-space />
 
         <q-btn flat round dense icon="search" class="q-mr-xs" @click="searchOpen = true"><q-tooltip>{{ $t('search.title') }} (Ctrl+K)</q-tooltip></q-btn>
-        <router-link :to="{ name: 'atlas' }" class="streak row items-center no-wrap q-mr-sm gt-xs" :class="{ cold: !play.streakAlive }">
+        <q-btn flat round dense class="q-mr-xs daily-btn" :icon="play.dailyAllDone ? 'task_alt' : 'today'" :aria-label="$t('play.daily.kicker')">
+          <q-badge v-if="dailyLeft" floating rounded color="primary" text-color="dark" class="daily-badge">{{ dailyLeft }}</q-badge>
+          <q-tooltip>{{ $t('play.daily.kicker') }}</q-tooltip>
+          <q-menu anchor="bottom middle" self="top middle" :offset="[0, 8]" class="daily-menu" max-width="96vw">
+            <div class="daily-pop"><DailyMissions flat /></div>
+          </q-menu>
+        </q-btn>
+        <router-link :to="{ name: 'profile', hash: '#daily' }" class="streak row items-center no-wrap q-mr-sm gt-xs" :class="{ cold: !play.streakAlive }">
           <span class="fire">🔥</span><span class="q-ml-xs text-weight-bold">{{ play.streakAlive ? play.streak.count : 0 }}</span>
           <q-tooltip>{{ $t('play.streakTip', { n: play.streak.best }) }}</q-tooltip>
         </router-link>
@@ -24,8 +31,7 @@
         </router-link>
         <q-btn flat round dense :to="{ name: 'profile' }" class="q-mr-sm">
           <UserAvatar :size="32" :alt="$t('nav.profile')" />
-          <span class="lvl">{{ play.level }}</span>
-          <q-tooltip>{{ $t('nav.profile') }} · {{ $t('play.titles.' + play.title) }} ({{ $t('play.level', { n: play.level }) }})</q-tooltip>
+          <q-tooltip>{{ $t('nav.profile') }}</q-tooltip>
         </q-btn>
 
         <q-btn-toggle :model-value="locale" @update:model-value="setLocale" dense rounded unelevated no-caps
@@ -198,6 +204,7 @@ import UserAvatar from 'components/avatar/UserAvatar.vue'
 import SearchDialog from 'components/ui/SearchDialog.vue'
 import JourneyBar from 'components/ui/JourneyBar.vue'
 import CardDropDialog from 'components/play/CardDropDialog.vue'
+import DailyMissions from 'components/play/DailyMissions.vue'
 import { usePlay } from 'stores/play'
 import { PLAYABLE_WORLDS, ALL_CHAPTERS } from 'src/data/worlds'
 
@@ -207,6 +214,8 @@ const router = useRouter()
 const progress = useProgress()
 const settings = useSettings()
 const profile = useProfile()
+const playD = usePlay(); playD.ensureDaily()
+const dailyLeft = computed(() => playD.dailyChapters.filter(c => !playD.isDailyDone(c.id)).length)
 const searchOpen = ref(false)
 const drawer = ref(false)
 const play = usePlay()
@@ -221,23 +230,23 @@ function randomChapter () {
   const open = ALL_CHAPTERS.filter(c => progress.isUnlocked(c.worldId, c.index))
   goChapter(open[Math.floor(Math.random() * open.length)])
 }
-const SECTIONS = ['journey', 'play', 'me']
+const SECTIONS = ['journey', 'games', 'collections', 'me']
 // в менюто „Светът на Числата“ → „Числата“ (заглавието „Светове“ стои отгоре)
 const shortWorld = id => t(`worlds.${id}.name`).replace(/^(Светът на|The World of|World of)\s+/, '').replace(/^./, c => c.toUpperCase())
 const links = [
   { sec: 'journey', name: 'cover', icon: 'home', label: 'nav.home' },
   { sec: 'journey', name: 'atlas', icon: 'map', label: 'nav.atlas' },
   { sec: 'journey', name: 'path', icon: 'route', label: 'nav.path' },
-  { sec: 'journey', name: 'map', icon: 'travel_explore', label: 'map.nav' },
   { sec: 'journey', name: 'finale', icon: 'auto_awesome', label: 'fin.nav' },
-  { sec: 'play', name: 'lab', icon: 'science', label: 'nav.lab' },
-  { sec: 'play', name: 'sensors', icon: 'sensors', label: 'sens.nav' },
-  { sec: 'play', name: 'experiments', icon: 'home_work', label: 'home.nav' },
-  { sec: 'play', name: 'arcade', icon: 'sports_esports', label: 'play.arcade.title' },
-  { sec: 'play', name: 'album', icon: 'collections_bookmark', label: 'play.album.title' },
-  { sec: 'play', name: 'scientists', icon: 'school', label: 'sci.nav' },
-  { sec: 'play', name: 'nobel', icon: 'military_tech', label: 'nobel.nav' },
-  { sec: 'play', name: 'films', icon: 'movie', label: 'films.nav' },
+  { sec: 'games', name: 'lab', icon: 'science', label: 'nav.lab' },
+  { sec: 'games', name: 'sensors', icon: 'sensors', label: 'sens.nav' },
+  { sec: 'games', name: 'experiments', icon: 'home_work', label: 'home.nav' },
+  { sec: 'games', name: 'arcade', icon: 'sports_esports', label: 'play.arcade.title' },
+  { sec: 'collections', name: 'album', icon: 'collections_bookmark', label: 'play.album.title' },
+  { sec: 'collections', name: 'scientists', icon: 'school', label: 'sci.nav' },
+  { sec: 'collections', name: 'nobel', icon: 'military_tech', label: 'nobel.nav' },
+  { sec: 'collections', name: 'map', icon: 'travel_explore', label: 'map.nav' },
+  { sec: 'collections', name: 'films', icon: 'movie', label: 'films.nav' },
   { sec: 'me', name: 'shop', icon: 'storefront', label: 'nav.shop' },
   { sec: 'me', name: 'formulas', icon: 'menu_book', label: 'nav.formulas', owned: 'formulas' },
   { sec: 'me', name: 'profile', icon: 'person', label: 'nav.profile' },
@@ -253,7 +262,7 @@ const TABS = [
   { name: 'profile', icon: 'person', label: 'ux.short.profile', match: ['profile', 'shop', 'formulas', 'report', 'teachers'] }
 ]
 const route = useRoute()
-// изглед: по-едър текст и по-малко движение (по подразбиране — според устройството)
+// изглед: по-едър текст и по-малко движение (по подразбиране, според устройството)
 const prefersCalm = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false
 const calm = computed(() => settings.calm ?? prefersCalm)
 watchEffect(() => {
@@ -278,11 +287,12 @@ function confirmReset () {
 .lang { border: 1px solid rgba(255,255,255,.12); }
 .logo { display: block; border-radius: 9px; filter: drop-shadow(0 0 8px rgba(245, 196, 81, .35)); transition: transform .4s var(--ease-spring, ease); }
 .brand:hover .logo { transform: rotate(-12deg) scale(1.06); }
+.daily-pop { width: 430px; max-width: 94vw; }
+.daily-badge { top: -2px; right: -4px; font-size: .7rem; font-weight: 800; }
 .streak { padding: 4px 10px; border-radius: 999px; background: rgba(255,138,61,.12); border: 1px solid rgba(255,138,61,.35); color: #ffd0a8; text-decoration: none; }
 .streak.cold { filter: grayscale(1); opacity: .6; }
 .fire { display: inline-block; animation: fire 1.2s ease-in-out infinite alternate; }
 @keyframes fire { from { transform: scale(1) rotate(-4deg); } to { transform: scale(1.15) rotate(4deg); } }
-.lvl { position: absolute; right: -4px; bottom: -4px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px; background: var(--gold); color: #141731; font-size: 10px; font-weight: 900; line-height: 16px; text-align: center; }
 .side-nav { background: rgba(11, 13, 34, .82); backdrop-filter: blur(12px); border-right: 1px solid var(--line); }
 .nav-item { border-radius: 12px; margin-bottom: 2px; color: var(--ink-soft); font-weight: 700; }
 .q-list--dense .nav-item { font-size: .9rem; line-height: 1.2; }

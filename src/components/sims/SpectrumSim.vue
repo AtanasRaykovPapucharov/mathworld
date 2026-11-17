@@ -69,7 +69,7 @@
       <template v-else>
       <div class="row justify-center q-gutter-md q-mb-md">
         <div class="readout formula" style="font-size:1.05rem">Eₙ = −13,6 / n² eV</div>
-        <div class="readout formula" style="font-size:1.05rem">ΔE = {{ nf(dE) }} eV → λ = 1240 / ΔE = {{ from > to ? nf0(1240 / dE) + ' nm' : '—' }}</div>
+        <div class="readout formula" style="font-size:1.05rem">ΔE = {{ nf(dE) }} eV → λ = 1240 / ΔE = {{ from > to ? nf0(1240 / dE) + ' nm' : '-' }}</div>
       </div>
       <div class="sim-controls">
         <div class="ctl"><div class="ctl-label"><span>{{ $t('sims.spectrum.from') }}</span> <b>n = {{ from }}</b></div><q-slider v-model="from" :min="2" :max="6" markers color="warning" /></div>
@@ -95,7 +95,7 @@ const { locale } = useI18n()
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(v)
 const nf0 = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 0 }).format(v)
 const E = n => -13.6 / (n * n)
-const ly = n => 300 - (Math.log(n) / Math.log(6)) * 270 // схематично: n=1 долу, по-високите нива — нагоре
+const ly = n => 300 - (Math.log(n) / Math.log(6)) * 270 // схематично: n=1 долу, по-високите нива, нагоре
 const from = ref(3); const to = ref(2); const photon = ref(-1); const eY = ref(3); const seen = ref([])
 const dE = computed(() => Math.abs(E(from.value) - E(to.value)))
 const lambda = computed(() => 1240 / dE.value)

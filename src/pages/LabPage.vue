@@ -43,7 +43,7 @@ import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const ALL = PLAYABLE_WORLDS.flatMap(w => w.chapters)
-// ?sim=<глава> — напр. от телескопа на картата на света
+// ?sim=<глава>, напр. от телескопа на картата на света
 const current = ref(ALL.find(c => c.id === route.query.sim) || ALL.find(c => c.id === 'goldberg'))
 const listEl = ref(null)
 function select (c) {
@@ -67,7 +67,7 @@ onMounted(async () => {
 @media (max-width: 1023px) {
   .lab-grid { grid-template-columns: minmax(0, 1fr); }
   .lab-list { position: static; max-height: 46vh; }
-  /* на телефон симулацията е първа, а списъкът — под нея */
+  /* на телефон симулацията е първа, а списъкът, под нея */
   .lab-sim { order: -1; }
 }
 </style>

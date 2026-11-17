@@ -43,8 +43,8 @@ const rarity = computed(() => rarityOf(el.value))
 .cnt { font-size: .7rem; font-weight: 800; color: var(--gold-hi); }
 .sym { font-family: 'Philosopher', serif; font-size: 2.6rem; font-weight: 700; text-align: center; margin: auto 0; line-height: 1; color: var(--c); }
 .small .sym { font-size: 1rem; }
-.sym.q { color: rgba(200,200,220,.32); }
-.empty .z { opacity: .45; }
+.sym.q { color: rgba(200,200,220,.55); }
+.empty .z { opacity: .7; }
 .empty .nm { color: rgba(200,200,220,.4); }
 .empty .rar { color: rgba(200,200,220,.35); }
 .empty .lk { color: rgba(200,200,220,.35); }

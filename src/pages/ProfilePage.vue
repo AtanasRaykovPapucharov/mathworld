@@ -20,6 +20,9 @@
         </div>
       </div>
 
+      <!-- мисии на деня и серия -->
+      <div id="daily" class="daily-wrap"><DailyBar /></div>
+
       <!-- клас: мисиите на деня са от него и по-надолу -->
       <div id="grade" class="glass q-pa-lg q-mb-lg grade-box">
         <div class="row items-center q-mb-xs">
@@ -38,11 +41,6 @@
         <div class="q-mt-md text-gold">
           <q-icon name="today" class="q-mr-xs" />
           {{ profile.grade === null ? $t('profile.gradeNone') : profile.grade === 0 ? $t('profile.gradeAll') : $t('profile.gradeNow', { n: profile.grade }) }}
-        </div>
-        <div v-if="profile.grade !== null" class="row q-gutter-sm q-mt-sm">
-          <router-link v-for="c in play.dailyChapters" :key="c.id" :to="{ name: 'chapter', params: { worldId: c.worldId, chapterId: c.id } }" class="dchip">
-            <q-icon :name="play.isDailyDone(c.id) ? 'task_alt' : c.icon" size="16px" class="q-mr-xs" />{{ $t(`chapters.${c.id}.title`) }} · {{ $t('profile.gradeN', { n: c.grade }) }}
-          </router-link>
         </div>
       </div>
 
@@ -140,6 +138,7 @@ import NulaOrb from 'components/ui/NulaOrb.vue'
 import BookDialog from 'components/ui/BookDialog.vue'
 import UserAvatar from 'components/avatar/UserAvatar.vue'
 import AvatarBuilder from 'components/avatar/AvatarBuilder.vue'
+import DailyBar from 'components/play/DailyBar.vue'
 import { usePlay } from 'stores/play'
 import { sfx } from 'src/composables/sound'
 import { today as todayFn } from 'stores/play'
@@ -196,7 +195,7 @@ a.stat { text-decoration: none; color: inherit; }
 .stat b { font-size: 1.3rem; } .stat span { font-size: .72rem; color: var(--ink-faint); text-align: center; }
 .wrow { text-decoration: none; color: var(--ink); padding: 6px 10px; border-radius: 12px; transition: background .2s; }
 .wrow:hover { background: rgba(255,255,255,.04); }
-.badge { width: 104px; padding: 10px 6px; border-radius: 14px; text-align: center; background: rgba(255,255,255,.03); color: #4a4f8a; border: 1px dashed rgba(255,255,255,.1); }
+.badge { width: 104px; padding: 10px 6px; border-radius: 14px; text-align: center; background: rgba(255,255,255,.03); color: #8f8cc4; border: 1px dashed rgba(255,255,255,.1); }
 .badge.on { color: var(--gold); border: 1px solid rgba(245,196,81,.45); background: rgba(245,196,81,.08); animation: popIn .5s var(--ease-spring); }
 .bt { font-size: .75rem; font-weight: 800; margin-top: 4px; }
 .bag { cursor: pointer; height: 100%; transition: transform .2s var(--ease-spring); }
@@ -210,9 +209,7 @@ a.stat { text-decoration: none; color: inherit; }
 .gbtn:hover { transform: translateY(-2px); background: rgba(245,196,81,.12); }
 .gbtn.on { background: var(--gold, #f5c451); color: #141731; border-color: transparent; box-shadow: 0 4px 14px rgba(245,196,81,.35); }
 .gbtn:focus-visible { outline: 2px solid var(--gold, #f5c451); outline-offset: 2px; }
-.dchip { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; background: rgba(98,182,255,.12); color: #cfe6ff; text-decoration: none; font-size: .85rem; }
 .wchip { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.05); color: inherit; text-decoration: none; font-size: .9rem; }
 .wchip.due { background: rgba(255,184,107,.14); }
 .boxes { color: #7fe0a8; letter-spacing: 1px; font-size: .7rem; }
-.dchip:hover { background: rgba(98,182,255,.22); }
 </style>

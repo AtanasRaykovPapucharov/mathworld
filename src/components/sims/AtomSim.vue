@@ -17,13 +17,13 @@
         <text x="18" y="38" class="z" :style="{ fill: color }">{{ p }}</text>
         <text x="292" y="38" text-anchor="end" class="a">A = {{ p + n }}</text>
         <text x="155" y="122" text-anchor="middle" class="sym">{{ el ? el.sym : '?' }}<tspan v-if="charge && el" class="chg" dy="-34">{{ chargeStr }}</tspan></text>
-        <text x="155" y="158" text-anchor="middle" class="nm">{{ el ? el[locale === 'en' ? 'en' : 'bg'] : '—' }}</text>
+        <text x="155" y="158" text-anchor="middle" class="nm">{{ el ? el[locale === 'en' ? 'en' : 'bg'] : '-' }}</text>
         <template v-if="el">
           <text x="155" y="184" text-anchor="middle" class="cat" :style="{ fill: color }">{{ $t('sims.atom.cats.' + el.cat) }}{{ el.radioactive ? ' · ☢' : '' }}</text>
           <line x1="20" y1="200" x2="290" y2="200" stroke="#a9a6d6" stroke-opacity=".25" />
           <text x="20" y="226" class="k">{{ $t('sims.atom.mass') }}</text><text x="290" y="226" text-anchor="end" class="v">{{ nf(el.mass) }} u</text>
           <text x="20" y="252" class="k">{{ $t('sims.atom.period') }} / {{ $t('sims.atom.group') }}</text><text x="290" y="252" text-anchor="end" class="v">{{ el.period }} / {{ el.row <= 7 ? el.col : $t('sims.atom.fblock') }}</text>
-          <text x="20" y="278" class="k">{{ $t('sims.atom.shells') }}</text><text x="290" y="278" text-anchor="end" class="v">{{ sh.join(' · ') || '—' }}</text>
+          <text x="20" y="278" class="k">{{ $t('sims.atom.shells') }}</text><text x="290" y="278" text-anchor="end" class="v">{{ sh.join(' · ') || '-' }}</text>
           <text x="20" y="304" class="k">{{ $t('sims.atom.valence') }}</text><text x="290" y="304" text-anchor="end" class="v">{{ sh.length ? sh[sh.length - 1] : 0 }}</text>
           <text x="155" y="336" text-anchor="middle" class="sm">{{ charge === 0 ? $t('sims.atom.neutral') : $t('sims.atom.ion') }} · {{ n === el.n ? $t('sims.atom.common') : $t('sims.atom.isotope') }}</text>
         </template>
@@ -100,7 +100,7 @@ const nucleus = computed(() => {
   })
 })
 function pick (e) { vals.p = e.Z; vals.n = e.n; vals.e = e.Z; sfx('pop') }
-// /lab?sim=atom&z=26 — отваря атома на дадения елемент (напр. от Албума)
+// /lab?sim=atom&z=26, отваря атома на дадения елемент (напр. от Албума)
 const qz = Number(useRoute()?.query?.z)
 if (qz >= 1 && qz <= 118) { const e0 = PERIODIC[qz - 1]; vals.p = e0.Z; vals.n = e0.n; vals.e = e0.Z }
 useReport('AtomSim', () => ({ p: vals.p, n: vals.n, e: vals.e }))

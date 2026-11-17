@@ -22,16 +22,25 @@ export const i18n = createI18n({
   messages
 })
 
-/** Смяна на езика: vue-i18n + Quasar language pack + <html lang> + localStorage */
+/** <html lang>, заглавието в раздела на браузъра и описанието според езика */
+function applyHead (loc) {
+  document.documentElement.setAttribute('lang', loc)
+  const t = i18n.global.t
+  document.title = t('app.title')
+  const desc = document.querySelector('meta[name="description"]')
+  if (desc) desc.setAttribute('content', t('app.subtitle'))
+}
+
+/** Смяна на езика: vue-i18n + Quasar language pack + <html lang> + <title> + localStorage */
 export function setLocale (loc) {
   i18n.global.locale.value = loc
   try { localStorage.setItem(STORAGE_KEY, loc) } catch (e) { /* ignore */ }
-  document.documentElement.setAttribute('lang', loc)
+  applyHead(loc)
   Quasar.lang.set(loc === 'en' ? langEn : langBg)
 }
 
 export default ({ app }) => {
   app.use(i18n)
-  document.documentElement.setAttribute('lang', i18n.global.locale.value)
+  applyHead(i18n.global.locale.value)
   Quasar.lang.set(i18n.global.locale.value === 'en' ? langEn : langBg)
 }

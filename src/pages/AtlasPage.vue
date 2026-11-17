@@ -6,28 +6,6 @@
         <h2>{{ $t('atlas.title') }}</h2>
         <p class="text-soft q-mt-sm" style="max-width:640px;margin-inline:auto">{{ $t('atlas.intro') }}</p>
       </div>
-      <!-- Пътеводител: къде си и накъде продължаваш -->
-      <router-link v-if="resume.kind !== 'end'" :to="journey.routeOf(resume)" class="continue glass row no-wrap items-center q-pa-md q-mb-md" :style="{ '--rc': resumeWorld.color }">
-        <div class="ic"><q-icon :name="resumeWorld.icon" size="28px" /></div>
-        <div class="col q-ml-md" style="min-width:0">
-          <div class="text-overline" :style="{ color: resumeWorld.color }"><q-icon name="near_me" class="q-mr-xs" />{{ $t('journey.continueJourney') }} · {{ $t('journey.worldOf', { n: worldNo(resumeWorld.id), m: WORLD_COUNT }) }}</div>
-          <div class="text-weight-bold ellipsis" style="font-size:1.1rem">{{ $t(`worlds.${resumeWorld.id}.name`) }} › {{ resumeTitle }}</div>
-          <div v-if="resume.chapter" class="text-faint ellipsis">{{ $t('journey.discover', { idea: $t(`chapters.${resume.chapter.id}.idea.title`) }) }}</div>
-        </div>
-        <q-icon name="play_circle" size="38px" :style="{ color: resumeWorld.color }" />
-      </router-link>
-      <DailyBar />
-      <!-- финалът: показва се, щом е победен поне един пазител -->
-      <router-link v-if="bossCount > 0 || progressStore.freeMode" :to="{ name: 'finale' }" class="glass finale-card row items-center no-wrap q-mt-md">
-        <span class="fin-ico">✦</span>
-        <div class="col q-ml-md">
-          <div class="text-overline text-accent">{{ $t('fin.kicker') }}</div>
-          <div class="text-weight-bold">{{ $t('fin.title') }}</div>
-          <div class="text-faint" style="font-size:.88rem">{{ playStore.bosses.finale ? '🏅 ' + $t('fin.titleBadge') : bossCount >= 3 || progressStore.freeMode ? $t('fin.go') : $t('fin.locked', { n: 3, k: bossCount }) }}</div>
-        </div>
-        <q-icon name="arrow_forward" />
-      </router-link>
-
       <div class="map glass">
         <svg viewBox="0 0 1000 940" class="sim-svg atlas-svg" role="img" :aria-label="$t('atlas.title')">
           <defs>
@@ -38,8 +16,8 @@
             <filter id="fog" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22" /></filter>
           </defs>
           <rect width="1000" height="940" fill="url(#sea)" />
-          <!-- роза на ветровете в празния ъгъл на картата -->
-          <g class="rose" transform="translate(165 812)" opacity=".6">
+          <!-- роза на ветровете в долната среда, между Шифрите и Звездите -->
+          <g class="rose" transform="translate(500 842) scale(.8)" opacity=".6">
             <circle r="58" fill="none" stroke="#f5c451" stroke-opacity=".35" stroke-width="2" />
             <circle r="44" fill="none" stroke="#f5c451" stroke-opacity=".2" stroke-dasharray="3 6" />
             <path d="M0 -70 L10 -10 L0 0 L-10 -10 Z M0 70 L10 10 L0 0 L-10 10 Z" fill="#f5c451" fill-opacity=".55" />
@@ -108,6 +86,11 @@
                 <ellipse :cx="w.island.x - 18" :cy="w.island.y - 8" rx="44" ry="11" fill="none" stroke="#141731" stroke-opacity=".55" stroke-width="4" transform-origin="center" :transform="`rotate(-18 ${w.island.x - 18} ${w.island.y - 8})`" />
                 <path :d="`M${w.island.x + 40} ${w.island.y - 40} l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5 l12 -5 z`" />
               </template>
+              <template v-else-if="w.id === 'cyber'">
+                <rect :x="w.island.x - 52" :y="w.island.y - 22" width="36" height="30" rx="5" fill="none" stroke="#141731" stroke-opacity=".55" stroke-width="4" />
+                <path :d="`M${w.island.x - 46} ${w.island.y - 22} v-10 a12 12 0 0 1 24 0 v10`" fill="none" stroke="#141731" stroke-opacity=".55" stroke-width="4" />
+                <text :x="w.island.x + 2" :y="w.island.y + 4" font-size="30" font-family="monospace">01</text>
+              </template>
               <template v-else-if="w.id === 'advanced'">
                 <text :x="w.island.x - 38" :y="w.island.y + 8" font-size="50" font-style="italic">∫</text>
                 <text :x="w.island.x - 6" :y="w.island.y - 4" font-size="30" font-style="italic">ħ</text>
@@ -158,6 +141,29 @@
           </q-card>
         </div>
       </div>
+
+      <!-- Пътеводител и финал, най-отдолу: къде си и накъде продължаваш -->
+      <div class="q-mt-lg">
+      <router-link v-if="resume.kind !== 'end'" :to="journey.routeOf(resume)" class="continue glass row no-wrap items-center q-pa-md q-mb-md" :style="{ '--rc': resumeWorld.color }">
+        <div class="ic"><q-icon :name="resumeWorld.icon" size="28px" /></div>
+        <div class="col q-ml-md" style="min-width:0">
+          <div class="text-overline" :style="{ color: resumeWorld.color }"><q-icon name="near_me" class="q-mr-xs" />{{ $t('journey.continueJourney') }} · {{ $t('journey.worldOf', { n: worldNo(resumeWorld.id), m: WORLD_COUNT }) }}</div>
+          <div class="text-weight-bold ellipsis" style="font-size:1.1rem">{{ $t(`worlds.${resumeWorld.id}.name`) }} › {{ resumeTitle }}</div>
+          <div v-if="resume.chapter" class="text-faint ellipsis">{{ $t('journey.discover', { idea: $t(`chapters.${resume.chapter.id}.idea.title`) }) }}</div>
+        </div>
+        <q-icon name="play_circle" size="38px" :style="{ color: resumeWorld.color }" />
+      </router-link>
+      <!-- финалът: показва се, щом е победен поне един пазител -->
+      <router-link v-if="bossCount > 0 || progressStore.freeMode" :to="{ name: 'finale' }" class="glass finale-card row items-center no-wrap q-mt-md">
+        <span class="fin-ico">✦</span>
+        <div class="col q-ml-md">
+          <div class="text-overline text-accent">{{ $t('fin.kicker') }}</div>
+          <div class="text-weight-bold">{{ $t('fin.title') }}</div>
+          <div class="text-faint" style="font-size:.88rem">{{ playStore.bosses.finale ? '🏅 ' + $t('fin.titleBadge') : bossCount >= 3 || progressStore.freeMode ? $t('fin.go') : $t('fin.locked', { n: 3, k: bossCount }) }}</div>
+        </div>
+        <q-icon name="arrow_forward" />
+      </router-link>
+      </div>
     </div>
   </q-page>
 </template>
@@ -168,7 +174,6 @@ import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { WORLDS, getWorld } from 'src/data/worlds'
 import { useProgress } from 'stores/progress'
-import DailyBar from 'components/play/DailyBar.vue'
 import { usePlay as usePlayFin } from 'stores/play'
 import { useProgress as useProgressFin } from 'stores/progress'
 import { PLAYABLE_WORLDS as PW_FIN } from 'src/data/worlds'
@@ -191,7 +196,7 @@ const resumeTitle = computed(() => {
 })
 
 // Точките-задачи: подреждат се на два реда в долната част на острова и се проверява,
-// че всяка точка (с поле около нея) е изцяло вътре в контура. Ако не се събират — точките се смаляват.
+// че всяка точка (с поле около нея) е изцяло вътре в контура. Ако не се събират, точките се смаляват.
 const DOT_LAYOUT = Object.fromEntries(WORLDS.map(w => {
   const { x, y, r, seed } = w.island; const poly = blobPoints(x, y, r, seed)
   const n = w.chapters.length; const half = Math.ceil(n / 2)
@@ -210,7 +215,7 @@ const DOT_LAYOUT = Object.fromEntries(WORLDS.map(w => {
 }))
 const dot = (w, i) => DOT_LAYOUT[w.id][i]
 
-// Връзки от центъра (Физиката) към всеки друг свят — леко извити.
+// Връзки от центъра (Физиката) към всеки друг свят, леко извити.
 const hub = WORLDS.find(w => w.id === 'physics')
 const links = WORLDS.filter(w => w !== hub).map((w, i) => {
   const x0 = hub.island.x; const y0 = hub.island.y; const x1 = w.island.x; const y1 = w.island.y
@@ -229,6 +234,8 @@ const bossCount = computed(() => PW_FIN.filter(w => playStore.bosses[w.id]).leng
 
 <style scoped>
 .map { overflow: hidden; padding: 0; }
+.continue .text-overline { line-height: 1.5; }
+@media (max-width: 599px) { .continue .text-overline { font-size: .62rem; letter-spacing: .06em; } }
 .continue { text-decoration: none; color: inherit; border: 1px solid color-mix(in srgb, var(--rc) 45%, transparent); background: radial-gradient(600px 120px at 0% 50%, color-mix(in srgb, var(--rc) 16%, transparent), transparent); transition: transform .2s; }
 .continue:hover { transform: translateY(-2px); }
 .continue .ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--rc); color: #141731; flex: none; }

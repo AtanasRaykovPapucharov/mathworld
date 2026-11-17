@@ -68,7 +68,7 @@ const VAL = ['#ff6b81', '#ff9f6b', '#ffd23d', '#c8e86b', '#5be39b', '#3dd6c6', '
 const sel = ref(11); const mode = ref('cat')
 const cur = computed(() => PERIODIC[sel.value - 1])
 const block = e => (e.row > 7 ? 'f' : e.Z === 2 || e.col <= 2 ? 's' : e.col >= 13 ? 'p' : 'd')
-// външни (валентни) електрони — за главните групи е лесно: 1, 2 и 13–18
+// външни (валентни) електрони, за главните групи е лесно: 1, 2 и 13–18
 const valence = e => (e.Z === 2 ? 2 : block(e) === 's' ? e.col : block(e) === 'p' ? e.col - 10 : 0)
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
 const groupLine = computed(() => {

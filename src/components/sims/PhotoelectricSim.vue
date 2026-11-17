@@ -38,7 +38,7 @@
     <template #controls>
       <div class="row justify-center q-gutter-md q-mb-md">
         <div class="readout formula" style="font-size:1.05rem">E = hf = 1240 / λ = {{ nf(E) }} eV</div>
-        <div class="readout formula" style="font-size:1.05rem">Eₖ = hf − A = {{ nf(E) }} − {{ nf(metal.W) }} = <b class="q-ml-xs" :class="Ek > 0 ? 'text-positive' : 'text-negative'">{{ Ek > 0 ? nf(Ek) : '—' }}</b> eV</div>
+        <div class="readout formula" style="font-size:1.05rem">Eₖ = hf − A = {{ nf(E) }} − {{ nf(metal.W) }} = <b class="q-ml-xs" :class="Ek > 0 ? 'text-positive' : 'text-negative'">{{ Ek > 0 ? nf(Ek) : '-' }}</b> eV</div>
       </div>
       <div class="row justify-center q-gutter-sm q-mb-md">
         <q-btn-toggle v-model="mi" rounded unelevated no-caps toggle-color="primary" toggle-text-color="dark" color="dark" :options="METALS.map((x, i) => ({ label: $t('sims.photo.metals.' + x.k) + ' (' + nf(x.W) + ' eV)', value: i }))" />
@@ -105,4 +105,4 @@ onMounted(() => { raf = requestAnimationFrame(loop) })
 onBeforeUnmount(() => cancelAnimationFrame(raf))
 </script>
 
-<style scoped>.lbl { font-size: 14px; font-weight: 800; } .tk { font-size: 12px; fill: #a9a6d6; } .em { font-size: 11px; font-weight: 900; fill: #fff; pointer-events: none; } .big { font-size: 20px; font-weight: 900; }</style>
+<style scoped>.lbl { font-size: 14px; font-weight: 800; } .tk { font-size: 12px; fill: #a9a6d6; } .em { font-size: 11px; font-weight: 900; fill: #141731; pointer-events: none; } .big { font-size: 20px; font-weight: 900; }</style>

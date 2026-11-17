@@ -22,7 +22,7 @@
     </svg>
     <template #controls>
       <div class="row justify-center q-mb-md">
-        <div class="readout formula" style="font-size:1.25rem">n₁ · sin α = n₂ · sin β &nbsp;→&nbsp; {{ nf(M1.n) }} · {{ nf(Math.sin(rad(alpha))) }} = {{ tir ? '—' : nf(M2.n) + ' · ' + nf(Math.sin(rad(beta))) }}</div>
+        <div class="readout formula" style="font-size:1.25rem">n₁ · sin α = n₂ · sin β &nbsp;→&nbsp; {{ nf(M1.n) }} · {{ nf(Math.sin(rad(alpha))) }} = {{ tir ? '-' : nf(M2.n) + ' · ' + nf(Math.sin(rad(beta))) }}</div>
       </div>
       <div class="sim-controls">
         <div><div class="ctl-label q-mb-xs">{{ $t('sims.refraction.top') }}</div><q-btn-toggle v-model="i1" dense rounded unelevated no-caps toggle-color="primary" toggle-text-color="dark" color="dark" text-color="grey-4" :options="MED.map((m, i) => ({ label: $t('sims.refraction.m.' + m.id), value: i }))" /></div>

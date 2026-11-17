@@ -39,7 +39,7 @@ import SimFrame from 'components/ui/SimFrame.vue'
 const { locale } = useI18n()
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(v)
 const S = 32; const X = u => 380 + u * S; const Y = v => 210 - v * S
-// px, py — характерна точка на основната функция (връх, начало…)
+// px, py, характерна точка на основната функция (връх, начало…)
 const FUNCS = [
   { name: '□²', f: x => x * x, px: 0, py: 0 },
   { name: '|□|', f: x => Math.abs(x), px: 0, py: 0 },

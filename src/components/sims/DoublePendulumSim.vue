@@ -24,7 +24,7 @@ import SimFrame from 'components/ui/SimFrame.vue'
 import { sfx } from 'src/composables/sound'
 import { useReport } from 'src/composables/report'
 
-// Двойно махало: две махала с почти еднакво начало. Отначало се движат заедно, после — съвсем различно.
+// Двойно махало: две махала с почти еднакво начало. Отначало се движат заедно, после, съвсем различно.
 const G = 9.81; const L1 = 1; const L2 = 1; const M1 = 1; const M2 = 1; const SC = 95
 const cv = ref(null); const running = ref(false); const trails = ref(true)
 const diff = ref(0.01); const a0 = ref(120); const t = ref(0); const gap = ref(0); const split = ref(false)

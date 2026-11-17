@@ -9,7 +9,7 @@ export default () => {
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt.value = e })
   window.addEventListener('appinstalled', () => { installed.value = true; installPrompt.value = null })
   if (process.env.PROD && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    // boot-файлът може да се изпълни и след събитието load — тогава регистрираме веднага
+    // boot-файлът може да се изпълни и след събитието load, тогава регистрираме веднага
     const reg = () => navigator.serviceWorker.register('sw.js').catch(() => {})
     if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg)
   }

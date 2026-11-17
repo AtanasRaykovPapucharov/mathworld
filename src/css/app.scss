@@ -1,8 +1,8 @@
-// ───────────── Атласът на Изгубените Числа — глобални стилове ─────────────
+// ───────────── Атласът на Знанието, глобални стилове ─────────────
 :root {
   --ink: #e9e6ff;
   --ink-soft: #a9a6d6;
-  --ink-faint: #8784bd; // по-светло — по-четимо върху тъмния фон (контраст ≈ 4.5:1)
+  --ink-faint: #8784bd; // по-светло, по-четимо върху тъмния фон (контраст ≈ 4.5:1)
   --bg-0: #0b0d22;
   --bg-1: #141731;
   --bg-2: #1c2045;
@@ -124,7 +124,7 @@ h3 { font-size: 1.35rem; font-weight: 700; }
 .fade-enter-active, .fade-leave-active { transition: opacity .35s; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 
-// Плъзгачи — по-плътни
+// Плъзгачи, по-плътни
 .q-slider__track { height: 6px !important; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -133,7 +133,7 @@ h3 { font-size: 1.35rem; font-weight: 700; }
 .sim-controls .ctl-label .sym { text-transform: none; font-style: normal; letter-spacing: 0; }
 
 /* ── Скролбари: тесни, златисти, в тон с темата ──
-   Chromium/Safari ползват ::-webkit-scrollbar (5px); Firefox — scrollbar-width: thin.
+   Chromium/Safari ползват ::-webkit-scrollbar (5px); Firefox, scrollbar-width: thin.
    Стандартните свойства се задават само за Firefox, иначе в Chrome 121+ те отменят тесните webkit стилове. */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
@@ -185,7 +185,7 @@ html.calm *, html.calm *::before, html.calm *::after {
   // полетата не уголемяват страницата при фокус (iOS приближава при шрифт < 16px)
   input, textarea, select { font-size: 16px !important; }
 }
-html, body { overflow-x: clip; } // clip (не hidden) — не чупи position: sticky
+html, body { overflow-x: clip; } // clip (не hidden), не чупи position: sticky
 
 // печат (отчет за родители, таблица за учители): бял лист, без менюта
 @media print {
@@ -200,3 +200,6 @@ html, body { overflow-x: clip; } // clip (не hidden) — не чупи positio
   .tr, .item { break-inside: avoid; }
   h2, h4 { color: #111 !important; }
 }
+
+// Тъмен ореол около светъл надпис в SVG: остава четим и върху светли фигури
+.halo { paint-order: stroke; stroke: rgba(20,23,49,.9); stroke-width: 2.5px; stroke-linejoin: round; }

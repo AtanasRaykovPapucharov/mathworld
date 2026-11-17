@@ -95,7 +95,7 @@ const a = computed(() => Math.round(arcA.value.deg))
 const b = computed(() => 90 - a.value)
 const explainKey = computed(() => (free.value && !onCircle.value ? 'f' + (cDeg.value > 90) : showRadius.value ? 'r' : 'n'))
 
-// посока „навън“ от O към C — за етикети
+// посока „навън“ от O към C, за етикети
 const nC = computed(() => { const dx = C.value.x - O.x; const dy = C.value.y - O.y; const L = Math.hypot(dx, dy) || 1; return { x: dx / L, y: dy / L } })
 const labelC = computed(() => ({ x: C.value.x - nC.value.x * 62, y: C.value.y - nC.value.y * 62 }))
 

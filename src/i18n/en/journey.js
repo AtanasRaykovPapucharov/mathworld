@@ -15,7 +15,7 @@ export default {
   discover: 'Discovering now: {idea}',
   upcoming: 'Then: {idea}',
   boss: 'The Guardian of the world',
-  bossText: 'The final trial — problems from the whole world.',
+  bossText: 'The final trial, problems from the whole world.',
   worldNext: 'Next world',
   worldPrev: 'Previous world',
   end: 'The end of the Atlas',
@@ -27,7 +27,7 @@ export default {
   goals: {
     story: 'Read the story and choose what you would do.',
     explore: 'Play with the simulation, complete the missions and remember the key idea.',
-    challenge: 'Solve the problem — that is how you win the crystal.',
+    challenge: 'Solve the problem, that is how you win the crystal.',
     done: 'The crystal is yours! Choose where to go next.'
   },
   back: 'Back: {s}',

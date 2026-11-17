@@ -3,7 +3,7 @@ export default {
   nav: 'Nobel laureates',
   kicker: 'Hall of fame',
   title: 'Nobel Laureates in Physics and Chemistry',
-  subtitle: 'Every Nobel Prize winner in physics and in chemistry from 1901 to today. There is no Nobel Prize in mathematics — there the highest honour is the Fields Medal.',
+  subtitle: 'Every Nobel Prize winner in physics and in chemistry from 1901 to today. There is no Nobel Prize in mathematics, there the highest honour is the Fields Medal.',
   search: 'Search by name, year, country or discovery…',
   filters: { all: 'All', p: 'Physics', c: 'Chemistry', women: 'Women', gallery: 'In the Gallery' },
   fields: { p: 'physics', c: 'chemistry' },

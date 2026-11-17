@@ -9,6 +9,7 @@
         </div>
       </div>
       <p class="text-soft q-mb-md" style="max-width:720px">{{ $t(`worlds.${world.id}.desc`) }}</p>
+      <CuriosityCard class="q-mb-md legend-card" :kicker="$t('legend.kicker')" :text="$t(`legend.worlds.${world.id}`)" :color="world.color" icon="auto_stories" />
       <CuriosityCard class="q-mb-md" :kicker="$t('curious.worldKicker')" :text="$t(`curious.worlds.${world.id}`)" :color="world.color" icon="history_edu" />
 
       <!-- Пътеводител: откъде идваш, къде си, накъде отиваш -->
@@ -127,7 +128,8 @@ const GLYPHS = {
   physics: ['g', 'F', 'm·a', 'v', 'E', 'Ω', 'λ', 'N', 'J'],
   space: ['☉', '☾', '★', 'AU', 'ly', 'pc', 'λ', 'H₀', '♃'],
   advanced: ['∫', 'dx', 'ħ', 'ψ', 'i', 'e', 'γ', '∞', 'det'],
-  chemistry: ['H₂O', 'pH', 'Na⁺', 'O₂', 'mol', 'Cl⁻', 'CO₂', 'e⁻', '⚗']
+  chemistry: ['H₂O', 'pH', 'Na⁺', 'O₂', 'mol', 'Cl⁻', 'CO₂', 'e⁻', '⚗'],
+  cyber: ['0', '1', '🔒', '⊕', 'mod', 'bit', '#', 'Σ', '🤖']
 }
 const journey = useJourney()
 const here = computed(() => journey.hereIn(props.worldId))

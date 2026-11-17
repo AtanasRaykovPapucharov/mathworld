@@ -58,7 +58,7 @@ const { locale } = useI18n()
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 3 }).format(v)
 const mode = ref('collide'); const Ek = ref(0); const running = ref(true); const showTumor = ref(false)
 const Eph = computed(() => 0.511 + Ek.value)
-const TX = 430; const TY = 170 // „туморът“ — място с повишено натрупване на радиофармацевтика
+const TX = 430; const TY = 170 // „туморът“ място с повишено натрупване на радиофармацевтика
 const dets = ref(Array.from({ length: 64 }, (_, i) => ({ a: (i / 64) * Math.PI * 2, on: 0 })))
 const parts = ref([]); const lines = ref([])
 const wig = (() => { let d = 'M-16 0'; for (let x = -16; x <= 16; x += 1.5) d += ` L${x} ${(Math.sin(x / 1.6) * 5).toFixed(1)}`; return d })()
@@ -82,7 +82,7 @@ function loop (now) {
     acc += dt * 6
     while (acc > 1) {
       acc -= 1
-      // 70% от разпаданията идват от тумора, останалите — от цялото тяло
+      // 70% от разпаданията идват от тумора, останалите, от цялото тяло
       const tum = Math.random() < 0.7; const r = Math.sqrt(Math.random()); const th = Math.random() * 6.283
       const x = tum ? TX + r * 12 * Math.cos(th) : 380 + r * 110 * Math.cos(th); const y = tum ? TY + r * 12 * Math.sin(th) : 210 + r * 130 * Math.sin(th)
       burst(x, y, Math.random() * Math.PI)

@@ -1,6 +1,18 @@
 // Мисии в симулациите: всяка проверява състоянието, което симулацията докладва (usePlay().report).
 // Текстовете са в i18n → play.missions.<id>.
 export const MISSIONS = {
+  // ── Светът на Шифрите ──
+  BinarySim: [{ id: 'bn-first', test: s => s.solved >= 1 }, { id: 'bn-five', test: s => s.solved >= 5 }, { id: 'bn-a', test: s => s.a }],
+  CaesarSim: [{ id: 'cz-key', test: s => s.key3 }, { id: 'cz-own', test: s => s.own }, { id: 'cz-crack', test: s => s.cracked }],
+  TwentySim: [{ id: 'tw-win', test: s => s.wins >= 1 }, { id: 'tw-optimal', test: s => s.optimal }, { id: 'tw-million', test: s => s.million }],
+  FreqSim: [{ id: 'fq-compare', test: s => s.compared }, { id: 'fq-crack', test: s => s.cracked }, { id: 'fq-fast', test: s => s.fast }],
+  ThermostatSim: [{ id: 'th-onoff', test: s => s.onoff }, { id: 'th-window', test: s => s.window }, { id: 'th-prop', test: s => s.prop }],
+  LifeSim: [{ id: 'lf-glider', test: s => s.glider }, { id: 'lf-own', test: s => s.own }, { id: 'lf-gun', test: s => s.gun }],
+  DHSim: [{ id: 'dh-color', test: s => s.color }, { id: 'dh-num', test: s => s.num }, { id: 'dh-big', test: s => s.big }],
+  HammingSim: [{ id: 'hm-send', test: s => s.sent >= 1 }, { id: 'hm-fix', test: s => s.fixed >= 1 }, { id: 'hm-two', test: s => s.two }],
+  RobotSim: [{ id: 'rb-lap', test: s => s.lap }, { id: 'rb-pd', test: s => s.pd }, { id: 'rb-fast', test: s => s.fast }],
+  RSASim: [{ id: 'rsa-enc', test: s => s.enc }, { id: 'rsa-own', test: s => s.ownE }, { id: 'rsa-big', test: s => s.big }],
+  PerceptronSim: [{ id: 'pc-and', test: s => s.and }, { id: 'pc-xor', test: s => s.xor }, { id: 'pc-own', test: s => s.own }],
   // ── Нови опити: съдове, движение, БЖ, магнитно поле, изобретател ──
   VesselsSim: [
     { id: 'cv-equal', test: s => s.equal },

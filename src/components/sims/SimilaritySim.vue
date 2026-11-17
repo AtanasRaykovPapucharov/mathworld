@@ -18,7 +18,7 @@
       <polygon :points="`${PX0 - BASE / 2},${G} ${PX0 + BASE / 2},${G} ${apex.x},${apex.y}`" fill="#e8c77a" stroke="#141731" stroke-width="2" />
       <polygon :points="`${PX0},${G} ${PX0 + BASE / 2},${G} ${apex.x},${apex.y}`" fill="#c9a659" />
       <rect :x="stick.x - 3" :y="G - h * U" width="6" :height="h * U" fill="#fff" />
-      <text :x="apex.x + 8" :y="(apex.y + G) / 2" class="lbl" style="fill:#d4ccff">H = ?</text>
+      <text :x="apex.x + 8" :y="(apex.y + G) / 2" class="lbl halo" style="fill:#d4ccff">H = ?</text>
       <text :x="stick.x - 10" :y="G - h * U - 8" text-anchor="end" class="lbl" style="fill:#3dd6c6">h = {{ nf(h) }} m</text>
       <text :x="(PX0 + tipP) / 2" :y="G + 26" text-anchor="middle" class="lbl" style="fill:#d4ccff">S = {{ nf(S) }} m</text>
       <text :x="(stick.x + tipS) / 2" :y="G + 26" text-anchor="middle" class="lbl" style="fill:#3dd6c6">s = {{ nf(s) }} m</text>

@@ -25,7 +25,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { useReport } from 'src/composables/report'
 
-// Фрактално дърво: всеки клон се разделя на два по-къси — същото правило на всяко ниво.
+// Фрактално дърво: всеки клон се разделя на два по-къси, същото правило на всяко ниво.
 const depth = ref(7); const angle = ref(25); const ratio = ref(0.7); const wind = ref(false)
 const sway = ref(0)
 const color = lv => `hsl(${28 + lv * 9}, ${45 + lv * 4}%, ${30 + lv * 5}%)`

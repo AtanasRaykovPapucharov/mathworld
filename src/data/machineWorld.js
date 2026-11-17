@@ -1,4 +1,4 @@
-// Изграждане на физичния свят (matter-js) от описание на ниво — споделено между играта и теста.
+// Изграждане на физичния свят (matter-js) от описание на ниво, споделено между играта и теста.
 import Matter from 'matter-js'
 
 const { Engine, Bodies, Composite, Body } = Matter

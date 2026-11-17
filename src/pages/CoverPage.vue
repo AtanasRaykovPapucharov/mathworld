@@ -69,7 +69,7 @@ const resumeTitle = computed(() => {
   return ''
 })
 
-// „Продължи“ води направо там, където си спрял; първият път — към Атласа
+// „Продължи“ води направо там, където си спрял; първият път, към Атласа
 function start () {
   const first = !progress.prologueSeen || !progress.crystals
   progress.prologueSeen = true

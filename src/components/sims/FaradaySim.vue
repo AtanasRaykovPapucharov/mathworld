@@ -63,7 +63,7 @@ const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG',
 const svg = ref(null); const { begin, svgEvents } = useSvgDrag(svg)
 const N = ref(20); const flip = ref(false); const auto = ref(false); const mx = ref(140)
 const hist = ref(Array(100).fill(0)); const emf = ref(0); const needle = ref(0)
-// поток през намотката — гаусова функция на разстоянието до центъра (400)
+// поток през намотката, гаусова функция на разстоянието до центъра (400)
 const flux = x => Math.exp(-(((x - 400) / 90) ** 2)) * 2 - 1
 const fluxCurve = computed(() => Array.from({ length: 51 }, (_, i) => { const x = i * 760 / 50; return `${(i * 5).toFixed(1)},${(100 - flux(x) * 85 * (flip.value ? -1 : 1) * 0.5 - 45).toFixed(1)}` }).join(' '))
 function grab (e) { auto.value = false; begin(e, p => { mx.value = Math.max(70, Math.min(690, p.x)) }) }
@@ -83,4 +83,4 @@ onMounted(() => { raf = requestAnimationFrame(loop) })
 onBeforeUnmount(() => cancelAnimationFrame(raf))
 </script>
 
-<style scoped>.pole { font-size: 20px; font-weight: 900; fill: #fff; pointer-events: none; } .tk { font-size: 12px; fill: #a9a6d6; } .lbl { font-size: 18px; font-weight: 800; }</style>
+<style scoped>.pole { font-size: 20px; font-weight: 900; fill: #141731; pointer-events: none; } .tk { font-size: 12px; fill: #a9a6d6; } .lbl { font-size: 18px; font-weight: 800; }</style>

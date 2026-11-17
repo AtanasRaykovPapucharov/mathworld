@@ -33,7 +33,7 @@
           :options="[{ value: 'plus', label: '□ + a' }, { value: 'minus', label: '□ − a' }, { value: 'times', label: 'a · □' }]" />
       </div>
       <div class="sim-controls">
-        <div class="ctl"><div class="ctl-label">{{ $t('sims.mystery.guess') }} <b>{{ guess === null ? '—' : guess }}</b></div>
+        <div class="ctl"><div class="ctl-label">{{ $t('sims.mystery.guess') }} <b>{{ guess === null ? '-' : guess }}</b></div>
           <q-slider :model-value="guess ?? 0" :min="0" :max="30" markers color="purple-3" @update:model-value="setGuess" /></div>
       </div>
       <div class="row justify-center q-gutter-sm q-mt-sm">

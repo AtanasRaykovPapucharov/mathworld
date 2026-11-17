@@ -5,18 +5,18 @@ export default {
       title: 'The Friends of Ten',
       story: [
         'Maya the bee stores pollen in two boxes with ten holes each. As soon as one is full, she starts the other.',
-        'But the Fog whispers that 8 + 5 can only be counted on fingers. Maya knows a faster way — through ten.'
+        'But the Fog whispers that 8 + 5 can only be counted on fingers. Maya knows a faster way, through ten.'
       ],
       choice: {
         a: 'I will count on my fingers from 8',
         b: 'I will fill up the ten first',
         ra: 'That works, but fingers run out fast. Maya shows you a trick with the box.',
-        rb: '“Exactly! 8 and 2 more make 10, and 3 are left — so 13,” buzzes Maya.'
+        rb: '“Exactly! 8 and 2 more make 10, and 3 are left, so 13,” buzzes Maya.'
       },
       sim: 'Add yellow and blue counters. Watch the first ten fill up before the next box starts.',
       idea: {
         title: 'Adding and subtracting through ten',
-        text: 'Make 10 first, then add the rest. When subtracting — first get down to 10, then take away the rest.',
+        text: 'Make 10 first, then add the rest. When subtracting, first get down to 10, then take away the rest.',
         formula: '8 + 5 = 8 + 2 + 3 = 13'
       },
       challenge: {
@@ -36,10 +36,10 @@ export default {
       choice: {
         a: 'I will guess by the colour',
         b: 'I will count the sides and the corners',
-        ra: 'Colour can fool you — a circle and a square can both be red. Corner counts.',
-        rb: '“Three sides — a triangle, four — a quadrilateral!” claps Corner.'
+        ra: 'Colour can fool you, a circle and a square can both be red. Corner counts.',
+        rb: '“Three sides, a triangle, four, a quadrilateral!” claps Corner.'
       },
-      sim: 'Pick a shape and press “Count”. Turn on “Wobbly” — does the number of corners change?',
+      sim: 'Pick a shape and press “Count”. Turn on “Wobbly”, does the number of corners change?',
       idea: {
         title: 'Polygons',
         text: 'A polygon has as many corners (vertices) as sides. Its name tells you how many: tri-angle, quadri-lateral, penta-gon. A circle has no sides and no corners.',
@@ -55,18 +55,18 @@ export default {
       title: 'The Tower Clock',
       story: [
         'The town tower clock has stopped and everyone is late: the baker, the teacher, even the rooster.',
-        'The Fog has tangled the hands. Clockmaker Minute must set them right — and teach everyone to tell the time.'
+        'The Fog has tangled the hands. Clockmaker Minute must set them right, and teach everyone to tell the time.'
       ],
       choice: {
         a: 'The long hand shows the hour',
         b: 'The short hand shows the hour, the long one the minutes',
-        ra: '“It is the other way round!” laughs Minute. “The long one runs fast — it counts the minutes.”',
+        ra: '“It is the other way round!” laughs Minute. “The long one runs fast, it counts the minutes.”',
         rb: '“Right! The long hand goes all the way round in one hour.”'
       },
       sim: 'Drag the long (blue) hand. See how the short hand moves slowly. When is it “half past” and when “quarter to”?',
       idea: {
         title: 'Hours and minutes',
-        text: 'One hour has 60 minutes — the long hand goes round the whole face. Half an hour is 30 minutes, a quarter of an hour is 15 minutes.',
+        text: 'One hour has 60 minutes, the long hand goes round the whole face. Half an hour is 30 minutes, a quarter of an hour is 15 minutes.',
         formula: '1 h = 60 min'
       },
       challenge: {
@@ -79,18 +79,18 @@ export default {
       title: 'The Piggy Bank',
       story: [
         'At the Numbertown market everything costs euros and cents. Little Niki has saved coins in his piggy bank and wants to buy a kite.',
-        'But the Fog mixes up the coins, and Niki does not know whether he has enough — or how much change he will get.'
+        'But the Fog mixes up the coins, and Niki does not know whether he has enough, or how much change he will get.'
       ],
       choice: {
         a: 'I will count the coins one by one',
         b: 'I will add the big coins first',
         ra: 'You can, but it is slow. Niki tries starting with the biggest ones.',
-        rb: '“Euros first, then cents — that is the easiest way!”'
+        rb: '“Euros first, then cents, that is the easiest way!”'
       },
       sim: 'Pay the exact price of the toy. What is the fewest coins you need? What happens if you pay more?',
       idea: {
         title: 'Euros and cents',
-        text: '1 euro is 100 cents. When you pay more than something costs, you get change — the difference between what you paid and the price.',
+        text: '1 euro is 100 cents. When you pay more than something costs, you get change, the difference between what you paid and the price.',
         formula: 'change = paid − price'
       },
       challenge: {
@@ -109,12 +109,12 @@ export default {
         a: 'I will draw smaller pictures',
         b: 'One picture will mean 2 votes',
         ra: 'You could, but soon even the small ones will not fit.',
-        rb: '“Exactly — we just need to write the key: 1 picture = 2 votes.”'
+        rb: '“Exactly, we just need to write the key: 1 picture = 2 votes.”'
       },
-      sim: 'Add votes. Change the pictogram key. The pictogram and the bars show the same thing — in different ways.',
+      sim: 'Add votes. Change the pictogram key. The pictogram and the bars show the same thing, in different ways.',
       idea: {
         title: 'Pictograms and bar charts',
-        text: 'A pictogram shows data with pictures. The key says what one picture is worth. A bar is the same — its height replaces the pictures.',
+        text: 'A pictogram shows data with pictures. The key says what one picture is worth. A bar is the same, its height replaces the pictures.',
         formula: 'votes = pictures · key'
       },
       challenge: {
@@ -138,7 +138,7 @@ export default {
       sim: 'Choose a start and a step. Press “Jump”. Hide a stone and guess the missing number.',
       idea: {
         title: 'Patterns',
-        text: 'In a sequence every number comes from the previous one by the same rule — for example + 4 or × 2. Find the rule and you will know every next number.',
+        text: 'In a sequence every number comes from the previous one by the same rule, for example + 4 or × 2. Find the rule and you will know every next number.',
         formula: '3, 7, 11, 15, …  (+ 4)'
       },
       challenge: {
@@ -157,9 +157,9 @@ export default {
         a: 'I will measure one side',
         b: 'I will add up all the sides',
         ra: 'Then the goats will get in through the other three sides!',
-        rb: '“Right! Two long and two short sides — that is the perimeter.”'
+        rb: '“Right! Two long and two short sides, that is the perimeter.”'
       },
-      sim: 'Drag the yellow dot to change the garden. Turn on “Area” — how many square tiles fit inside?',
+      sim: 'Drag the yellow dot to change the garden. Turn on “Area”, how many square tiles fit inside?',
       idea: {
         title: 'Perimeter of a rectangle',
         text: 'The perimeter is the sum of the lengths of all the sides. A rectangle has two pairs of equal sides, so P = 2 · (a + b). The area is how many squares fit inside: S = a · b.',
@@ -178,10 +178,10 @@ export default {
         'The Fog has mixed up the labels: one rope says 2 m 35 cm, another says 235 cm. Are they the same?'
       ],
       choice: {
-        a: 'No — the numbers are different',
+        a: 'No, the numbers are different',
         b: 'I will turn everything into centimetres',
         ra: 'The numbers are different, but so are the units! Let us compare them in one unit.',
-        rb: '“2 m is 200 cm, plus 35 — exactly 235 cm. They are the same!”'
+        rb: '“2 m is 200 cm, plus 35, exactly 235 cm. They are the same!”'
       },
       sim: 'Choose units and move the sliders. See how many small units fit into one big unit.',
       idea: {
@@ -193,21 +193,21 @@ export default {
         q: 'How many {u2} are {a} {U1} and {b} {u2}?',
         hint: 'Multiply the big units by how many small ones fit in one, then add.'
       },
-      outro: 'The labels are right again. The warehouse gives you a crystal — exactly 1, no units.'
+      outro: 'The labels are right again. The warehouse gives you a crystal, exactly 1, no units.'
     },
     mystery: {
       title: 'The Hidden Number',
       story: [
         'Wizard X thinks of a number and hides it in a purple box. Then he tells you what he did to it.',
-        'The Fog claims you cannot find it without peeking into the box. X smiles: “You can — if you walk backwards.”'
+        'The Fog claims you cannot find it without peeking into the box. X smiles: “You can, if you walk backwards.”'
       ],
       choice: {
         a: 'I will try numbers until I hit it',
         b: 'I will do the opposite operation',
-        ra: 'That works too — try it on the scales! But there is a faster way.',
+        ra: 'That works too, try it on the scales! But there is a faster way.',
         rb: '“Exactly! If I added 5, you take away 5.”'
       },
-      sim: 'Try a number with the slider — the scales will tell you if it is too much or too little. Then see the opposite operation.',
+      sim: 'Try a number with the slider, the scales will tell you if it is too much or too little. Then see the opposite operation.',
       idea: {
         title: 'The unknown number',
         text: 'We find the unknown number with the opposite operation: addition is undone by subtraction, multiplication by division.',
@@ -248,29 +248,29 @@ export default {
       title: 'Units', hint: 'Choose units and move the sliders.', ladder: 'The ladder of units', bar: 'Big units and the rest',
       u: { km: 'km', m: 'm', cm: 'cm', mm: 'mm', t: 't', kg: 'kg', g: 'g', d: 'day', h: 'h', min: 'min', s: 's' }
     },
-    mystery: { title: 'X’s scales', hint: 'Try a number — the scales will give you a hint.', guess: 'My guess', right: 'Got it! The scales are balanced.', heavy: 'Too much — the left side is heavier.', light: 'Too little — the left side is lighter.', inverse: 'The opposite operation', new: 'New box' }
+    mystery: { title: 'X’s scales', hint: 'Try a number, the scales will give you a hint.', guess: 'My guess', right: 'Got it! The scales are balanced.', heavy: 'Too much, the left side is heavier.', light: 'Too little, the left side is lighter.', inverse: 'The opposite operation', new: 'New box' }
   },
   essence: {
     tenframe: 'Ten is a bridge: make 10 first, then add the rest. That way 8 + 5 becomes 10 + 3.',
-    shapes: 'The number of sides gives the shape its name. As many sides, as many corners — even if the shape is wobbly.',
+    shapes: 'The number of sides gives the shape its name. As many sides, as many corners, even if the shape is wobbly.',
     clock: 'The short hand shows the hour, the long one the minutes. One full turn of the long hand is 60 minutes.',
     piggy: '€1 = 100 cents. Change is the difference between what you hand over and the price.',
     pictogram: 'The key says what one picture is worth. A pictogram and a bar chart tell the same data.',
-    patterns: 'Find the rule between two neighbouring numbers — and you will know every next one.',
+    patterns: 'Find the rule between two neighbouring numbers, and you will know every next one.',
     fence: 'The perimeter is the path around a shape (the sum of its sides); the area is how many squares fit inside.',
     units: 'To turn a big unit into a small one, multiply: 1 m = 100 cm, 1 kg = 1000 g, 1 h = 60 min.',
     mystery: 'Find the unknown with the opposite operation: + is undone by −, × is undone by ÷.'
   },
   curious: {
-    tenframe: 'We have ten fingers, so we count in tens. The Maya counted in twenties — using fingers and toes!',
+    tenframe: 'We have ten fingers, so we count in tens. The Maya counted in twenties, using fingers and toes!',
     shapes: 'Bees build honeycombs out of hexagons because they fill space with no gaps and use the least wax.',
-    clock: 'We split the hour into 60 minutes because of the ancient Babylonians — they counted with 60, which divides by many numbers.',
+    clock: 'We split the hour into 60 minutes because of the ancient Babylonians, they counted with 60, which divides by many numbers.',
     piggy: 'Since 1 January 2026 Bulgaria pays in euros. The €1 and €2 coins have two colours.',
-    pictogram: 'Pictograms are older than letters — the first writing in Egypt and Mesopotamia was made of pictures.',
-    patterns: 'Bees, sunflowers and pine cones hide the numbers 1, 1, 2, 3, 5, 8… — the rule is “the sum of the previous two”.',
-    fence: 'The Great Wall of China is one of the longest fences in the world — thousands of kilometres long.',
+    pictogram: 'Pictograms are older than letters, the first writing in Egypt and Mesopotamia was made of pictures.',
+    patterns: 'Bees, sunflowers and pine cones hide the numbers 1, 1, 2, 3, 5, 8… the rule is “the sum of the previous two”.',
+    fence: 'The Great Wall of China is one of the longest fences in the world, thousands of kilometres long.',
     units: 'The metre was first defined as one ten-millionth of the distance from the North Pole to the equator.',
-    mystery: 'The “=” sign was invented in 1557 by Robert Recorde — two parallel lines, because “no two things can be more equal”.'
+    mystery: 'The “=” sign was invented in 1557 by Robert Recorde, two parallel lines, because “no two things can be more equal”.'
   },
   missions: {
     'tf-ten': 'Add two numbers that make exactly 10',
@@ -281,7 +281,7 @@ export default {
     'sh-wobbly': 'Make a wobbly pentagon',
     'cl-half': 'Set the clock to half past three',
     'cl-quarter': 'Set the clock to quarter to nine',
-    'cl-noon': 'Set the clock to noon — 12:00',
+    'cl-noon': 'Set the clock to noon: 12:00',
     'mo-exact': 'Pay the exact price of a toy',
     'mo-few': 'Pay exactly with at most 4 coins or notes',
     'mo-ten': 'Put exactly €10 in the tray',

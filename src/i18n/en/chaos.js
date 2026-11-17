@@ -21,14 +21,14 @@ export default {
       },
       challenge: {
         q: 'A fractal tree has {n} levels: the trunk is one level, and on each next level every branch splits in 2. How many branches are there in total (including the trunk)?',
-        hint: 'Add 1 + 2 + 4 + … — or compute 2 to the power of the number of levels and subtract 1.'
+        hint: 'Add 1 + 2 + 4 + … or compute 2 to the power of the number of levels and subtract 1.'
       },
       outro: 'The forest grows by itself once it knows the rule. Frak hands you a crystal with branching veins.'
     },
     chaosgame: {
       title: 'The Chaos Game',
       story: [
-        'Three lanterns stand at the corners of a meadow. Firefly Seri flies towards a random lantern but stops halfway — and leaves a glowing dot.',
+        'Three lanterns stand at the corners of a meadow. Firefly Seri flies towards a random lantern but stops halfway, and leaves a glowing dot.',
         'The Fog says random moves can only make a mess. Let us see what thousands of fireflies will draw.'
       ],
       choice: {
@@ -40,7 +40,7 @@ export default {
       sim: 'Run the game or add points one by one. Try 4, 5 and 6 corners and different distances.',
       idea: {
         title: 'The Sierpiński triangle',
-        text: 'Cut the middle triangle out of a triangle — 3 smaller ones remain. Do the same with each of them — forever. The chaos game reaches the same shape by a random path.',
+        text: 'Cut the middle triangle out of a triangle: 3 smaller ones remain. Do the same with each of them, forever. The chaos game reaches the same shape by a random path.',
         formula: 'after n steps: 3ⁿ triangles'
       },
       challenge: {
@@ -58,8 +58,8 @@ export default {
       choice: {
         a: 'The perimeter will grow up to some number',
         b: 'The perimeter will grow forever',
-        ra: 'The area does stop growing — but the perimeter does not! Look at the numbers.',
-        rb: '“Exactly! At each step the perimeter is multiplied by 4/3 — and so on without end.”'
+        ra: 'The area does stop growing, but the perimeter does not! Look at the numbers.',
+        rb: '“Exactly! At each step the perimeter is multiplied by 4/3, and so on without end.”'
       },
       sim: 'Add steps. Compare how the perimeter grows and how the area grows.',
       idea: {
@@ -71,7 +71,7 @@ export default {
         q: 'The Koch snowflake starts from an equilateral triangle with side {a} cm. What is its perimeter after {n} steps (in cm)?',
         hint: 'The starting perimeter is 3 · a. Multiply it by 4/3 at each step.'
       },
-      outro: 'The snowflake never melts — it is infinite. You get a crystal with jagged edges.'
+      outro: 'The snowflake never melts, it is infinite. You get a crystal with jagged edges.'
     },
     logistic: {
       title: 'Rabbits and Chaos',
@@ -82,10 +82,10 @@ export default {
       choice: {
         a: 'A simple rule gives simple answers',
         b: 'A simple rule can give chaos',
-        ra: 'For small r — yes. But turn r above 3.57 and look!',
-        rb: '“Exactly! The same equation gives calm, alternation and complete chaos — only r changes.”'
+        ra: 'For small r, yes. But turn r above 3.57 and look!',
+        rb: '“Exactly! The same equation gives calm, alternation and complete chaos, only r changes.”'
       },
-      sim: 'Move r. Watch the sequence on the left and the diagram on the right. Turn on the “twin” — two starts 0.001 apart.',
+      sim: 'Move r. Watch the sequence on the left and the diagram on the right. Turn on the “twin”, two starts 0.001 apart.',
       idea: {
         title: 'Period doubling and chaos',
         text: 'For r < 3 the number of rabbits settles down. Above 3 it starts alternating between 2 values, then 4, 8… Above 3.57 chaos sets in: the tiniest difference at the start leads to a completely different future.',
@@ -100,19 +100,19 @@ export default {
     doublependulum: {
       title: 'The Double Pendulum',
       story: [
-        'One pendulum is predictable — it swings back and forth. But hang a second pendulum under the first and the wild dance begins.',
+        'One pendulum is predictable, it swings back and forth. But hang a second pendulum under the first and the wild dance begins.',
         'The Fog says: “If we release two pendulums almost the same way, they will move almost the same way.” Let us check.'
       ],
       choice: {
         a: 'They will move almost the same forever',
         b: 'They will soon go their separate ways',
-        ra: 'At first — yes. But the small difference grows and grows…',
+        ra: 'At first, yes. But the small difference grows and grows…',
         rb: '“Exactly! This is chaos: a small difference at the start doubles again and again.”'
       },
       sim: 'Release two pendulums that differ by thousandths of a degree. When do their paths split?',
       idea: {
         title: 'Sensitivity to the start',
-        text: 'In chaotic systems a small difference grows exponentially — roughly doubling over equal stretches of time. That is why even perfectly exact laws do not allow long forecasts.',
+        text: 'In chaotic systems a small difference grows exponentially, roughly doubling over equal stretches of time. That is why even perfectly exact laws do not allow long forecasts.',
         formula: 'error(t) ≈ error₀ · 2^(t / T)'
       },
       challenge: {
@@ -130,10 +130,10 @@ export default {
       choice: {
         a: 'Up close it will be smooth and boring',
         b: 'Up close there will be more and more shapes',
-        ra: 'Zoom in a million times — and you will still see new spirals and mini copies.',
+        ra: 'Zoom in a million times, and you will still see new spirals and mini copies.',
         rb: '“Exactly! However far you zoom, the complexity never ends.”'
       },
-      sim: 'Click to zoom in (right click — zoom out). Try “Seahorse”, then the Julia mode.',
+      sim: 'Click to zoom in (right click, zoom out). Try “Seahorse”, then the Julia mode.',
       idea: {
         title: 'Endless complexity from z² + c',
         text: 'A point c is in the set if the sequence z → z² + c, started from 0, stays bounded. Its boundary is infinitely complex, and every c in it gives a connected Julia set.',
@@ -157,10 +157,10 @@ export default {
         ra: 'The computer calculated correctly! The problem is in the weather itself.',
         rb: '“Exactly! That is why we ask: can the flap of a butterfly’s wings set off a tornado?”'
       },
-      sim: 'Release the two points 0.00001 apart. When do they split? Lower ρ below 24 — what happens?',
+      sim: 'Release the two points 0.00001 apart. When do they split? Lower ρ below 24, what happens?',
       idea: {
         title: 'A strange attractor and the butterfly effect',
-        text: 'Solutions of the Lorenz equations never repeat, yet they stay on a butterfly-shaped figure — a strange attractor. Two almost identical starts quickly drift apart — that is why weather forecasts are reliable for only a few days.',
+        text: 'Solutions of the Lorenz equations never repeat, yet they stay on a butterfly-shaped figure, a strange attractor. Two almost identical starts quickly drift apart, that is why weather forecasts are reliable for only a few days.',
         formula: 'x′ = σ(y − x),  y′ = x(ρ − z) − y,  z′ = xy − βz'
       },
       challenge: {
@@ -176,37 +176,37 @@ export default {
     koch: { title: 'The Koch snowflake', hint: 'Add steps.', segments: 'Segments', perimeter: 'Perimeter', area: 'Area', dim: 'Fractal dimension', step: 'Step' },
     logistic: { title: 'Logistic rule', hint: 'Move r or click the diagram.', series: 'The sequence xₙ', bif: 'Bifurcation diagram (click for r)', regime: 'Behaviour', period: 'period {p}', chaos: 'chaos', twin: 'Twin (+0.001)' },
     dpend: { title: 'Double pendulum', hint: 'Release both pendulums and wait.', gap: 'gap', start: 'Release', pause: 'Pause', again: 'Restart', trails: 'Trails', diff: 'Difference at start', start1: 'Starting angle' },
-    mandel: { title: 'Mandelbrot and Julia', hint: 'Click — zoom in, right click — zoom out.', mset: 'Mandelbrot', julia: 'Julia', inside: 'in the set', outside: 'outside the set', out: 'Zoom out', home: 'Whole set', iter: 'Iterations', p: { seahorse: 'Seahorse', spiral: 'Spiral', mini: 'Mini Mandelbrot' } },
+    mandel: { title: 'Mandelbrot and Julia', hint: 'Click, zoom in, right click, zoom out.', mset: 'Mandelbrot', julia: 'Julia', inside: 'in the set', outside: 'outside the set', out: 'Zoom out', home: 'Whole set', iter: 'Iterations', p: { seahorse: 'Seahorse', spiral: 'Spiral', mini: 'Mini Mandelbrot' } },
     lorenz: { title: 'The Lorenz attractor', hint: 'Run it and compare the two paths.', gap: 'gap', start: 'Run', pause: 'Pause', again: 'Restart', view: 'Viewpoint', rest: 'rest', calm: 'calm', chaos: 'chaos' }
   },
   essence: {
-    fractaltree: 'One simple rule, repeated many times, creates a complex shape — every branch is a copy of the whole.',
+    fractaltree: 'One simple rule, repeated many times, creates a complex shape, every branch is a copy of the whole.',
     chaosgame: 'Randomness can draw order: random jumps towards the corners produce the Sierpiński triangle.',
-    koch: 'A fractal can have an infinite boundary around a finite area — the perimeter grows like (4/3)ⁿ.',
-    logistic: 'One simple equation gives calm, periods and chaos — it all depends on r.',
-    doublependulum: 'In chaos a small difference at the start grows exponentially — so long forecasts are impossible.',
-    mandelbrot: 'The rule z → z² + c gives birth to an infinitely complex boundary — however far you zoom.',
+    koch: 'A fractal can have an infinite boundary around a finite area, the perimeter grows like (4/3)ⁿ.',
+    logistic: 'One simple equation gives calm, periods and chaos, it all depends on r.',
+    doublependulum: 'In chaos a small difference at the start grows exponentially, so long forecasts are impossible.',
+    mandelbrot: 'The rule z → z² + c gives birth to an infinitely complex boundary, however far you zoom.',
     lorenz: 'The butterfly effect: in a chaotic system a tiny difference leads to a completely different future.'
   },
   curious: {
     fractaltree: 'Romanesco broccoli, ferns and blood vessels are fractals of nature.',
-    chaosgame: 'Wacław Sierpiński described his triangle in 1915 — the chaos game was invented only in 1988.',
-    koch: 'How long is the coastline of Britain? The shorter your ruler, the longer it comes out — just like the Koch snowflake.',
+    chaosgame: 'Wacław Sierpiński described his triangle in 1915, the chaos game was invented only in 1988.',
+    koch: 'How long is the coastline of Britain? The shorter your ruler, the longer it comes out, just like the Koch snowflake.',
     logistic: 'Feigenbaum’s number 4.669… appears in every system that goes to chaos by period doubling.',
     doublependulum: 'Bulgarian scientist Academician Stoycho Panchev wrote the book “Chaos Theory” and studied chaos in weather and climate.',
-    mandelbrot: 'Benoit Mandelbrot coined the word “fractal” in 1975 from the Latin fractus — “broken”.',
+    mandelbrot: 'Benoit Mandelbrot coined the word “fractal” in 1975 from the Latin fractus, “broken”.',
     lorenz: 'Lorenz’s 1972 talk was titled “Does the flap of a butterfly’s wings in Brazil set off a tornado in Texas?”.'
   },
   missions: {
     'ft-deep': 'Make a tree with at least 10 levels',
-    'ft-90': 'Set the angle to 90° — an H-tree',
+    'ft-90': 'Set the angle to 90°, an H-tree',
     'ft-wind': 'Turn on the wind',
     'cg-1000': 'Place 1000 points in the triangle',
     'cg-20000': 'Place 20,000 points',
     'cg-golden': 'Draw the “golden snowflake” with 5 corners',
     'ko-1': 'Take the first step',
     'ko-4': 'Reach step 4',
-    'ko-6': 'Reach step 6 — 12,288 segments',
+    'ko-6': 'Reach step 6: 12,288 segments',
     'lg-2': 'Find period 2',
     'lg-3': 'Find the period-3 “window” (around r = 3.83)',
     'lg-chaos': 'Turn on the twin in chaos (r above 3.57)',
@@ -218,6 +218,6 @@ export default {
     'mb-julia': 'Explore a Julia set',
     'lz-run': 'Run the attractor',
     'lz-split': 'See the two points split',
-    'lz-calm': 'Lower ρ below 20 and run — the chaos disappears'
+    'lz-calm': 'Lower ρ below 20 and run, the chaos disappears'
   }
 }

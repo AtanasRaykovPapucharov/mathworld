@@ -1,4 +1,4 @@
-// Profile and shop — English texts. The characters { } @ $ | are special in vue-i18n.
+// Profile and shop: English texts. The characters { } @ $ | are special in vue-i18n.
 export default {
   nav: { shop: 'Shop', profile: 'Profile', diamonds: 'Diamonds' },
   ui: { close: 'Close' },
@@ -19,7 +19,7 @@ export default {
     collect: 'collection',
     bought: 'Bought: {name}!',
     notEnough: 'You need {n} more diamonds. Solve more challenges!',
-    useJoker: 'Use a joker — show the solution',
+    useJoker: 'Use a joker, show the solution',
     tools: 'Supplies',
     next: 'Next chapter',
     random: 'Random chapter',
@@ -33,27 +33,27 @@ export default {
       protractor: { name: 'Protractor', desc: 'In challenges, shows the chapter’s key formula.', fact: 'A full turn has 360° because the ancient Babylonians counted in base 60.' },
       compass: { name: 'Compass', desc: 'In the side menu, takes you to the next chapter on the Learning path.', fact: 'The ancient Greeks constructed figures using only a compass and an unmarked straightedge.' },
       backpack: { name: 'Backpack', desc: 'In the side menu, keeps the last 5 chapters you opened.', fact: 'A good school backpack weighs no more than about 10–15% of the student’s body weight.' },
-      flask: { name: 'Erlenmeyer flask', desc: 'In challenges, shows the working of the solution — without the final answer.', fact: 'It is named after the chemist Emil Erlenmeyer, who introduced it in 1860. The narrow neck stops liquid from splashing out.' },
-      globe: { name: 'Globe', desc: 'In the side menu, sends you to a random unlocked chapter.', fact: 'Around 240 BC Eratosthenes measured the Earth’s circumference using only shadows in two cities — and came close to today’s roughly 40,000 km.' },
-      calculator: { name: 'Calculator', desc: 'Appears in challenges — works with √, π and powers.', fact: 'The first mechanical calculator was Blaise Pascal’s “Pascaline” of 1642.' },
+      flask: { name: 'Erlenmeyer flask', desc: 'In challenges, shows the working of the solution, without the final answer.', fact: 'It is named after the chemist Emil Erlenmeyer, who introduced it in 1860. The narrow neck stops liquid from splashing out.' },
+      globe: { name: 'Globe', desc: 'In the side menu, sends you to a random unlocked chapter.', fact: 'Around 240 BC Eratosthenes measured the Earth’s circumference using only shadows in two cities, and came close to today’s roughly 40,000 km.' },
+      calculator: { name: 'Calculator', desc: 'Appears in challenges, works with √, π and powers.', fact: 'The first mechanical calculator was Blaise Pascal’s “Pascaline” of 1642.' },
       microscope: { name: 'Microscope', desc: 'After a wrong answer, tells you how close you are and whether to go higher or lower.', fact: 'In the 17th century Antonie van Leeuwenhoek was the first to see bacteria, through a microscope he made himself.' },
-      formulas: { name: 'Formula book', desc: 'Unlocks a page with every formula and key idea in the Atlas.', fact: 'All the formulas in one place — perfect for a quick review before a test.' },
-      telescope: { name: 'Telescope', desc: 'Peek at the simulation of a locked chapter — in the Lab.', fact: 'In 1610 Galileo saw Jupiter’s four large moons through his telescope.' },
-      joker: { name: 'Joker', desc: 'Shows the solution in a challenge right away. Can be bought again and again.', fact: 'A joker is a last resort — try on your own first!' },
+      formulas: { name: 'Formula book', desc: 'Unlocks a page with every formula and key idea in the Atlas.', fact: 'All the formulas in one place, perfect for a quick review before a test.' },
+      telescope: { name: 'Telescope', desc: 'Peek at the simulation of a locked chapter, in the Lab.', fact: 'In 1610 Galileo saw Jupiter’s four large moons through his telescope.' },
+      joker: { name: 'Joker', desc: 'Shows the solution in a challenge right away. Can be bought again and again.', fact: 'A joker is a last resort, try on your own first!' },
       euclid: {
         name: 'Elements', author: 'Euclid', year: 'around 300 BC',
         desc: 'Thirteen books that have taught geometry for over two thousand years.',
         read: [
-          'Euclid lived in Alexandria and gathered the knowledge of Greek mathematicians in the “Elements”. He starts from a few simple definitions and axioms — for example, that exactly one straight line passes through two points.',
+          'Euclid lived in Alexandria and gathered the knowledge of Greek mathematicians in the “Elements”. He starts from a few simple definitions and axioms, for example, that exactly one straight line passes through two points.',
           'From them, step by step, he proves hundreds of theorems: about triangles, circles, similarity and prime numbers. Among them is the proof that there are infinitely many primes.'
         ],
-        fact: 'The “Elements” is one of the most translated and published books in history. Its method — axioms first, then proofs — is the foundation of all mathematics.'
+        fact: 'The “Elements” is one of the most translated and published books in history. Its method, axioms first, then proofs, is the foundation of all mathematics.'
       },
       alkhwarizmi: {
         name: 'The Compendious Book on Calculation by Completion and Balancing', author: 'Muhammad al-Khwarizmi', year: 'around 820',
         desc: 'The book that gave algebra its name.',
         read: [
-          'Al-Khwarizmi worked at the House of Wisdom in Baghdad. In his book he shows how to solve linear and quadratic equations with clear rules — no guessing.',
+          'Al-Khwarizmi worked at the House of Wisdom in Baghdad. In his book he shows how to solve linear and quadratic equations with clear rules, no guessing.',
           '“Completion” (al-jabr) means moving a term to the other side of an equation, and “balancing” means cancelling equal terms on both sides. Just like the scales in the Atlas!'
         ],
         fact: 'The word “algebra” comes from “al-jabr”, and the word “algorithm” comes from al-Khwarizmi’s name.'
@@ -65,23 +65,23 @@ export default {
           'In the book three speakers argue whether the Earth (Ptolemy’s system) or the Sun (Copernicus’s system) is at the centre. Galileo uses his telescope observations as evidence.',
           'He wrote it in Italian rather than Latin so that more people could read it. Because of it Galileo was tried in 1633 and spent the rest of his life under house arrest.'
         ],
-        fact: 'Galileo was among the first to test ideas by experiment and measurement — that is why he is called the father of modern science.'
+        fact: 'Galileo was among the first to test ideas by experiment and measurement, that is why he is called the father of modern science.'
       },
       newton: {
         name: 'Mathematical Principles of Natural Philosophy', author: 'Isaac Newton', year: '1687',
         desc: 'The three laws of motion and the law of universal gravitation.',
         read: [
           'In the “Principia” Newton states the three laws of motion: a body stays at rest or in motion until a force changes it; F = m · a; and every action has an equal and opposite reaction.',
-          'With the same force that makes an apple fall he explains the motion of the Moon and the planets — and derives Kepler’s laws.'
+          'With the same force that makes an apple fall he explains the motion of the Moon and the planets, and derives Kepler’s laws.'
         ],
-        fact: 'The book was published with money from Edmond Halley — the astronomer after whom Halley’s Comet is named.'
+        fact: 'The book was published with money from Edmond Halley, the astronomer after whom Halley’s Comet is named.'
       },
       lavoisier: {
         name: 'Elementary Treatise of Chemistry', author: 'Antoine Lavoisier', year: '1789',
         desc: 'Chemistry becomes an exact science.',
         read: [
           'Lavoisier weighs substances before and after a reaction and shows that mass is conserved. He explains burning as combining with oxygen.',
-          'In the book he lists the chemical elements and gives substances new, clear names — many of which we still use today.'
+          'In the book he lists the chemical elements and gives substances new, clear names, many of which we still use today.'
         ],
         fact: 'His wife, Marie-Anne Lavoisier, took part in the experiments, drew the illustrations of the apparatus and translated scientific works.'
       },
@@ -89,36 +89,36 @@ export default {
         name: 'Arithmetical Investigations', author: 'Carl Friedrich Gauss', year: '1801',
         desc: 'The book that turned number theory into a science.',
         read: [
-          'Gauss wrote the book as a very young man; it came out when he was 24. In it he introduced “congruences” — arithmetic with remainders, like a clock that starts again after 12.',
-          'It also contains the proof that a regular 17-sided polygon can be constructed with only a compass and straightedge — a problem unsolved since the ancient Greeks.'
+          'Gauss wrote the book as a very young man; it came out when he was 24. In it he introduced “congruences”, arithmetic with remainders, like a clock that starts again after 12.',
+          'It also contains the proof that a regular 17-sided polygon can be constructed with only a compass and straightedge, a problem unsolved since the ancient Greeks.'
         ],
-        fact: 'As a schoolboy Gauss found the sum 1 + 2 + … + 100 in a minute with the pairing trick — just like in Gauss’s Staircase.'
+        fact: 'As a schoolboy Gauss found the sum 1 + 2 + … + 100 in a minute with the pairing trick, just like in Gauss’s Staircase.'
       },
       mendeleev: {
         name: 'Principles of Chemistry', author: 'Dmitri Mendeleev', year: '1868–1871',
         desc: 'The textbook from which the periodic table was born.',
         read: [
           'While writing a textbook for his students, Mendeleev looked for order among the elements. In 1869 he arranged them by atomic mass and noticed that their properties repeat periodically.',
-          'He boldly left gaps in the table and predicted the properties of undiscovered elements. Gallium, scandium and germanium were later found — just as he had predicted.'
+          'He boldly left gaps in the table and predicted the properties of undiscovered elements. Gallium, scandium and germanium were later found, just as he had predicted.'
         ],
         fact: 'Element 101 is called mendelevium in his honour.'
       },
       'nula-gold': { name: 'Golden Nula', desc: 'The classic light of the Atlas.', fact: 'Nula can become any number.' },
       'nula-teal': { name: 'Teal Nula', desc: 'The colour of Geometry.', fact: 'Teal sits between green and blue.' },
       'nula-violet': { name: 'Violet Nula', desc: 'The colour of Algebra.', fact: 'Violet has the shortest wavelength of visible light.' },
-      'nula-rose': { name: 'Rose Nula', desc: 'The colour of Chance.', fact: 'Pink is a light shade of red — a mix of red and white light.' },
+      'nula-rose': { name: 'Rose Nula', desc: 'The colour of Chance.', fact: 'Pink is a light shade of red, a mix of red and white light.' },
       'nula-sky': { name: 'Sky Nula', desc: 'The colour of Physics.', fact: 'The sky is blue because air scatters blue light more than red light.' },
-      'nula-rainbow': { name: 'Rainbow Nula', desc: 'Slowly shifts through every colour.', fact: 'A rainbow forms when light is refracted and reflected inside water droplets — like in the Prism of Light.' }
+      'nula-rainbow': { name: 'Rainbow Nula', desc: 'Slowly shifts through every colour.', fact: 'A rainbow forms when light is refracted and reflected inside water droplets, like in the Prism of Light.' }
     }
   },
   profile: {
     kicker: 'My profile',
     gradeTitle: 'My grade',
-    gradeIntro: 'Choose your school grade. Daily missions will come from your grade and below — even if the chapter is still locked.',
+    gradeIntro: 'Choose your school grade. Daily missions will come from your grade and below, even if the chapter is still locked.',
     gradeN: 'Grade {n}',
     gradeOther: 'Other',
     gradeOtherHint: 'Not a student / all grades',
-    gradeNone: 'Not set — missions are picked from unlocked chapters.',
+    gradeNone: 'Not set, missions are picked from unlocked chapters.',
     gradeNow: 'Daily missions: grade {n} and below.',
     gradeAll: 'Daily missions: all grades.',
     gradeClear: 'No grade',

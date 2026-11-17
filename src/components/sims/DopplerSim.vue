@@ -3,7 +3,7 @@
     <canvas ref="cv" class="cv" />
     <template #controls>
       <div class="row justify-center q-gutter-md q-mb-md">
-        <div class="readout"><q-icon name="hearing" color="info" /> {{ $t('sims.doppler.front') }}: <b class="q-ml-xs text-info">{{ vs < 1 ? nf(f / (1 - vs)) + ' Hz' : '—' }}</b></div>
+        <div class="readout"><q-icon name="hearing" color="info" /> {{ $t('sims.doppler.front') }}: <b class="q-ml-xs text-info">{{ vs < 1 ? nf(f / (1 - vs)) + ' Hz' : '-' }}</b></div>
         <div class="readout"><q-icon name="hearing" color="negative" /> {{ $t('sims.doppler.back') }}: <b class="q-ml-xs text-negative">{{ nf(f / (1 + vs)) }} Hz</b></div>
         <div class="readout formula" style="font-size:1.05rem">f′ = f · v / (v ∓ vₛ)</div>
       </div>
@@ -23,7 +23,7 @@ import SimFrame from 'components/ui/SimFrame.vue'
 
 const { locale } = useI18n()
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(v)
-const W = 760; const H = 360; const C = 90 // px/s — скорост на звука в мащаба на сцената
+const W = 760; const H = 360; const C = 90 // px/s, скорост на звука в мащаба на сцената
 const cv = ref(null); const vs = ref(0.5); const f = ref(400)
 let ctx = null; let raf = 0; let last = 0; let t = 0; let x = 120; let fronts = []; let nextEmit = 0
 function step (now) {

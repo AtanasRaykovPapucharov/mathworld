@@ -6,6 +6,7 @@
         <div>
           <div class="text-overline" :style="{ color: world.color }">{{ $t(`worlds.${worldId}.name`) }} · {{ $t('play.boss.kicker') }}</div>
           <h2>{{ $t(`play.boss.names.${worldId}`) }}</h2>
+          <div class="text-faint was">{{ $t('legend.was', { name: $t(`legend.guardians.${worldId}`) }) }}</div>
         </div>
       </div>
 
@@ -34,6 +35,7 @@
         </div>
 
         <div v-if="phase === 'intro'" class="text-center">
+          <p class="legend text-soft q-mx-auto q-mb-lg">{{ $t(`legend.worlds.${worldId}`) }}</p>
           <q-btn unelevated rounded color="primary" text-color="dark" size="lg" no-caps icon="flash_on" :label="$t('play.boss.fight')" class="btn-glow" @click="start" />
         </div>
 
@@ -52,6 +54,10 @@
 
         <div v-else-if="phase === 'win' || phase === 'lose'" class="glass q-pa-xl text-center">
           <div class="font-title" style="font-size:2rem">{{ phase === 'win' ? $t('play.boss.won') : $t('play.boss.lost') }}</div>
+          <template v-if="phase === 'win'">
+            <div class="text-overline q-mt-sm" :style="{ color: world.color }">{{ $t('legend.freedTitle') }}</div>
+            <p class="legend freed q-mx-auto">{{ $t(`legend.freed.${worldId}`) }}</p>
+          </template>
           <p class="text-soft q-mt-sm">{{ phase === 'win' ? $t('play.boss.wonText') : $t('play.boss.lostText') }}</p>
           <div class="row justify-center q-gutter-md q-mt-md">
             <q-btn v-if="phase === 'win' && afterWin.kind !== 'end'" unelevated rounded color="primary" text-color="dark" no-caps icon-right="arrow_forward"
@@ -76,7 +82,7 @@ import { usePlay } from 'stores/play'
 import { blobPath } from 'src/composables/svg'
 import { sfx } from 'src/composables/sound'
 
-/* Бос в края на всеки свят: задачи от всички глави, босът има 5 живота, ти — 3. */
+/* Бос в края на всеки свят: задачи от всички глави, босът има 5 живота, ти: 3. */
 const props = defineProps({ worldId: String })
 const journey = useJourney()
 const afterWin = computed(() => journey.afterBoss(props.worldId))
@@ -117,6 +123,9 @@ function pick (i) { result(i === q.value.c.answer) }
 </script>
 
 <style scoped>
+.was { font-style: italic; margin-top: -2px; }
+.legend { max-width: 640px; font-size: 1.05rem; line-height: 1.6; text-align: left; }
+.legend.freed { font-style: italic; color: var(--gold-hi, #ffe7a3); text-align: center; }
 .arena { border: 1px solid color-mix(in srgb, var(--wc) 45%, transparent); transition: transform .2s; }
 .arena.hit .boss { animation: hurt .45s ease; }
 .arena.win .boss { animation: vanish 1.2s ease forwards; }

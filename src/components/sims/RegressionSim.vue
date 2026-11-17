@@ -20,9 +20,9 @@
     </svg>
     <template #controls>
       <div class="row justify-center q-gutter-md q-mb-md">
-        <div class="readout formula" style="font-size:1.2rem">{{ fit ? `y = ${nf(fit.a)}x ${fit.b < 0 ? '−' : '+'} ${nf(Math.abs(fit.b))}` : '—' }}</div>
-        <div class="readout">r = <b class="q-ml-xs" :class="Math.abs(rr) > 0.7 ? 'text-positive' : 'text-gold'">{{ fit ? nf(rr) : '—' }}</b></div>
-        <div class="readout text-soft">Σ e² = {{ fit ? nf(sse) : '—' }}</div>
+        <div class="readout formula" style="font-size:1.2rem">{{ fit ? `y = ${nf(fit.a)}x ${fit.b < 0 ? '−' : '+'} ${nf(Math.abs(fit.b))}` : '-' }}</div>
+        <div class="readout">r = <b class="q-ml-xs" :class="Math.abs(rr) > 0.7 ? 'text-positive' : 'text-gold'">{{ fit ? nf(rr) : '-' }}</b></div>
+        <div class="readout text-soft">Σ e² = {{ fit ? nf(sse) : '-' }}</div>
       </div>
       <div class="sim-controls">
         <q-btn unelevated rounded color="secondary" no-caps icon="scatter_plot" :label="$t('sims.regression.random')" @click="randomize" />

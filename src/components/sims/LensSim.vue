@@ -61,7 +61,7 @@ const rays = computed(() => {
   // 1) успоредно на оста → през F′
   const p1 = ext(LX, oy, LX + f.value, AY, 760)
   out.push({ pts: `${ox},${oy} ${LX},${oy} ${p1[0]},${p1[1]}`, back: !real.value ? [LX, oy, ...ext(LX, oy, LX + f.value, AY, 0)] : null })
-  // 2) през центъра — без пречупване
+  // 2) през центъра, без пречупване
   const p2 = ext(ox, oy, LX, AY, 760)
   out.push({ pts: `${ox},${oy} ${p2[0]},${p2[1]}`, back: !real.value ? [ox, oy, ...ext(ox, oy, LX, AY, 0)] : null })
   // 3) през F → успоредно на оста

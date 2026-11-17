@@ -1,4 +1,4 @@
-// Структура на Атласа. Текстовете са в src/i18n/<език>/ — тук са само идентификатори, клас и геометрия.
+// Структура на Атласа. Текстовете са в src/i18n/<език>/, тук са само идентификатори, клас и геометрия.
 // Главите във всеки свят са подредени по учебна последователност (grade = ориентировъчен клас).
 // За да добавиш нова глава: запис тук + текстове в i18n + генератор в challenges.js + симулация в sims.js.
 
@@ -180,6 +180,26 @@ export const WORLDS = [
     ]
   },
   {
+    id: 'cyber',
+    color: '#a3e635',
+    glow: '#e2fbb8',
+    icon: 'memory',
+    island: { x: 172, y: 772, r: 114, seed: 63 },
+    chapters: [
+      ch('binary', 'BinarySim', 'toggle_on', 5),
+      ch('caesar', 'CaesarSim', 'lock', 5),
+      ch('twenty', 'TwentySim', 'quiz', 6),
+      ch('freq', 'FreqSim', 'bar_chart', 7),
+      ch('thermostat', 'ThermostatSim', 'thermostat', 7),
+      ch('life', 'LifeSim', 'grid_4x4', 8),
+      ch('dh', 'DHSim', 'key', 8),
+      ch('hamming', 'HammingSim', 'healing', 9),
+      ch('robot', 'RobotSim', 'smart_toy', 10),
+      ch('rsa', 'RSASim', 'enhanced_encryption', 10),
+      ch('perceptron', 'PerceptronSim', 'psychology', 11)
+    ]
+  },
+  {
     id: 'advanced',
     color: '#ff7ad9',
     glow: '#ffd0f2',
@@ -210,7 +230,7 @@ export const WORLDS = [
   }
 ]
 
-/** Позиции на възлите по картата на свят — змиевидна пътека, по 4 на ред (в проценти). */
+/** Позиции на възлите по картата на свят, змиевидна пътека, по 4 на ред (в проценти). */
 export const PER_ROW = 4
 export function nodeLayout (n) {
   const rows = Math.ceil(n / PER_ROW)

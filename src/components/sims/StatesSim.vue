@@ -60,7 +60,7 @@ function curveAt (q) {
   if (q < 85) return { T: bp, a: 1, f: (q - 60) / 25 }
   return { T: bp + ((q - 85) * (hi - bp)) / 15, a: 2, f: 0 }
 }
-// за движението на частиците — „еквивалентна“ температура в скалата на водата
+// за движението на частиците, „еквивалентна“ температура в скалата на водата
 const Tw = computed(() => -40 + ((T.value - span.value.lo) / (span.value.hi - span.value.lo)) * 190)
 const st = computed(() => curveAt(Q.value))
 const T = computed(() => st.value.T)

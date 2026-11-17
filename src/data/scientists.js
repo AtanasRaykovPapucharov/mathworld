@@ -4,7 +4,7 @@
 // Текстовете (име, „известен с“, най-важното) са в i18n → sci.people.<id>.
 import { AVATAR_OPTIONS } from 'components/avatar/avatar'
 
-export const PHOTOS = [] // напр. ['newton', 'curie'] — само за файловете, които наистина са в public/scientists/
+export const PHOTOS = [] // напр. ['newton', 'curie'], само за файловете, които наистина са в public/scientists/
 
 const SK = AVATAR_OPTIONS.skin; const HC = AVATAR_OPTIONS.hairColor
 // f(кожа, коса, цвят на косата, брада, очила, шапка)
@@ -68,7 +68,7 @@ export const SCIENTISTS = [
   { id: 'doppler', fields: ['phys'], born: 1803, died: 1853, emblem: 'f′ = f·v/(v − vₛ)', chapters: ['doppler', 'hubble'], face: f(1, 'short', BR) },
   { id: 'galois', fields: ['math'], born: 1811, died: 1832, emblem: 'групи', chapters: ['scales'], face: f(1, 'wave', D) },
   { id: 'lovelace', fields: ['math'], born: 1815, died: 1852, emblem: 'първа програма', chapters: ['stairs'], face: f(1, 'bun', B) },
-  { id: 'boole', fields: ['math'], born: 1815, died: 1864, emblem: '1 ∧ 0 = 0', chapters: ['events'], face: f(1, 'short', D) },
+  { id: 'boole', fields: ['math'], born: 1815, died: 1864, emblem: '1 ∧ 0 = 0', chapters: ['events', 'binary'], face: f(1, 'short', D) },
   { id: 'joule', fields: ['phys'], born: 1818, died: 1889, emblem: '1 J', chapters: ['heat', 'coaster'], face: f(1, 'short', BR, 'beard') },
   { id: 'chebyshev', fields: ['math'], born: 1821, died: 1894, emblem: 'P(|X − μ| ≥ kσ) ≤ 1/k²', chapters: ['average'], face: f(1, 'short', G, 'beard') },
   { id: 'pasteur', fields: ['chem'], born: 1822, died: 1895, emblem: '🧪 ваксини', chapters: ['rate'], face: f(1, 'short', G, 'beard') },
@@ -113,7 +113,7 @@ export const SCIENTISTS = [
   { id: 'dirac', fields: ['phys'], born: 1902, died: 1984, emblem: 'e⁺', chapters: ['pairprod', 'annihilation'], face: f(1, 'short', D) },
   { id: 'kolmogorov', fields: ['math'], born: 1903, died: 1987, emblem: '0 ≤ P ≤ 1', chapters: ['events', 'urn'], face: f(1, 'side', G) },
   { id: 'vonneumann', fields: ['math'], born: 1903, died: 1957, emblem: 'CPU + RAM', chapters: ['matrix'], face: f(1, 'side', D) },
-  { id: 'atanasoff', bg: true, fields: ['phys', 'math'], born: 1903, died: 1995, emblem: '1001₂', chapters: ['folding'], face: f(1, 'short', D, 'none', 'glasses') },
+  { id: 'atanasoff', bg: true, fields: ['phys', 'math'], born: 1903, died: 1995, emblem: '1001₂', chapters: ['folding', 'binary'], face: f(1, 'short', D, 'none', 'glasses') },
   { id: 'godel', fields: ['math'], born: 1906, died: 1978, emblem: '⊬', chapters: ['events'], face: f(1, 'short', B, 'none', 'round') },
   { id: 'hodgkin', fields: ['chem'], born: 1910, died: 1994, emblem: '🔬 инсулин', chapters: ['bonds'], face: f(1, 'wave', G) },
   { id: 'chandrasekhar', fields: ['phys'], born: 1910, died: 1995, emblem: '1,4 M☉', chapters: ['blackhole'], face: f(3, 'side', B, 'none', 'glasses') },
@@ -125,8 +125,16 @@ export const SCIENTISTS = [
   { id: 'oersted', fields: ['phys', 'chem'], born: 1777, died: 1851, emblem: '🧭 I → B', chapters: ['bfield'], face: f(1, 'side', W, 'none') },
   { id: 'belousov', fields: ['chem'], born: 1893, died: 1970, emblem: '🔴 ⇄ 🔵', chapters: ['bz', 'rate'], face: f(1, 'short', W, 'beard', 'glasses') },
   { id: 'zhabotinsky', fields: ['chem', 'phys'], born: 1938, died: 2008, emblem: '🌀', chapters: ['bz'], face: f(1, 'curly', D, 'beard', 'glasses') },
+  { id: 'alkindi', fields: ['math'], born: 801, died: 873, emblem: 'E T A O…', chapters: ['freq', 'caesar'], face: f(3, 'short', B, 'beard') },
+  { id: 'wiener', fields: ['math'], born: 1894, died: 1964, emblem: '↻ обратна връзка', chapters: ['thermostat', 'robot'], face: f(1, 'bald', G, 'goatee', 'glasses') },
+  { id: 'hamming', fields: ['math'], born: 1915, died: 1998, emblem: '(7,4)', chapters: ['hamming'], face: f(1, 'short', BR, 'none', 'glasses') },
+  { id: 'shannon', fields: ['math'], born: 1916, died: 2001, emblem: '1 bit', chapters: ['twenty', 'binary', 'hamming'], face: f(1, 'wave', BR) },
+  { id: 'rosenblatt', fields: ['math'], born: 1928, died: 1971, emblem: 'Σ wᵢxᵢ', chapters: ['perceptron'], face: f(1, 'short', D, 'none', 'glasses') },
+  { id: 'conway', fields: ['math'], born: 1937, died: 2020, emblem: '⊞ живот', chapters: ['life'], face: f(1, 'wild', G, 'beard', 'glasses') },
+  { id: 'diffie', fields: ['math'], born: 1944, emblem: 'gᵃᵇ mod p', chapters: ['dh', 'rsa'], face: f(1, 'long', W, 'beard') },
+  { id: 'hellman', fields: ['math'], born: 1945, emblem: '🔑 ⇄ 🔑', chapters: ['dh'], face: f(1, 'short', G, 'mustache', 'glasses') },
   { id: 'lorenzE', fields: ['math', 'phys'], born: 1917, died: 2008, emblem: '🦋', chapters: ['lorenz', 'doublependulum'], face: f(1, 'side', G, 'none', 'glasses') },
-  { id: 'turing', fields: ['math'], born: 1912, died: 1954, emblem: '0 1 0 1', chapters: ['folding'], face: f(1, 'short', D) },
+  { id: 'turing', fields: ['math'], born: 1912, died: 1954, emblem: '0 1 0 1', chapters: ['folding', 'freq', 'perceptron'], face: f(1, 'short', D) },
   { id: 'seaborg', fields: ['chem'], born: 1912, died: 1999, emblem: 'Sg', chapters: ['table'], face: f(1, 'short', BR, 'none', 'glasses') },
   { id: 'feynman', fields: ['phys'], born: 1918, died: 1988, emblem: '〰⟿ диаграми', chapters: ['doubleslit'], face: f(1, 'wave', D) },
   { id: 'rfranklin', fields: ['chem'], born: 1920, died: 1958, emblem: 'ДНК ✕', chapters: ['bonds'], face: f(1, 'wave', B) },

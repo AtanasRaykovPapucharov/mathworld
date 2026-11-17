@@ -150,7 +150,7 @@ function move (e) {
 function up () { dragOff = null }
 function rotate (dir) { const t = selItem(); if (!t || t.kind === 'ball2' || t.kind === 'weight' || t.kind === 'bucket') return; t.deg = ((t.deg || 0) + dir * 15) % 360; t.a = (t.deg * Math.PI) / 180; rebuild() }
 function wheel (e) { if (state.value === 'edit' && sel.value !== null) rotate(e.deltaY > 0 ? 1 : -1) }
-// приблизителен „радиус“ на частта — за да слагаме новите части на свободно място
+// приблизителен „радиус“ на частта, за да слагаме новите части на свободно място
 const RAD = { plank: 100, conveyor: 100, bouncer: 55, fan: 33, domino: 30, ball2: 14, weight: 20, bucket: 60 }
 function freeSpot (kind) {
   for (let y = 70; y <= 430; y += 60) {

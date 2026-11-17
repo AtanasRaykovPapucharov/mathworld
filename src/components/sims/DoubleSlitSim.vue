@@ -32,7 +32,7 @@ let ctx = null; let raf = 0; let last = 0; let acc = 0
 useReport('DoubleSlitSim', () => ({ count: count.value, slits: slits.value, detector: detector.value }))
 let hits = []; let flying = []; let bins = new Array(100).fill(0)
 const sinc2 = u => (Math.abs(u) < 1e-6 ? 1 : (Math.sin(u) / u) ** 2)
-// u ∈ [−1, 1] — позиция по екрана; връща относителна вероятност 0..1
+// u ∈ [−1, 1], позиция по екрана; връща относителна вероятност 0..1
 function prob (u) {
   if (particle.value === 'b') { // класически топчета: две ивици срещу процепите
     const g = s => Math.exp(-(((u - s) / 0.07) ** 2))

@@ -23,7 +23,7 @@
         <p v-if="!recent.length" class="text-faint">{{ $t('rep.noneSolved') }}</p>
         <div v-for="c in recent" :key="c.id" class="row items-center no-wrap item">
           <span class="dot" :style="{ background: c.color }" />
-          <div class="col">{{ $t(`chapters.${c.id}.title`) }} <span class="text-faint">— {{ $t(`chapters.${c.id}.idea.title`) }}</span></div>
+          <div class="col">{{ $t(`chapters.${c.id}.title`) }} <span class="text-faint">· {{ $t(`chapters.${c.id}.idea.title`) }}</span></div>
           <span class="stars">{{ '★'.repeat(c.stars) }}{{ '☆'.repeat(3 - c.stars) }}</span>
           <span class="text-faint q-ml-sm date">{{ fmtDate(c.at) }}</span>
         </div>
@@ -44,7 +44,7 @@
         <h4 class="q-mb-sm">{{ $t('rep.weak') }}</h4>
         <p v-if="!play.weakTopics.length" class="text-faint">{{ $t('rep.noWeak') }}</p>
         <div v-for="w in play.weakTopics.slice(0, 8)" :key="w.id" class="row items-center no-wrap item">
-          <div class="col">{{ $t(`chapters.${w.id}.title`) }} <span class="text-faint">— {{ $t(`chapters.${w.id}.idea.title`) }}</span></div>
+          <div class="col">{{ $t(`chapters.${w.id}.title`) }} <span class="text-faint">· {{ $t(`chapters.${w.id}.idea.title`) }}</span></div>
           <span class="text-faint">{{ w.miss === 1 ? $t('rep.mistake1') : $t('rep.mistakes', { n: w.miss }) }}</span>
         </div>
       </div>

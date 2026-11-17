@@ -91,7 +91,7 @@ const solved = computed(() => balanced.value && ((count('L', 'x') === 1 && count
 watch(solved, v => { if (v) sfx('ding') })
 const statusKey = computed(() => (solved.value ? 's' : balanced.value ? 'b' : 't'))
 
-// Наклон с „пружина“ — за жива анимация
+// Наклон с „пружина“ за жива анимация
 const target = computed(() => Math.max(-16, Math.min(16, (weight('R') - weight('L')) * 3)))
 const theta = ref(0)
 let vel = 0; let raf = 0

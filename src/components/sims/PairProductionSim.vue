@@ -65,7 +65,7 @@ function fire () {
       flash.value = Math.max(0, flash.value - dt * 2.5)
       const v = 150 + p * 60
       for (const [o, sgn, tr] of [[st.e, 1, trE], [st.p, -1, trP]]) {
-        if (field.value) o.a += sgn * (v * dt) / R // F = qv×B: e⁻ завива надолу, e⁺ — нагоре
+        if (field.value) o.a += sgn * (v * dt) / R // F = qv×B: e⁻ завива надолу, e⁺, нагоре
         o.x += Math.cos(o.a) * v * dt; o.y += Math.sin(o.a) * v * dt
         tr.value = [...tr.value, `${o.x.toFixed(1)},${o.y.toFixed(1)}`]
       }

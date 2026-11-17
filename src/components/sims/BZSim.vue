@@ -54,8 +54,8 @@ import { sfx } from 'src/composables/sound'
 import { useReport } from 'src/composables/report'
 
 // Реакцията на Белоусов–Жаботински (модел „Орегонатор“ с две променливи):
-//   ε·du/dt = u(1 − u) − f·v·(u − q)/(u + q) + D·∇²u   — u: HBrO₂ (активатор)
-//   dv/dt   = u − v                                    — v: окисленият катализатор (ферин, син)
+//   ε·du/dt = u(1 − u) − f·v·(u − q)/(u + q) + D·∇²u  u: HBrO₂ (активатор)
+//   dv/dt   = u − v                                   v: окисленият катализатор (ферин, син)
 // В разбъркана чаша (без ∇²) при 0,5 < f < ~2,4 цветът трепти сам. В тънък слой (f = 2,5) средата е
 // „възбудима“: докосване пуска кръгова вълна; скъсана вълна се завива в спирала.
 const { locale } = useI18n(); const sep = computed(() => (locale.value === 'en' ? '.' : ','))
@@ -123,7 +123,7 @@ function pokeAt (cx, cy, r = 2) {
 function cell (e) { const r = cv.value.getBoundingClientRect(); return [Math.floor(((e.clientX - r.left) / r.width) * NX), Math.floor(((e.clientY - r.top) / r.height) * NY)] }
 function poke (e) { dragging.value = true; cv.value.setPointerCapture?.(e.pointerId); const [x, y] = cell(e); pokeAt(x, y) }
 function drag (e) { if (!dragging.value) return; const [x, y] = cell(e); for (let yy = -1; yy <= 1; yy++) for (let xx = -1; xx <= 1; xx++) { const X = x + xx; const Y = y + yy; if (X >= 0 && X < NX && Y >= 0 && Y < NY) u[Y * NX + X] = 0.9 } }
-// „скъсване“: горната половина се връща в покой — краищата на вълната започват да се въртят
+// „скъсване“: горната половина се връща в покой, краищата на вълната започват да се въртят
 function breakWave () { for (let i = 0; i < N / 2; i++) { u[i] = 0; v[i] = 0 } if (pokes.value) broke.value = true; sfx('whoosh') }
 function clearDish () { u.fill(0); v.fill(0); sfx('click') }
 

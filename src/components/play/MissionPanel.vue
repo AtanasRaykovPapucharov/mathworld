@@ -19,7 +19,7 @@ import { computed } from 'vue'
 import { MISSIONS, MISSION_REWARD } from 'src/data/missions'
 import { usePlay } from 'stores/play'
 
-/* Мисиите на една симулация — изпълняват се, докато играеш с нея. */
+/* Мисиите на една симулация, изпълняват се, докато играеш с нея. */
 const props = defineProps({ sim: { type: String, required: true } })
 const play = usePlay()
 const list = computed(() => MISSIONS[props.sim] || [])

@@ -45,7 +45,7 @@ import SimFrame from 'components/ui/SimFrame.vue'
 const { locale } = useI18n()
 const nf = x => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(x)
 const v = ref(0.6); const gamma = computed(() => 1 / Math.sqrt(1 - v.value * v.value))
-const C = 260 // px/s — скорост на светлината в симулацията; огледалата са на 252 px
+const C = 260 // px/s, скорост на светлината в симулацията; огледалата са на 252 px
 const H = 252
 // фаза на един „тик“ (0..2: нагоре и надолу)
 const rest = ref(0); const mov = ref(0); const restTicks = ref(0); const movTicks = ref(0)

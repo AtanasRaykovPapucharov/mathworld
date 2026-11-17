@@ -10,7 +10,7 @@
       </g>
       <text x="110" y="232" text-anchor="middle" class="cnt" style="fill:#f5c451">{{ $t('sims.coin.heads') }}: {{ cur.m }}</text>
       <text x="110" y="256" text-anchor="middle" class="cnt" style="fill:#a9a6d6">{{ $t('sims.coin.tails') }}: {{ cur.n - cur.m }}</text>
-      <text x="110" y="292" text-anchor="middle" class="nu">ν = {{ cur.m }}/{{ cur.n }} = {{ cur.n ? nf(cur.m / cur.n) : '—' }}</text>
+      <text x="110" y="292" text-anchor="middle" class="nu">ν = {{ cur.m }}/{{ cur.n }} = {{ cur.n ? nf(cur.m / cur.n) : '-' }}</text>
       <!-- графика ν(n), логаритмична ос -->
       <g transform="translate(250, 20)">
         <rect width="490" height="330" fill="rgba(255,255,255,.02)" />

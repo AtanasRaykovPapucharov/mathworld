@@ -27,7 +27,7 @@ import { sfx } from 'src/composables/sound'
 import { useReport } from 'src/composables/report'
 
 // „Играта на хаоса“: от случайна точка вървиш към случайно избран връх, но само до част r от пътя,
-// и слагаш точка. Случайността ражда съвършен ред — триъгълника на Серпински.
+// и слагаш точка. Случайността ражда съвършен ред, триъгълника на Серпински.
 const COLORS = ['#f5c451', '#62b6ff', '#ff6b81', '#5be39b', '#9d8cff', '#ffb86b']
 const cv = ref(null); const n = ref(3); const r = ref(0.5); const running = ref(false); const count = ref(0)
 let ctx = null; let V = []; let p = { x: 350, y: 300 }; let raf = 0

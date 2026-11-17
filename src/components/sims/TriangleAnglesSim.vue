@@ -90,7 +90,7 @@ const wedges = computed(() => {
   })
 })
 
-// Етикет на върха — извън триъгълника
+// Етикет на върха, извън триъгълника
 function off (k) {
   const cx = (P.A.x + P.B.x + P.C.x) / 3; const cy = (P.A.y + P.B.y + P.C.y) / 3
   const dx = P[k].x - cx; const dy = P[k].y - cy; const L = Math.hypot(dx, dy) || 1

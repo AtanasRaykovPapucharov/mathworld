@@ -20,7 +20,7 @@
     <template #controls>
       <div class="row justify-center q-gutter-md q-mb-md">
         <div class="readout formula" style="font-size:1.3rem">2<sup>{{ n }}</sup> = {{ n <= 6 ? (n ? Array(n).fill(2).join('·') + ' = ' : '') : '' }}{{ fmt(2 ** n) }}</div>
-        <div class="readout"><q-icon name="straighten" color="primary" /> {{ thickness }}<span v-if="fact" class="text-gold q-ml-sm">— {{ fact }}</span></div>
+        <div class="readout"><q-icon name="straighten" color="primary" /> {{ thickness }}<span v-if="fact" class="text-gold q-ml-sm">{{ fact }}</span></div>
       </div>
       <div class="sim-controls">
         <div class="ctl"><div class="ctl-label">{{ $t('sims.powers.folds') }} <b>{{ n }}</b></div><q-slider v-model="n" :min="0" :max="42" color="primary" /></div>

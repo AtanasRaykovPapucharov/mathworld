@@ -2,8 +2,8 @@ import { defineAsyncComponent } from 'vue'
 import SimSkeleton from 'components/ui/SimSkeleton.vue'
 import SimError from 'components/ui/SimError.vue'
 
-// Регистър на симулациите — лениво зареждане (всяка е отделен chunk).
-// Докато се зарежда, се вижда скелет; при грешка — бутон „Опитай пак“.
+// Регистър на симулациите, лениво зареждане (всяка е отделен chunk).
+// Докато се зарежда, се вижда скелет; при грешка, бутон „Опитай пак“.
 const lazy = loader => defineAsyncComponent({ loader, loadingComponent: SimSkeleton, errorComponent: SimError, delay: 120, timeout: 30000 })
 
 export const SIMS = {
@@ -12,9 +12,11 @@ export const SIMS = {
   AtomSim: lazy(() => import('components/sims/AtomSim.vue')),
   BZSim: lazy(() => import('components/sims/BZSim.vue')),
   BalanceSim: lazy(() => import('components/sims/BalanceSim.vue')),
+  BinarySim: lazy(() => import('components/sims/BinarySim.vue')),
   BlackHoleSim: lazy(() => import('components/sims/BlackHoleSim.vue')),
   BondSim: lazy(() => import('components/sims/BondSim.vue')),
   BuoyancySim: lazy(() => import('components/sims/BuoyancySim.vue')),
+  CaesarSim: lazy(() => import('components/sims/CaesarSim.vue')),
   ChaosGameSim: lazy(() => import('components/sims/ChaosGameSim.vue')),
   ChladniSim: lazy(() => import('components/sims/ChladniSim.vue')),
   CircleAreaSim: lazy(() => import('components/sims/CircleAreaSim.vue')),
@@ -27,6 +29,7 @@ export const SIMS = {
   ComptonSim: lazy(() => import('components/sims/ComptonSim.vue')),
   CoulombSim: lazy(() => import('components/sims/CoulombSim.vue')),
   CountingSim: lazy(() => import('components/sims/CountingSim.vue')),
+  DHSim: lazy(() => import('components/sims/DHSim.vue')),
   DartsSim: lazy(() => import('components/sims/DartsSim.vue')),
   DerivativeSim: lazy(() => import('components/sims/DerivativeSim.vue')),
   DiceProbSim: lazy(() => import('components/sims/DiceProbSim.vue')),
@@ -45,12 +48,14 @@ export const SIMS = {
   FractalTreeSim: lazy(() => import('components/sims/FractalTreeSim.vue')),
   FractionSim: lazy(() => import('components/sims/FractionSim.vue')),
   FreeFallSim: lazy(() => import('components/sims/FreeFallSim.vue')),
+  FreqSim: lazy(() => import('components/sims/FreqSim.vue')),
   FunctionAnalysisSim: lazy(() => import('components/sims/FunctionAnalysisSim.vue')),
   GaltonSim: lazy(() => import('components/sims/GaltonSim.vue')),
   GasSim: lazy(() => import('components/sims/GasSim.vue')),
   GearsSim: lazy(() => import('components/sims/GearsSim.vue')),
   GoldenRatioSim: lazy(() => import('components/sims/GoldenRatioSim.vue')),
   GraphTransformSim: lazy(() => import('components/sims/GraphTransformSim.vue')),
+  HammingSim: lazy(() => import('components/sims/HammingSim.vue')),
   HeatSim: lazy(() => import('components/sims/HeatSim.vue')),
   HubbleSim: lazy(() => import('components/sims/HubbleSim.vue')),
   InclineSim: lazy(() => import('components/sims/InclineSim.vue')),
@@ -61,6 +66,7 @@ export const SIMS = {
   KochSim: lazy(() => import('components/sims/KochSim.vue')),
   LensSim: lazy(() => import('components/sims/LensSim.vue')),
   LeverSim: lazy(() => import('components/sims/LeverSim.vue')),
+  LifeSim: lazy(() => import('components/sims/LifeSim.vue')),
   LinearFunctionSim: lazy(() => import('components/sims/LinearFunctionSim.vue')),
   LogisticSim: lazy(() => import('components/sims/LogisticSim.vue')),
   LorenzSim: lazy(() => import('components/sims/LorenzSim.vue')),
@@ -88,6 +94,7 @@ export const SIMS = {
   PatternSim: lazy(() => import('components/sims/PatternSim.vue')),
   PendulumSim: lazy(() => import('components/sims/PendulumSim.vue')),
   PercentSim: lazy(() => import('components/sims/PercentSim.vue')),
+  PerceptronSim: lazy(() => import('components/sims/PerceptronSim.vue')),
   PeriodicSim: lazy(() => import('components/sims/PeriodicSim.vue')),
   PhotoelectricSim: lazy(() => import('components/sims/PhotoelectricSim.vue')),
   PiWheelSim: lazy(() => import('components/sims/PiWheelSim.vue')),
@@ -102,12 +109,14 @@ export const SIMS = {
   ProportionSim: lazy(() => import('components/sims/ProportionSim.vue')),
   PythagorasSim: lazy(() => import('components/sims/PythagorasSim.vue')),
   QuantumBoxSim: lazy(() => import('components/sims/QuantumBoxSim.vue')),
+  RSASim: lazy(() => import('components/sims/RSASim.vue')),
   RateSim: lazy(() => import('components/sims/RateSim.vue')),
   RayleighSim: lazy(() => import('components/sims/RayleighSim.vue')),
   RefractionSim: lazy(() => import('components/sims/RefractionSim.vue')),
   RegressionSim: lazy(() => import('components/sims/RegressionSim.vue')),
   RelativitySim: lazy(() => import('components/sims/RelativitySim.vue')),
   RiverSim: lazy(() => import('components/sims/RiverSim.vue')),
+  RobotSim: lazy(() => import('components/sims/RobotSim.vue')),
   SeasonsSim: lazy(() => import('components/sims/SeasonsSim.vue')),
   SequenceSim: lazy(() => import('components/sims/SequenceSim.vue')),
   ShapesSim: lazy(() => import('components/sims/ShapesSim.vue')),
@@ -126,10 +135,12 @@ export const SIMS = {
   TaylorSim: lazy(() => import('components/sims/TaylorSim.vue')),
   TenFrameSim: lazy(() => import('components/sims/TenFrameSim.vue')),
   ThalesSim: lazy(() => import('components/sims/ThalesSim.vue')),
+  ThermostatSim: lazy(() => import('components/sims/ThermostatSim.vue')),
   TransformSim: lazy(() => import('components/sims/TransformSim.vue')),
   TransitSim: lazy(() => import('components/sims/TransitSim.vue')),
   TriangleAnglesSim: lazy(() => import('components/sims/TriangleAnglesSim.vue')),
   TrigSim: lazy(() => import('components/sims/TrigSim.vue')),
+  TwentySim: lazy(() => import('components/sims/TwentySim.vue')),
   UncertaintySim: lazy(() => import('components/sims/UncertaintySim.vue')),
   UnitCircleSim: lazy(() => import('components/sims/UnitCircleSim.vue')),
   UnitsSim: lazy(() => import('components/sims/UnitsSim.vue')),

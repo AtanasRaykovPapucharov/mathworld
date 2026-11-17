@@ -179,7 +179,7 @@ export function avatarSvg(cfg) {
       '<path d="M101 101l-7 19h12" stroke="#9b6043" stroke-width="4" stroke-linejoin="round" fill="none" opacity=".7"/>',
   }[c.nose]
 
-  // мустаци и бради — нарисувани под устата, за да се вижда тя
+  // мустаци и бради, нарисувани под устата, за да се вижда тя
   const facial = {
     none: '',
     mustache: `<path d="M80 127c8-7 16-7 21-1 5-6 13-6 21 1-6 7-14 7-21 3-7 4-15 4-21-3z" fill="${c.hairColor}"/>`,

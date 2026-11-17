@@ -54,7 +54,7 @@ const median = computed(() => { const s = vals.value; const n = s.length; return
 const meanT = useTween(() => mean.value, 500); const medianT = useTween(() => median.value, 500)
 const modes = computed(() => {
   const c = {}; vals.value.forEach(v => { c[v] = (c[v] || 0) + 1 })
-  const m = Math.max(...Object.values(c)); return m === 1 ? '—' : Object.keys(c).filter(k => c[k] === m).join(', ')
+  const m = Math.max(...Object.values(c)); return m === 1 ? '-' : Object.keys(c).filter(k => c[k] === m).join(', ')
 })
 const placed = computed(() => {
   const seen = {}

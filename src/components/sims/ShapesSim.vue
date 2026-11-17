@@ -48,7 +48,7 @@ import { useReport } from 'src/composables/report'
 const COLORS = { 0: '#f5c451', 3: '#ff8a65', 4: '#62b6ff', 5: '#9d8cff', 6: '#f5c451', 7: '#5be39b', 8: '#ff6b81' }
 const n = ref(4); const wobbly = ref(false); const vStep = ref(0); const sideStep = ref(0); const busy = ref(false); const counted = ref(0)
 const fill = computed(() => COLORS[n.value])
-// „накриво“: върховете са разместени — фигурата пак има същия брой страни и върхове
+// „накриво“: върховете са разместени, фигурата пак има същия брой страни и върхове
 const pts = computed(() => Array.from({ length: n.value }, (_, i) => {
   const a = -Math.PI / 2 + (2 * Math.PI * i) / n.value + (n.value === 4 ? Math.PI / 4 : 0)
   const r = wobbly.value ? 85 + ((i * 53) % 45) : 115

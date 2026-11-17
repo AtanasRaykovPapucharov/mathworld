@@ -69,7 +69,7 @@ const path = ref([])
 const r = computed(() => (d.value * PX_PER_M) / 2)
 const cx = computed(() => X0 + r.value * theta.value)
 
-// Оставащата (още неразвита) част от обиколката — жълта дъга
+// Оставащата (още неразвита) част от обиколката, жълта дъга
 const remainingArc = computed(() => {
   const R = r.value; const t = theta.value
   if (t >= 2 * Math.PI - 1e-3) return ''

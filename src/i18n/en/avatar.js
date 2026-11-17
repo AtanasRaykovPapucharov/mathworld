@@ -15,7 +15,7 @@ export default {
   save: 'Save',
   cancel: 'Cancel',
   saved: 'Avatar saved!',
-  badImage: 'That picture won’t work — try PNG, JPEG or WebP.',
+  badImage: 'That picture won’t work, try PNG, JPEG or WebP.',
   downloadFailed: 'Could not download the picture.',
   colorN: 'Colour {n}',
   rollPart: 'Random: {part}',

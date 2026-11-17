@@ -1,5 +1,5 @@
 <template>
-  <!-- Нула — светещото същество-водач. -->
+  <!-- Нула, светещото същество-водач. -->
   <svg class="nula" :class="[mood, { still, rainbow: col === 'rainbow' }]" :width="size" :height="size" viewBox="-50 -50 100 100" role="img" :aria-label="$t('app.nula')">
     <defs>
       <radialGradient :id="gid" cx="40%" cy="35%" r="70%">

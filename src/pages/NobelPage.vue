@@ -13,7 +13,7 @@
       </div>
 
       <div class="row items-center q-gutter-sm q-mb-md">
-        <q-btn-toggle v-model="filter" unelevated rounded no-caps dense toggle-color="primary" color="grey-10" text-color="grey-4" class="filters"
+        <q-btn-toggle v-model="filter" unelevated rounded no-caps dense toggle-color="primary" toggle-text-color="dark" color="grey-10" text-color="grey-4" class="filters"
           :options="FILTERS.map(f => ({ value: f, label: $t('nobel.filters.' + f) }))" />
         <q-input v-model="q" dense outlined rounded clearable :placeholder="$t('nobel.search')" class="search">
           <template #prepend><q-icon name="search" /></template>
