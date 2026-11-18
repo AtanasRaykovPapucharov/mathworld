@@ -38,7 +38,9 @@
                     @click="routeOpen = true"
                 >
                     <span class="gt-xs q-ml-xs">{{ $t("chapter.route") }}</span>
-                    <q-tooltip class="lt-sm">{{ $t("chapter.route") }}</q-tooltip>
+                    <q-tooltip class="lt-sm">{{
+                        $t("chapter.route")
+                    }}</q-tooltip>
                 </q-btn>
             </div>
 
@@ -200,9 +202,18 @@
                                     />
                                 </button>
                             </div>
-                            <p class="text-soft q-mb-md think-sub">
+                            <!-- <p class="text-soft q-mb-md think-sub">
                                 {{ $t("chapter.thinkSub") }}
-                            </p>
+                            </p> -->
+                            <q-btn
+                                v-if="!choice"
+                                flat
+                                rounded
+                                no-caps
+                                color="grey-5"
+                                :label="$t('chapter.skipThink')"
+                                @click="next('explore')"
+                            />
                             <transition name="fade-up">
                                 <div
                                     v-if="choice"
@@ -263,15 +274,6 @@
                         <div
                             class="row items-center justify-end q-mt-lg q-gutter-sm"
                         >
-                            <q-btn
-                                v-if="!choice"
-                                flat
-                                rounded
-                                no-caps
-                                color="grey-5"
-                                :label="$t('chapter.skipThink')"
-                                @click="next('explore')"
-                            />
                             <q-btn
                                 unelevated
                                 rounded
