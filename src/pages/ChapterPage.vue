@@ -1,273 +1,886 @@
 <template>
-  <q-page v-if="chapter">
-    <div class="page-wrap" :style="{ '--wc': world.color }">
-      <!-- Заглавие и стъпки -->
-      <div class="row items-center no-wrap q-mb-md">
-        <q-btn flat round icon="arrow_back" :to="{ name: 'world', params: { worldId } }" class="q-mr-sm"><q-tooltip>{{ $t(`worlds.${worldId}.name`) }}</q-tooltip></q-btn>
-        <div class="col">
-          <div class="text-overline" :style="{ color: world.color }">{{ $t(`worlds.${worldId}.name`) }} · {{ $t('journey.chapterOf', { n: chapter.index + 1, m: world.chapters.length }) }} · {{ $t('ui.grade', { n: chapter.grade }) }}</div>
-          <h2>{{ $t(`chapters.${chapterId}.title`) }}</h2>
-        </div>
-      </div>
-
-      <nav class="steps row no-wrap q-mb-sm">
-        <template v-for="(s, i) in STEPS" :key="s.id">
-          <q-icon v-if="i" name="chevron_right" class="step-sep gt-xs" />
-          <button class="step" :class="{ active: stage === s.id, visited: i <= maxStep, done: i < maxStep }"
-            :disabled="i > maxStep" @click="stage = s.id">
-            <span class="num">{{ i < maxStep && stage !== s.id ? '✓' : i + 1 }}</span><q-icon :name="s.icon" size="20px" /><span class="gt-xs">{{ $t(`chapter.steps.${s.id}`) }}</span>
-          </button>
-        </template>
-      </nav>
-      <div class="goal row no-wrap items-center q-mb-lg">
-        <q-icon name="flag" size="18px" class="q-mr-sm" />
-        <span><b>{{ $t('journey.stepOf', { n: stepIndex + 1, m: STEPS.length }) }}</b> · {{ $t('journey.goal') }}: {{ $t('journey.goals.' + stage) }}</span>
-      </div>
-
-      <transition name="fade-up" mode="out-in">
-        <!-- 1. История -->
-        <section v-if="stage === 'story'" key="story" class="story-grid">
-          <RouteMap :chapter-id="chapterId" class="q-mb-md" />
-          <CuriosityCard class="q-mb-md" :kicker="$t('curious.kicker')" :text="$t(`curious.chapters.${chapterId}`)" :color="world.color" icon="lightbulb_circle" />
-          <ScientistStrip :chapter-id="chapterId" />
-          <div class="glass q-pa-lg story-card">
-            <div class="row no-wrap items-start">
-              <NulaOrb :size="58" class="q-mr-md gt-xs" />
-              <div class="col">
-                <div class="row justify-end speak-row"><SpeakButton :id="`story-${chapterId}`" :text="storyToRead" /></div>
-                <p v-for="(p, i) in paras" :key="i" class="para" :style="{ animationDelay: i * 0.35 + 's' }">{{ p }}</p>
-              </div>
-            </div>
-            <!-- „Ти как мислиш?“ малко предсказание преди лабораторията -->
-            <div class="think q-mt-lg">
-              <div class="row items-center no-wrap q-mb-xs">
-                <span class="think-ico" aria-hidden="true">🤔</span>
-                <div class="text-h6 text-weight-bold q-ml-sm">{{ $t('chapter.think') }}</div>
-              </div>
-              <p class="text-soft q-mb-md think-sub">{{ $t('chapter.thinkSub') }}</p>
-              <div class="opts" role="radiogroup" :aria-label="$t('chapter.think')">
-                <button v-for="(opt, i) in ['a', 'b']" :key="opt" type="button" role="radio" :aria-checked="choice === opt"
-                  class="opt" :class="{ on: choice === opt, dim: choice && choice !== opt }" @click="pick(opt)">
-                  <span class="letter">{{ $t(i ? 'chapter.letterB' : 'chapter.letterA') }}</span>
-                  <span class="opt-text">{{ $t(`chapters.${chapterId}.choice.${opt}`) }}</span>
-                  <q-icon v-if="choice === opt" name="check_circle" size="22px" class="q-ml-sm" />
-                </button>
-              </div>
-              <transition name="fade-up">
-                <div v-if="choice" class="response q-mt-md" aria-live="polite">
-                  <div class="row no-wrap items-start">
-                    <NulaOrb :size="40" mood="happy" class="q-mr-sm" still />
-                    <div class="col">
-                      <div v-if="praised" class="praise">⭐ {{ $t('chapter.praise') }}</div>
-                      <p class="q-mb-none">{{ $t(`chapters.${chapterId}.choice.r${choice}`) }}</p>
+    <q-page v-if="chapter">
+        <div class="page-wrap" :style="{ '--wc': world.color }">
+            <!-- Заглавие и стъпки -->
+            <div class="row items-center no-wrap q-mb-md">
+                <q-btn
+                    flat
+                    round
+                    icon="arrow_back"
+                    :to="{ name: 'world', params: { worldId } }"
+                    class="q-mr-sm"
+                    ><q-tooltip>{{
+                        $t(`worlds.${worldId}.name`)
+                    }}</q-tooltip></q-btn
+                >
+                <div class="col">
+                    <div class="text-overline" :style="{ color: world.color }">
+                        {{ $t(`worlds.${worldId}.name`) }} ·
+                        {{
+                            $t("journey.chapterOf", {
+                                n: chapter.index + 1,
+                                m: world.chapters.length,
+                            })
+                        }}
+                        · {{ $t("ui.grade", { n: chapter.grade }) }}
                     </div>
-                  </div>
-                  <div v-if="showOther" class="other q-mt-sm">
-                    <b>{{ $t('chapter.otherSaid', { l: $t(choice === 'a' ? 'chapter.letterB' : 'chapter.letterA') }) }}</b>
-                    {{ $t(`chapters.${chapterId}.choice.r${choice === 'a' ? 'b' : 'a'}`) }}
-                  </div>
-                  <q-btn v-else flat dense no-caps size="sm" color="grey-5" icon="visibility" class="q-mt-xs" :label="$t('chapter.seeOther')" @click="showOther = true" />
+                    <h2>{{ $t(`chapters.${chapterId}.title`) }}</h2>
                 </div>
-              </transition>
+                <!-- „Откъде идваш / Къде си / Накъде отиваш“ — в изскачащ прозорец -->
+                <q-btn
+                    outline
+                    rounded
+                    no-caps
+                    icon="route"
+                    class="route-btn q-ml-sm"
+                    :style="{ color: world.color }"
+                    :aria-label="$t('chapter.route')"
+                    @click="routeOpen = true"
+                >
+                    <span class="gt-xs q-ml-xs">{{ $t("chapter.route") }}</span>
+                    <q-tooltip class="lt-sm">{{ $t("chapter.route") }}</q-tooltip>
+                </q-btn>
             </div>
-            <div class="row items-center justify-end q-mt-lg q-gutter-sm">
-              <q-btn v-if="!choice" flat rounded no-caps color="grey-5" :label="$t('chapter.skipThink')" @click="next('explore')" />
-              <q-btn unelevated rounded color="primary" text-color="dark" no-caps size="lg" icon-right="arrow_forward"
-                :label="choice ? $t('chapter.checkInLab') : $t('chapter.toExplore')" :disable="!choice" :class="{ 'btn-glow': choice }" @click="next('explore')" />
+
+            <q-dialog
+                v-model="routeOpen"
+                transition-show="scale"
+                transition-hide="scale"
+            >
+                <q-card class="glass route-dialog">
+                    <q-card-section class="row items-center no-wrap q-pb-none">
+                        <q-icon
+                            name="route"
+                            size="22px"
+                            class="q-mr-sm"
+                            :style="{ color: world.color }"
+                        />
+                        <div class="text-h6 text-weight-bold col">
+                            {{ $t("chapter.route") }}
+                        </div>
+                        <q-btn
+                            flat
+                            round
+                            dense
+                            icon="close"
+                            :aria-label="$t('chapter.close')"
+                            v-close-popup
+                        />
+                    </q-card-section>
+                    <q-card-section>
+                        <RouteMap
+                            :chapter-id="chapterId"
+                            :finished="stage === 'done'"
+                            class="text-left"
+                        />
+                    </q-card-section>
+                </q-card>
+            </q-dialog>
+
+            <nav class="steps row no-wrap q-mb-sm">
+                <template v-for="(s, i) in STEPS" :key="s.id">
+                    <q-icon
+                        v-if="i"
+                        name="chevron_right"
+                        class="step-sep gt-xs"
+                    />
+                    <button
+                        class="step"
+                        :class="{
+                            active: stage === s.id,
+                            visited: i <= maxStep,
+                            done: i < maxStep,
+                        }"
+                        :disabled="i > maxStep"
+                        @click="stage = s.id"
+                    >
+                        <span class="num">{{
+                            i < maxStep && stage !== s.id ? "✓" : i + 1
+                        }}</span
+                        ><q-icon :name="s.icon" size="20px" /><span
+                            class="gt-xs"
+                            >{{ $t(`chapter.steps.${s.id}`) }}</span
+                        >
+                    </button>
+                </template>
+            </nav>
+            <div class="goal row no-wrap items-center q-mb-lg">
+                <q-icon name="flag" size="18px" class="q-mr-sm" />
+                <span
+                    ><b>{{
+                        $t("journey.stepOf", {
+                            n: stepIndex + 1,
+                            m: STEPS.length,
+                        })
+                    }}</b>
+                    · {{ $t("journey.goal") }}:
+                    {{ $t("journey.goals." + stage) }}</span
+                >
             </div>
-          </div>
-        </section>
+            <transition name="fade-up" mode="out-in">
+                <!-- 1. История -->
+                <section
+                    v-if="stage === 'story'"
+                    key="story"
+                    class="story-grid"
+                >
+                    <CuriosityCard
+                        class="q-mb-md"
+                        :kicker="$t('curious.kicker')"
+                        :text="$t(`curious.chapters.${chapterId}`)"
+                        :color="world.color"
+                        icon="lightbulb_circle"
+                    />
+                    <ScientistStrip :chapter-id="chapterId" />
+                    <div class="glass q-pa-lg story-card">
+                        <div class="row no-wrap items-start">
+                            <NulaOrb :size="58" class="q-mr-md gt-xs" />
+                            <div class="col">
+                                <div class="row justify-end speak-row">
+                                    <SpeakButton
+                                        :id="`story-${chapterId}`"
+                                        :text="storyToRead"
+                                    />
+                                </div>
+                                <p
+                                    v-for="(p, i) in paras"
+                                    :key="i"
+                                    class="para"
+                                    :style="{ animationDelay: i * 0.35 + 's' }"
+                                >
+                                    {{ p }}
+                                </p>
+                            </div>
+                        </div>
+                        <!-- „Ти как мислиш?“ малко предсказание преди лабораторията -->
+                        <div class="think q-mt-lg">
+                            <div class="row items-center no-wrap q-mb-xs">
+                                <span class="think-ico" aria-hidden="true"
+                                    >🤔</span
+                                >
+                                <div class="text-h6 text-weight-bold q-ml-sm">
+                                    {{ $t("chapter.think") }}
+                                </div>
+                            </div>
+                            <div
+                                class="opts q-my-md"
+                                role="radiogroup"
+                                :aria-label="$t('chapter.think')"
+                            >
+                                <button
+                                    v-for="(opt, i) in ['a', 'b']"
+                                    :key="opt"
+                                    type="button"
+                                    role="radio"
+                                    :aria-checked="choice === opt"
+                                    class="opt"
+                                    :class="{
+                                        on: choice === opt,
+                                        dim: choice && choice !== opt,
+                                    }"
+                                    @click="pick(opt)"
+                                >
+                                    <span class="letter">{{
+                                        $t(
+                                            i
+                                                ? "chapter.letterB"
+                                                : "chapter.letterA",
+                                        )
+                                    }}</span>
+                                    <span class="opt-text">{{
+                                        $t(
+                                            `chapters.${chapterId}.choice.${opt}`,
+                                        )
+                                    }}</span>
+                                    <q-icon
+                                        v-if="choice === opt"
+                                        name="check_circle"
+                                        size="22px"
+                                        class="q-ml-sm"
+                                    />
+                                </button>
+                            </div>
+                            <p class="text-soft q-mb-md think-sub">
+                                {{ $t("chapter.thinkSub") }}
+                            </p>
+                            <transition name="fade-up">
+                                <div
+                                    v-if="choice"
+                                    class="response q-mt-md"
+                                    aria-live="polite"
+                                >
+                                    <div class="row no-wrap items-start">
+                                        <NulaOrb
+                                            :size="40"
+                                            mood="happy"
+                                            class="q-mr-sm"
+                                            still
+                                        />
+                                        <div class="col">
+                                            <div v-if="praised" class="praise">
+                                                ⭐ {{ $t("chapter.praise") }}
+                                            </div>
+                                            <p class="q-mb-none">
+                                                {{
+                                                    $t(
+                                                        `chapters.${chapterId}.choice.r${choice}`,
+                                                    )
+                                                }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div v-if="showOther" class="other q-mt-sm">
+                                        <b>{{
+                                            $t("chapter.otherSaid", {
+                                                l: $t(
+                                                    choice === "a"
+                                                        ? "chapter.letterB"
+                                                        : "chapter.letterA",
+                                                ),
+                                            })
+                                        }}</b>
+                                        {{
+                                            $t(
+                                                `chapters.${chapterId}.choice.r${choice === "a" ? "b" : "a"}`,
+                                            )
+                                        }}
+                                    </div>
+                                    <q-btn
+                                        v-else
+                                        flat
+                                        dense
+                                        no-caps
+                                        size="sm"
+                                        color="grey-5"
+                                        icon="visibility"
+                                        class="q-mt-xs"
+                                        :label="$t('chapter.seeOther')"
+                                        @click="showOther = true"
+                                    />
+                                </div>
+                            </transition>
+                        </div>
+                        <div
+                            class="row items-center justify-end q-mt-lg q-gutter-sm"
+                        >
+                            <q-btn
+                                v-if="!choice"
+                                flat
+                                rounded
+                                no-caps
+                                color="grey-5"
+                                :label="$t('chapter.skipThink')"
+                                @click="next('explore')"
+                            />
+                            <q-btn
+                                unelevated
+                                rounded
+                                color="primary"
+                                text-color="dark"
+                                no-caps
+                                size="lg"
+                                icon-right="arrow_forward"
+                                :label="
+                                    choice
+                                        ? $t('chapter.checkInLab')
+                                        : $t('chapter.toExplore')
+                                "
+                                :disable="!choice"
+                                :class="{ 'btn-glow': choice }"
+                                @click="next('explore')"
+                            />
+                        </div>
+                    </div>
+                </section>
 
-        <!-- 2. Изследване -->
-        <section v-else-if="stage === 'explore'" key="explore">
-          <p class="lead q-mb-md"><q-icon name="explore" color="accent" class="q-mr-sm" />{{ $t(`chapters.${chapterId}.sim`) }}</p>
-          <div class="row q-col-gutter-lg">
-            <div class="col-12 col-lg-8"><component :is="SIMS[chapter.sim]" /></div>
-            <div class="col-12 col-lg-4">
-              <MissionPanel :sim="chapter.sim" class="q-mb-md" />
-              <KeyIdea v-bind="idea" />
-              <ChapterExtras :chapter-id="chapterId" class="q-mt-md" />
-              <q-btn unelevated rounded color="primary" text-color="dark" no-caps size="lg" icon-right="emoji_events" class="full-width q-mt-lg btn-glow"
-                :label="$t('chapter.toChallenge')" @click="next('challenge')" />
-            </div>
-          </div>
-          <div class="stage-nav row items-center justify-between q-mt-lg">
-            <q-btn flat rounded no-caps color="grey-4" icon="arrow_back" :label="$t('journey.back', { s: $t('chapter.steps.story') })" @click="next('story')" />
-            <q-btn flat rounded no-caps :style="{ color: world.color }" icon-right="arrow_forward" :label="$t('journey.forward', { s: $t('chapter.steps.challenge') })" @click="next('challenge')" />
-          </div>
-        </section>
+                <!-- 2. Изследване -->
+                <section v-else-if="stage === 'explore'" key="explore">
+                    <p class="lead q-mb-md">
+                        <q-icon
+                            name="explore"
+                            color="accent"
+                            class="q-mr-sm"
+                        />{{ $t(`chapters.${chapterId}.sim`) }}
+                    </p>
+                    <div class="row q-col-gutter-lg">
+                        <div class="col-12 col-lg-8">
+                            <component :is="SIMS[chapter.sim]" />
+                        </div>
+                        <div class="col-12 col-lg-4">
+                            <MissionPanel :sim="chapter.sim" class="q-mb-md" />
+                            <KeyIdea v-bind="idea" />
+                            <ChapterExtras
+                                :chapter-id="chapterId"
+                                class="q-mt-md"
+                            />
+                            <q-btn
+                                unelevated
+                                rounded
+                                color="primary"
+                                text-color="dark"
+                                no-caps
+                                size="lg"
+                                icon-right="emoji_events"
+                                class="full-width q-mt-lg btn-glow"
+                                :label="$t('chapter.toChallenge')"
+                                @click="next('challenge')"
+                            />
+                        </div>
+                    </div>
+                    <div
+                        class="stage-nav row items-center justify-between q-mt-lg"
+                    >
+                        <q-btn
+                            flat
+                            rounded
+                            no-caps
+                            color="grey-4"
+                            icon="arrow_back"
+                            :label="
+                                $t('journey.back', {
+                                    s: $t('chapter.steps.story'),
+                                })
+                            "
+                            @click="next('story')"
+                        />
+                        <q-btn
+                            flat
+                            rounded
+                            no-caps
+                            :style="{ color: world.color }"
+                            icon-right="arrow_forward"
+                            :label="
+                                $t('journey.forward', {
+                                    s: $t('chapter.steps.challenge'),
+                                })
+                            "
+                            @click="next('challenge')"
+                        />
+                    </div>
+                </section>
 
-        <!-- 3. Изпитание -->
-        <section v-else-if="stage === 'challenge'" key="challenge" class="row q-col-gutter-lg">
-          <div class="col-12 col-md-7">
-            <ChallengeCard :chapter-id="chapterId" @solved="onSolved" />
-            <q-expansion-item class="q-mt-md glass" icon="science" :label="$t('chapter.reopenSim')" header-class="text-soft">
-              <div class="q-pa-sm"><component :is="SIMS[chapter.sim]" /></div>
-            </q-expansion-item>
-          </div>
-          <div class="col-12 col-md-5"><KeyIdea v-bind="idea" /></div>
-          <div class="col-12 stage-nav row items-center justify-between">
-            <q-btn flat rounded no-caps color="grey-4" icon="arrow_back" :label="$t('journey.back', { s: $t('chapter.steps.explore') })" @click="next('explore')" />
-            <span class="text-faint row items-center no-wrap"><q-icon name="diamond" class="q-mr-xs" :style="{ color: world.color }" />{{ $t('journey.solveFirst') }}</span>
-          </div>
-        </section>
+                <!-- 3. Изпитание -->
+                <section
+                    v-else-if="stage === 'challenge'"
+                    key="challenge"
+                    class="row q-col-gutter-lg"
+                >
+                    <div class="col-12 col-md-7">
+                        <ChallengeCard
+                            :chapter-id="chapterId"
+                            @solved="onSolved"
+                        />
+                        <q-expansion-item
+                            class="q-mt-md glass"
+                            icon="science"
+                            :label="$t('chapter.reopenSim')"
+                            header-class="text-soft"
+                        >
+                            <div class="q-pa-sm">
+                                <component :is="SIMS[chapter.sim]" />
+                            </div>
+                        </q-expansion-item>
+                    </div>
+                    <div class="col-12 col-md-5"><KeyIdea v-bind="idea" /></div>
+                    <div
+                        class="col-12 stage-nav row items-center justify-between"
+                    >
+                        <q-btn
+                            flat
+                            rounded
+                            no-caps
+                            color="grey-4"
+                            icon="arrow_back"
+                            :label="
+                                $t('journey.back', {
+                                    s: $t('chapter.steps.explore'),
+                                })
+                            "
+                            @click="next('explore')"
+                        />
+                        <span class="text-faint row items-center no-wrap"
+                            ><q-icon
+                                name="diamond"
+                                class="q-mr-xs"
+                                :style="{ color: world.color }"
+                            />{{ $t("journey.solveFirst") }}</span
+                        >
+                    </div>
+                </section>
 
-        <!-- 4. Награда -->
-        <section v-else key="done" class="glass q-pa-xl column items-center text-center done-card">
-          <CrystalReward :color="world.color" :glow="world.glow" :stars="earned" />
-          <h3 class="q-mt-md">{{ $t('chapter.crystalFound') }}</h3>
-          <p class="text-soft q-mt-sm" style="max-width:560px">{{ $t(`chapters.${chapterId}.outro`) }}</p>
-          <RouteMap :chapter-id="chapterId" finished class="q-mt-md full-width text-left" />
-          <div class="row q-gutter-md justify-center q-mt-lg">
-            <q-btn v-if="afterStep.kind !== 'end'" unelevated rounded color="primary" text-color="dark" no-caps size="lg" icon-right="arrow_forward"
-              :label="afterLabel" :to="journey.routeOf(afterStep)" />
-            <q-btn v-else unelevated rounded color="primary" text-color="dark" no-caps size="lg" icon="map" :label="$t('chapter.worldDone')" :to="{ name: 'atlas' }" />
-            <q-btn outline rounded no-caps size="lg" color="grey-4" icon="map" :label="$t('chapter.backToMap')" :to="{ name: 'world', params: { worldId } }" />
-            <q-btn flat rounded no-caps size="lg" color="grey-5" icon="replay" :label="$t('chapter.replay')" @click="replay" />
-          </div>
-        </section>
-      </transition>
-    </div>
-    <!-- на по-тесен екран бутонът към изпитанието е винаги под ръка -->
-    <q-page-sticky v-if="stage === 'explore' && $q.screen.lt.lg" position="bottom" :offset="[0, 16]">
-      <q-btn unelevated rounded color="primary" text-color="dark" no-caps icon-right="emoji_events" class="btn-glow sticky-cta" :label="$t('chapter.toChallenge')" @click="next('challenge')" />
-    </q-page-sticky>
-  </q-page>
+                <!-- 4. Награда -->
+                <section
+                    v-else
+                    key="done"
+                    class="glass q-pa-xl column items-center text-center done-card"
+                >
+                    <CrystalReward
+                        :color="world.color"
+                        :glow="world.glow"
+                        :stars="earned"
+                    />
+                    <h3 class="q-mt-md">{{ $t("chapter.crystalFound") }}</h3>
+                    <p class="text-soft q-mt-sm" style="max-width: 560px">
+                        {{ $t(`chapters.${chapterId}.outro`) }}
+                    </p>
+                    <q-btn
+                        flat
+                        rounded
+                        no-caps
+                        icon="route"
+                        class="q-mt-sm"
+                        :style="{ color: world.color }"
+                        :label="$t('chapter.route')"
+                        @click="routeOpen = true"
+                    />
+                    <div class="row q-gutter-md justify-center q-mt-lg">
+                        <q-btn
+                            v-if="afterStep.kind !== 'end'"
+                            unelevated
+                            rounded
+                            color="primary"
+                            text-color="dark"
+                            no-caps
+                            size="lg"
+                            icon-right="arrow_forward"
+                            :label="afterLabel"
+                            :to="journey.routeOf(afterStep)"
+                        />
+                        <q-btn
+                            v-else
+                            unelevated
+                            rounded
+                            color="primary"
+                            text-color="dark"
+                            no-caps
+                            size="lg"
+                            icon="map"
+                            :label="$t('chapter.worldDone')"
+                            :to="{ name: 'atlas' }"
+                        />
+                        <q-btn
+                            outline
+                            rounded
+                            no-caps
+                            size="lg"
+                            color="grey-4"
+                            icon="map"
+                            :label="$t('chapter.backToMap')"
+                            :to="{ name: 'world', params: { worldId } }"
+                        />
+                        <q-btn
+                            flat
+                            rounded
+                            no-caps
+                            size="lg"
+                            color="grey-5"
+                            icon="replay"
+                            :label="$t('chapter.replay')"
+                            @click="replay"
+                        />
+                    </div>
+                </section>
+            </transition>
+        </div>
+        <!-- на по-тесен екран бутонът към изпитанието е винаги под ръка -->
+        <q-page-sticky
+            v-if="stage === 'explore' && $q.screen.lt.lg"
+            position="bottom"
+            :offset="[0, 16]"
+        >
+            <q-btn
+                unelevated
+                rounded
+                color="primary"
+                text-color="dark"
+                no-caps
+                icon-right="emoji_events"
+                class="btn-glow sticky-cta"
+                :label="$t('chapter.toChallenge')"
+                @click="next('challenge')"
+            />
+        </q-page-sticky>
+    </q-page>
 </template>
 
 <script setup>
-import ChapterExtras from 'components/ui/ChapterExtras.vue'
-import SpeakButton from 'components/ui/SpeakButton.vue'
-import { speak, stopSpeaking } from 'src/composables/speech'
-import { useSettings } from 'stores/settings'
-import { useProfile as useProfileForSpeech } from 'stores/profile'
-import { computed, ref, watch, onUnmounted } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
-import { getChapter } from 'src/data/worlds'
-import { SIMS } from 'src/data/sims'
-import { useProgress } from 'stores/progress'
-import { useProfile } from 'stores/profile'
-import { usePlay } from 'stores/play'
-import NulaOrb from 'components/ui/NulaOrb.vue'
-import KeyIdea from 'components/ui/KeyIdea.vue'
-import MissionPanel from 'components/play/MissionPanel.vue'
-import CuriosityCard from 'components/ui/CuriosityCard.vue'
-import ScientistStrip from 'components/play/ScientistStrip.vue'
-import RouteMap from 'components/ui/RouteMap.vue'
-import { useJourney, live, chapterById } from 'src/composables/journey'
-import ChallengeCard from 'components/ui/ChallengeCard.vue'
-import CrystalReward from 'components/ui/CrystalReward.vue'
-import { sfx } from 'src/composables/sound'
+import ChapterExtras from "components/ui/ChapterExtras.vue";
+import SpeakButton from "components/ui/SpeakButton.vue";
+import { speak, stopSpeaking } from "src/composables/speech";
+import { useSettings } from "stores/settings";
+import { useProfile as useProfileForSpeech } from "stores/profile";
+import { computed, ref, watch, onUnmounted } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
+import { getChapter } from "src/data/worlds";
+import { SIMS } from "src/data/sims";
+import { useProgress } from "stores/progress";
+import { useProfile } from "stores/profile";
+import { usePlay } from "stores/play";
+import NulaOrb from "components/ui/NulaOrb.vue";
+import KeyIdea from "components/ui/KeyIdea.vue";
+import MissionPanel from "components/play/MissionPanel.vue";
+import CuriosityCard from "components/ui/CuriosityCard.vue";
+import ScientistStrip from "components/play/ScientistStrip.vue";
+import RouteMap from "components/ui/RouteMap.vue";
+import { useJourney, live, chapterById } from "src/composables/journey";
+import ChallengeCard from "components/ui/ChallengeCard.vue";
+import CrystalReward from "components/ui/CrystalReward.vue";
+import { sfx } from "src/composables/sound";
 
-const props = defineProps({ worldId: String, chapterId: String })
-const { t, tm, rt, te, locale } = useI18n()
-const i18nGlobal = useI18n({ useScope: 'global' })
-const router = useRouter()
-const progress = useProgress()
+const props = defineProps({ worldId: String, chapterId: String });
+const { t, tm, rt, te, locale } = useI18n();
+const i18nGlobal = useI18n({ useScope: "global" });
+const router = useRouter();
+const progress = useProgress();
 
-const chapter = computed(() => getChapter(props.worldId, props.chapterId))
-const world = computed(() => chapter.value?.world)
+const chapter = computed(() => getChapter(props.worldId, props.chapterId));
+const world = computed(() => chapter.value?.world);
 // мисиите на деня са „пропуск“ отварят се и когато главата още е заключена
-if (!chapter.value || !(progress.isUnlocked(props.worldId, chapter.value.index) || usePlay().isDaily(props.chapterId))) router.replace({ name: 'world', params: { worldId: props.worldId } })
-else useProfile().visit(props.worldId, props.chapterId)
+if (
+    !chapter.value ||
+    !(
+        progress.isUnlocked(props.worldId, chapter.value.index) ||
+        usePlay().isDaily(props.chapterId)
+    )
+)
+    router.replace({ name: "world", params: { worldId: props.worldId } });
+else useProfile().visit(props.worldId, props.chapterId);
 
 const STEPS = [
-  { id: 'story', icon: 'auto_stories' },
-  { id: 'explore', icon: 'science' },
-  { id: 'challenge', icon: 'casino' },
-  { id: 'done', icon: 'diamond' }
-]
-const stage = ref('story')
-const maxStep = ref(0)
-const choice = ref(null)
-const showOther = ref(false)
-function pick (opt) { if (choice.value !== opt) { choice.value = opt; showOther.value = false; sfx('pop') } }
+    { id: "story", icon: "auto_stories" },
+    { id: "explore", icon: "science" },
+    { id: "challenge", icon: "casino" },
+    { id: "done", icon: "diamond" },
+];
+const stage = ref("story");
+const maxStep = ref(0);
+const choice = ref(null);
+const showOther = ref(false);
+const routeOpen = ref(false);
+function pick(opt) {
+    if (choice.value !== opt) {
+        choice.value = opt;
+        showOther.value = false;
+        sfx("pop");
+    }
+}
 // Ако отговорът на героя започва с „Точно!“, „Браво“… значи си познал. Проверяваме българския текст
 // (той е един и същ по смисъл на двата езика); когато не е ясно, не показваме нищо, никога „грешно“.
-const PRAISE = /^[„"“]?\s*(Точно|Правилно|Браво|Именно|Позна|Вярно|Чудесно|Отлично|Абсолютно|Прав си|Права си)/
+const PRAISE =
+    /^[„"“]?\s*(Точно|Правилно|Браво|Именно|Позна|Вярно|Чудесно|Отлично|Абсолютно|Прав си|Права си)/;
 // какво се чете на глас: историята и въпросът с двата отговора
-const storyToRead = computed(() => [...paras.value, t('chapter.think'), `${t('chapter.letterA')}: ${t(`chapters.${props.chapterId}.choice.a`)}`, `${t('chapter.letterB')}: ${t(`chapters.${props.chapterId}.choice.b`)}`])
-const speechSettings = useSettings(); const speechProfile = useProfileForSpeech()
+const storyToRead = computed(() => [
+    ...paras.value,
+    t("chapter.think"),
+    `${t("chapter.letterA")}: ${t(`chapters.${props.chapterId}.choice.a`)}`,
+    `${t("chapter.letterB")}: ${t(`chapters.${props.chapterId}.choice.b`)}`,
+]);
+const speechSettings = useSettings();
+const speechProfile = useProfileForSpeech();
 // автоматично четене: ако е включено в настройките, или по подразбиране за 1.–2. клас
-const autoRead = computed(() => speechSettings.readAloud ?? (speechProfile.grade >= 1 && speechProfile.grade <= 2))
-watch(() => [stage.value, props.chapterId], ([st]) => {
-  stopSpeaking()
-  if (st === 'story' && autoRead.value) setTimeout(() => speak(storyToRead.value, locale.value, { id: `story-${props.chapterId}` }), 700)
-}, { immediate: true })
-onUnmounted(stopSpeaking)
+const autoRead = computed(
+    () =>
+        speechSettings.readAloud ??
+        (speechProfile.grade >= 1 && speechProfile.grade <= 2),
+);
+watch(
+    () => [stage.value, props.chapterId],
+    ([st]) => {
+        stopSpeaking();
+        if (st === "story" && autoRead.value)
+            setTimeout(
+                () =>
+                    speak(storyToRead.value, locale.value, {
+                        id: `story-${props.chapterId}`,
+                    }),
+                700,
+            );
+    },
+    { immediate: true },
+);
+onUnmounted(stopSpeaking);
 const praised = computed(() => {
-  if (!choice.value) return false
-  const bg = i18nGlobal.getLocaleMessage('bg')?.chapters?.[props.chapterId]?.choice?.['r' + choice.value]
-  return typeof bg === 'string' && PRAISE.test(bg.trim())
-})
-const earned = ref(0)
-const stepIndex = computed(() => STEPS.findIndex(x => x.id === stage.value))
-watch(stage, s => { sfx('whoosh'); maxStep.value = Math.max(maxStep.value, STEPS.findIndex(x => x.id === s)); window.scrollTo({ top: 0, behavior: 'smooth' }) })
+    if (!choice.value) return false;
+    const bg =
+        i18nGlobal.getLocaleMessage("bg")?.chapters?.[props.chapterId]
+            ?.choice?.["r" + choice.value];
+    return typeof bg === "string" && PRAISE.test(bg.trim());
+});
+const earned = ref(0);
+const stepIndex = computed(() => STEPS.findIndex((x) => x.id === stage.value));
+watch(stage, (s) => {
+    sfx("whoosh");
+    maxStep.value = Math.max(
+        maxStep.value,
+        STEPS.findIndex((x) => x.id === s),
+    );
+    window.scrollTo({ top: 0, behavior: "smooth" });
+});
 // пътеводителят горе показва стъпката, в която си
-watch(stepIndex, i => { live.chapterId = props.chapterId; live.stage = stage.value; live.step = i }, { immediate: true })
-onUnmounted(() => { if (live.chapterId === props.chapterId) { live.chapterId = null; live.stage = null; live.step = 0 } })
+watch(
+    stepIndex,
+    (i) => {
+        live.chapterId = props.chapterId;
+        live.stage = stage.value;
+        live.step = i;
+    },
+    { immediate: true },
+);
+onUnmounted(() => {
+    if (live.chapterId === props.chapterId) {
+        live.chapterId = null;
+        live.stage = null;
+        live.step = 0;
+    }
+});
 
-const paras = computed(() => tm(`chapters.${props.chapterId}.story`).map(p => rt(p)))
+const paras = computed(() =>
+    tm(`chapters.${props.chapterId}.story`).map((p) => rt(p)),
+);
 const idea = computed(() => {
-  const k = `chapters.${props.chapterId}.idea`
-  return { title: t(`${k}.title`), text: t(`${k}.text`), formula: t(`${k}.formula`), why: te(`${k}.why`) ? t(`${k}.why`) : '', essence: te(`essence.chapters.${props.chapterId}`) ? t(`essence.chapters.${props.chapterId}`) : '' }
-})
-const journey = useJourney()
-const afterStep = computed(() => journey.after(chapterById(props.chapterId)) || { kind: 'end' })
+    const k = `chapters.${props.chapterId}.idea`;
+    return {
+        title: t(`${k}.title`),
+        text: t(`${k}.text`),
+        formula: t(`${k}.formula`),
+        why: te(`${k}.why`) ? t(`${k}.why`) : "",
+        essence: te(`essence.chapters.${props.chapterId}`)
+            ? t(`essence.chapters.${props.chapterId}`)
+            : "",
+    };
+});
+const journey = useJourney();
+const afterStep = computed(
+    () => journey.after(chapterById(props.chapterId)) || { kind: "end" },
+);
 const afterLabel = computed(() => {
-  const s = afterStep.value
-  if (s.kind === 'chapter' && s.chapter) return t('chapter.next', { title: t(`chapters.${s.chapter.id}.title`) })
-  if (s.kind === 'boss') return t('chapter.next', { title: t('journey.boss') })
-  return t('chapter.next', { title: t(`worlds.${s.worldId}.name`) })
-})
+    const s = afterStep.value;
+    if (s.kind === "chapter" && s.chapter)
+        return t("chapter.next", {
+            title: t(`chapters.${s.chapter.id}.title`),
+        });
+    if (s.kind === "boss")
+        return t("chapter.next", { title: t("journey.boss") });
+    return t("chapter.next", { title: t(`worlds.${s.worldId}.name`) });
+});
 
-function next (s) { stage.value = s }
-function onSolved ({ stars }) {
-  const prevAt = progress.done[props.chapterId]?.at
-  earned.value = stars; progress.complete(props.chapterId, stars); stage.value = 'done'
-  usePlay().onChapterSolved(props.chapterId, stars, prevAt)
+function next(s) {
+    stage.value = s;
 }
-function replay () { choice.value = null; showOther.value = false; stage.value = 'story' }
+function onSolved({ stars }) {
+    const prevAt = progress.done[props.chapterId]?.at;
+    earned.value = stars;
+    progress.complete(props.chapterId, stars);
+    stage.value = "done";
+    usePlay().onChapterSolved(props.chapterId, stars, prevAt);
+}
+function replay() {
+    choice.value = null;
+    showOther.value = false;
+    stage.value = "story";
+}
 </script>
 
 <style scoped>
-.steps { gap: 8px; overflow-x: auto; }
-.step { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 12px; border-radius: 999px; font: inherit; font-weight: 800; font-size: .9rem;
-  border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); color: var(--ink-faint); cursor: pointer; transition: all .3s; }
-.step.visited { color: var(--ink-soft); }
-.step.done { color: var(--wc); border-color: color-mix(in srgb, var(--wc) 40%, transparent); }
-.step.active { background: var(--wc); color: #141731; border-color: transparent; box-shadow: 0 6px 20px color-mix(in srgb, var(--wc) 40%, transparent); }
-.step:disabled { cursor: not-allowed; }
-.step .num { width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-size: .75rem; background: rgba(255,255,255,.1); }
-.step.active .num { background: rgba(20,23,49,.25); }
-.step-sep { align-self: center; color: var(--ink-faint); flex: none; }
-.goal { color: var(--ink-soft); font-size: .95rem; padding: 6px 14px; border-radius: 12px; background: color-mix(in srgb, var(--wc) 8%, transparent); border-left: 3px solid var(--wc); }
-.goal .q-icon { color: var(--wc); }
-.sticky-cta { box-shadow: 0 8px 24px rgba(0,0,0,.5); }
-.stage-nav { border-top: 1px solid var(--line); padding-top: 10px; }
-.story-card { max-width: 820px; margin: 0 auto; }
-.para { font-size: 1.12rem; opacity: 0; animation: fadeUp .7s var(--ease-out) forwards; }
+.steps {
+    gap: 8px;
+    overflow-x: auto;
+}
+.step {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 800;
+    font-size: 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--ink-faint);
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.step.visited {
+    color: var(--ink-soft);
+}
+.step.done {
+    color: var(--wc);
+    border-color: color-mix(in srgb, var(--wc) 40%, transparent);
+}
+.step.active {
+    background: var(--wc);
+    color: #141731;
+    border-color: transparent;
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--wc) 40%, transparent);
+}
+.step:disabled {
+    cursor: not-allowed;
+}
+.step .num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    font-size: 0.75rem;
+    background: rgba(255, 255, 255, 0.1);
+}
+.step.active .num {
+    background: rgba(20, 23, 49, 0.25);
+}
+.step-sep {
+    align-self: center;
+    color: var(--ink-faint);
+    flex: none;
+}
+.goal {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    padding: 6px 14px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--wc) 8%, transparent);
+    border-left: 3px solid var(--wc);
+}
+.goal .q-icon {
+    color: var(--wc);
+}
+.route-btn {
+    flex: none;
+}
+.route-dialog {
+    width: min(720px, 94vw);
+    max-width: 94vw;
+    background: #1b1f48;
+}
+.sticky-cta {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.stage-nav {
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+}
+.story-card {
+    max-width: 820px;
+    margin: 0 auto;
+}
+.para {
+    font-size: 1.12rem;
+    opacity: 0;
+    animation: fadeUp 0.7s var(--ease-out) forwards;
+}
 
-.speak-row { margin: -4px 0 8px; }
-.think { padding: 16px 18px; border-radius: 18px; background: rgba(98,182,255,.06); border: 1px dashed rgba(98,182,255,.35); }
-.think-ico { font-size: 1.7rem; line-height: 1; }
-.think-sub { font-size: .95rem; }
-.opts { display: grid; gap: 10px; }
-.opt { display: flex; align-items: center; width: 100%; min-height: 56px; padding: 10px 14px; text-align: left; font: inherit; font-size: 1.05rem; color: inherit;
-  background: rgba(255,255,255,.04); border: 2px solid var(--line); border-radius: 16px; cursor: pointer; transition: transform .15s, border-color .2s, background .2s, opacity .2s; }
-.opt:hover { transform: translateY(-2px); border-color: rgba(245,196,81,.6); }
-.opt:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.opt.on { border-color: var(--gold); background: rgba(245,196,81,.12); color: var(--gold-hi, #ffe7a3); }
-.opt.dim { opacity: .55; }
-.letter { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; margin-right: 12px; font-weight: 800;
-  background: rgba(98,182,255,.18); color: #cfe6ff; }
-.opt.on .letter { background: var(--gold); color: #141731; }
-.opt-text { flex: 1; }
-.praise { font-weight: 800; color: #7fe0a8; margin-bottom: 2px; }
-.other { padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.04); font-size: .95rem; }
-.response { padding: 12px 16px; border-radius: 14px; background: rgba(245,196,81,.07); border-left: 3px solid var(--gold); }
-.lead { font-size: 1.1rem; color: var(--ink-soft); }
-.done-card { max-width: 820px; margin: 0 auto; }
-@keyframes fadeUp { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+.speak-row {
+    margin: -4px 0 8px;
+}
+.think {
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: rgba(98, 182, 255, 0.06);
+    border: 1px dashed rgba(98, 182, 255, 0.35);
+}
+.think-ico {
+    font-size: 1.7rem;
+    line-height: 1;
+}
+.think-sub {
+    font-size: 0.95rem;
+}
+.opts {
+    display: grid;
+    gap: 10px;
+}
+.opt {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 56px;
+    padding: 10px 14px;
+    text-align: left;
+    font: inherit;
+    font-size: 1.05rem;
+    color: inherit;
+    background: rgba(255, 255, 255, 0.04);
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    cursor: pointer;
+    transition:
+        transform 0.15s,
+        border-color 0.2s,
+        background 0.2s,
+        opacity 0.2s;
+}
+.opt:hover {
+    transform: translateY(-2px);
+    border-color: rgba(245, 196, 81, 0.6);
+}
+.opt:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+}
+.opt.on {
+    border-color: var(--gold);
+    background: rgba(245, 196, 81, 0.12);
+    color: var(--gold-hi, #ffe7a3);
+}
+.opt.dim {
+    opacity: 0.55;
+}
+.letter {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin-right: 12px;
+    font-weight: 800;
+    background: rgba(98, 182, 255, 0.18);
+    color: #cfe6ff;
+}
+.opt.on .letter {
+    background: var(--gold);
+    color: #141731;
+}
+.opt-text {
+    flex: 1;
+}
+.praise {
+    font-weight: 800;
+    color: #7fe0a8;
+    margin-bottom: 2px;
+}
+.other {
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.95rem;
+}
+.response {
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: rgba(245, 196, 81, 0.07);
+    border-left: 3px solid var(--gold);
+}
+.lead {
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+}
+.done-card {
+    max-width: 820px;
+    margin: 0 auto;
+}
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
 </style>
