@@ -126,14 +126,6 @@
                     key="story"
                     class="story-grid"
                 >
-                    <CuriosityCard
-                        class="q-mb-md"
-                        :kicker="$t('curious.kicker')"
-                        :text="$t(`curious.chapters.${chapterId}`)"
-                        :color="world.color"
-                        icon="lightbulb_circle"
-                    />
-                    <ScientistStrip :chapter-id="chapterId" />
                     <div class="glass q-pa-lg story-card">
                         <div class="row no-wrap items-start">
                             <NulaOrb :size="58" class="q-mr-md gt-xs" />
@@ -292,6 +284,18 @@
                                 @click="next('explore')"
                             />
                         </div>
+                    </div>
+                    <br />
+                    <CuriosityCard
+                        class="q-mb-md"
+                        :kicker="$t('curious.kicker')"
+                        :text="$t(`curious.chapters.${chapterId}`)"
+                        :color="world.color"
+                        icon="lightbulb_circle"
+                    />
+
+                    <div class="q-pa-md">
+                        <ScientistStrip :chapter-id="chapterId" />
                     </div>
                 </section>
 
@@ -484,6 +488,7 @@
                 </section>
             </transition>
         </div>
+
         <!-- на по-тесен екран бутонът към изпитанието е винаги под ръка -->
         <q-page-sticky
             v-if="stage === 'explore' && $q.screen.lt.lg"
