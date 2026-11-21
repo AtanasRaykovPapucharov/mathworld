@@ -23,7 +23,11 @@ const routes = [
       { path: 'experiments', name: 'experiments', component: () => import('pages/ExperimentsPage.vue') },
       { path: 'finale', name: 'finale', component: () => import('pages/FinalePage.vue') },
       { path: 'teachers', name: 'teachers', component: () => import('pages/TeachersPage.vue') },
-      { path: 'report', name: 'report', component: () => import('pages/ReportPage.vue') }
+      { path: 'report', name: 'report', component: () => import('pages/ReportPage.vue') },
+      { path: 'c/:chapterId', name: 'friend', component: () => import('pages/FriendChallengePage.vue') },
+      { path: 'quick', name: 'quick', component: () => import('pages/QuickPage.vue') },
+      { path: 'notebook', name: 'notebook', component: () => import('pages/NotebookPage.vue') },
+      { path: 'import', name: 'import', component: () => import('pages/ImportPage.vue') }
     ]
   },
   { path: '/:catchAll(.*)*', redirect: '/' }

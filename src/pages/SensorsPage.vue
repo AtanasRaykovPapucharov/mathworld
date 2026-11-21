@@ -14,6 +14,8 @@
         <q-tab name="light" icon="light_mode" :label="$t('sens.light')" />
         <q-tab name="gps" icon="satellite_alt" :label="$t('sens.gps')" />
         <q-tab name="tone" icon="speaker" :label="$t('sens.tone')" />
+        <q-tab name="pend" icon="timer" :label="$t('sens.pend')" />
+        <q-tab name="sky" icon="nights_stay" :label="$t('sens.sky')" />
       </q-tabs>
 
       <div class="row q-col-gutter-lg">
@@ -91,11 +93,16 @@
                 </div>
               </div>
             </template>
-            <LevelSensor v-else-if="tab === 'level'" />
-            <GyroSensor v-else-if="tab === 'gyro'" />
-            <LightSensor v-else-if="tab === 'light'" />
-            <GpsSensor v-else-if="tab === 'gps'" />
-            <ToneSensor v-else-if="tab === 'tone'" />
+            <LevelSensor v-else-if="tab === 'level'" ref="devRef" />
+            <GyroSensor v-else-if="tab === 'gyro'" ref="devRef" />
+            <LightSensor v-else-if="tab === 'light'" ref="devRef" />
+            <GpsSensor v-else-if="tab === 'gps'" ref="devRef" />
+            <ToneSensor v-else-if="tab === 'tone'" ref="devRef" />
+            <PendulumSensor v-else-if="tab === 'pend'" ref="devRef" />
+            <SkySensor v-else-if="tab === 'sky'" ref="devRef" />
+            <div class="row justify-end q-mt-sm">
+              <NoteButton :key="tab" :src="tab" :reading="reading" />
+            </div>
           </div>
         </div>
 
@@ -123,6 +130,12 @@ import GyroSensor from 'components/sensors/GyroSensor.vue'
 import LightSensor from 'components/sensors/LightSensor.vue'
 import GpsSensor from 'components/sensors/GpsSensor.vue'
 import ToneSensor from 'components/sensors/ToneSensor.vue'
+import NoteButton from 'components/ui/NoteButton.vue'
+import { defineAsyncComponent } from 'vue'
+import SimSkeleton from 'components/ui/SimSkeleton.vue'
+const PendulumSensor = defineAsyncComponent(() => import('components/sensors/PendulumSensor.vue'))
+// небето носи каталог от звезди и астрономическа библиотека, затова се зарежда чак когато потрябва
+const SkySensor = defineAsyncComponent({ loader: () => import('components/sensors/SkySensor.vue'), loadingComponent: SimSkeleton, delay: 120 })
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -131,7 +144,15 @@ import { ALL_CHAPTERS } from 'src/data/worlds'
 // Сензорна лаборатория: телефонът като уред. Датчик за движение (DeviceMotion), микрофон (Web Audio),
 // компас (DeviceOrientation / Magnetometer), наклон, жироскоп, светлина (камера), GPS и генератор на тон. Всичко остава на устройството, нищо не се записва и не се изпраща.
 const { t, tm, rt, locale } = useI18n(); const route = useRoute()
-const TABS = ['motion', 'sound', 'compass', 'level', 'gyro', 'light', 'gps', 'tone']
+const TABS = ['motion', 'sound', 'compass', 'level', 'gyro', 'light', 'gps', 'tone', 'pend', 'sky']
+// текущото измерване за лабораторния дневник
+const devRef = ref(null)
+function reading () {
+  if (tab.value === 'motion') return maxA.value ? { a: +aNow.value.toFixed(2), aMax: +maxA.value.toFixed(2), ...(withG.value && minG.value < 99 ? { aMin: +minG.value.toFixed(2) } : {}) } : null
+  if (tab.value === 'sound') return pitch.value || level.value ? { f: Math.round(pitch.value), note: note.value || null, lvl: Math.round(level.value) } : null
+  if (tab.value === 'compass') return heading.value !== null ? { heading: Math.round(heading.value), ...(micro.value ? { B: Math.round(micro.value) } : {}) } : null
+  return devRef.value?.reading ? devRef.value.reading() : null
+}
 const tab = ref(TABS.includes(route.query.tab) ? route.query.tab : 'motion')
 const nf = n => { const s = (Math.round(n * 10) / 10).toFixed(1); return locale.value === 'en' ? s : s.replace('.', ',') }
 const chapterLink = id => { const c = ALL_CHAPTERS.find(x => x.id === id); return c ? { name: 'chapter', params: { worldId: c.worldId, chapterId: id } } : { name: 'atlas' } }

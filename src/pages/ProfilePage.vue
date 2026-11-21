@@ -120,6 +120,23 @@
           </div>
         </div>
       </div>
+      <div class="row q-col-gutter-lg q-mt-md">
+        <div class="col-12 col-md-6"><TransferCard /></div>
+        <div class="col-12 col-md-6">
+          <div class="glass q-pa-lg">
+            <div class="row items-center q-mb-xs">
+              <q-icon name="bolt" color="primary" size="26px" class="q-mr-sm" />
+              <div class="text-h6 text-weight-bold col">{{ $t('quick.title') }}</div>
+            </div>
+            <p class="text-soft">{{ $t('quick.intro') }}</p>
+            <div class="row q-gutter-sm items-center">
+              <q-btn unelevated rounded no-caps color="primary" text-color="dark" icon="bolt" :label="$t('quick.go')" :to="{ name: 'quick' }" />
+              <q-btn outline rounded no-caps color="grey-4" icon="edit_note" :label="$t('nb.nav')" :to="{ name: 'notebook' }" />
+              <span v-if="play.quick.runs" class="text-faint">{{ $t('quick.best', { n: play.quick.best }) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <BookDialog v-model="bookOpen" :id="bookId" />
   </q-page>
@@ -139,6 +156,7 @@ import BookDialog from 'components/ui/BookDialog.vue'
 import UserAvatar from 'components/avatar/UserAvatar.vue'
 import AvatarBuilder from 'components/avatar/AvatarBuilder.vue'
 import DailyBar from 'components/play/DailyBar.vue'
+import TransferCard from 'components/ui/TransferCard.vue'
 import { usePlay } from 'stores/play'
 import { sfx } from 'src/composables/sound'
 import { today as todayFn } from 'stores/play'

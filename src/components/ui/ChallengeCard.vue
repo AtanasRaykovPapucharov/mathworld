@@ -15,6 +15,11 @@
       <q-btn v-if="challenge && !solved && !showSolution && profile.has('joker')" flat rounded dense no-caps icon="style" color="pink-3" :label="'× ' + profile.owned.joker" @click="joker">
         <q-tooltip>{{ $t('shop.useJoker') }}</q-tooltip>
       </q-btn>
+      <!-- помощ от освободените Пазители: всеки по веднъж на ден -->
+      <q-btn v-for="g in guardians" :key="g.w" flat round dense :disable="g.used" :style="{ color: g.used ? '#555a8a' : g.color }" :icon="g.icon" class="guard-btn" @click="useGuard(g)">
+        <q-tooltip>{{ $t(`legend.guardians.${g.w}`) }}: {{ $t(`guard.fx.${g.fx}`) }} · {{ g.used ? $t('guard.usedToday') : $t('guard.oncePerDay') }}</q-tooltip>
+      </q-btn>
+      <ShareChallenge v-if="challenge && !noShare" :chapter-id="chapterId" :dice="dice" flat dense :label="false" />
       <q-badge v-if="challenge" outline color="grey-5" :label="$t('ui.attempt', { n: attempts + 1 })" />
     </div>
 
@@ -90,7 +95,9 @@
 <script setup>
 import MathFormula from 'components/ui/MathFormula.vue'
 import { chapterById } from 'src/composables/journey'
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { PLAYABLE_WORLDS } from 'src/data/worlds'
+import ShareChallenge from './ShareChallenge.vue'
 import { useI18n } from 'vue-i18n'
 import DiceRoll from './DiceRoll.vue'
 import NulaOrb from './NulaOrb.vue'
@@ -101,7 +108,7 @@ import { usePlay } from 'stores/play'
 import CalcPad from './CalcPad.vue'
 import SpeakButton from './SpeakButton.vue'
 
-const props = defineProps({ chapterId: { type: String, required: true } })
+const props = defineProps({ chapterId: { type: String, required: true }, fixedDice: { type: Array, default: null }, noShare: Boolean })
 const isChem = computed(() => chapterById(props.chapterId)?.worldId === 'chemistry')
 const emit = defineEmits(['solved'])
 const { locale, t } = useI18n()
@@ -144,6 +151,23 @@ function onRolled (d) {
 }
 
 function reroll () { challenge.value = null }
+// задача от приятел: числата са дадени, без хвърляне
+onMounted(() => { if (Array.isArray(props.fixedDice) && props.fixedDice.length === 2) onRolled(props.fixedDice) })
+
+// ── Пазителите ──
+const GUARD_FX = { numbers: 'step', algebra: 'formula', geometry: 'hint', chance: 'hint', chemistry: 'formula', physics: 'formula', space: 'step', cyber: 'step', advanced: 'step' }
+const guardians = computed(() => {
+  if (!challenge.value || solved.value) return []
+  return PLAYABLE_WORLDS.filter(w => play.bosses[w.id]).map(w => ({ w: w.id, color: w.color, icon: w.icon, fx: GUARD_FX[w.id] || 'hint', used: play.guardUsed(w.id) }))
+})
+function useGuard (g) {
+  if (!play.useGuardian(g.w)) return
+  if (g.fx === 'hint') showHint.value = true
+  else if (g.fx === 'formula') showFormula.value = true
+  else showStep.value = true
+  nulaLine.value = t('guard.helped', { name: t(`legend.guardians.${g.w}`) })
+  sfx('zap')
+}
 
 function verdict (ok) {
   play.onAnswer(ok, attempts.value === 0, props.chapterId)
@@ -151,7 +175,7 @@ function verdict (ok) {
   if (ok) {
     solved.value = true; feedback.value = 'ok'; sfx('success')
     const stars = attempts.value === 0 ? 3 : attempts.value === 1 ? 2 : 1
-    setTimeout(() => emit('solved', { stars }), 1100)
+    setTimeout(() => emit('solved', { stars, dice: dice.value.slice() }), 1100)
   } else {
     attempts.value++; feedback.value = 'bad'; sfx('error')
     shaking.value = false; requestAnimationFrame(() => { shaking.value = true; setTimeout(() => { shaking.value = false }, 500) })

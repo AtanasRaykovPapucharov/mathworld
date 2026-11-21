@@ -22,7 +22,7 @@
         <div class="lab-sim">
           <transition name="fade" mode="out-in">
             <div :key="current.id">
-              <component :is="SIMS[current.sim]" />
+              <SimHost :is="SIMS[current.sim]" :name="current.sim" />
               <MissionPanel :sim="current.sim" class="q-mt-lg" />
               <KeyIdea class="q-mt-lg" :title="$t(`chapters.${current.id}.idea.title`)" :text="$t(`chapters.${current.id}.idea.text`)" :formula="$t(`chapters.${current.id}.idea.formula`)" :essence="$te(`essence.chapters.${current.id}`) ? $t(`essence.chapters.${current.id}`) : ''" :chem="current.worldId === 'chemistry'" />
             </div>
@@ -37,6 +37,7 @@
 import { ref, onMounted, nextTick } from 'vue'
 import { PLAYABLE_WORLDS } from 'src/data/worlds'
 import { SIMS } from 'src/data/sims'
+import SimHost from 'components/ui/SimHost.vue'
 import KeyIdea from 'components/ui/KeyIdea.vue'
 import MissionPanel from 'components/play/MissionPanel.vue'
 import { useRoute } from 'vue-router'

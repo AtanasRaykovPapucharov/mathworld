@@ -16,10 +16,13 @@ export const useSettings = defineStore('settings', () => {
   const readAloud = ref(s.readAloud ?? null) // четене на историите на глас; null = само за 1.–2. клас
   const voiceRate = ref(s.voiceRate ?? 0.95)
   const voicePitch = ref(s.voicePitch ?? 1.05)
+  const lesson = ref(!!s.lesson) // режим „Урок“: без награди и изскачащи прозорци, по-едър текст, таймер
+  const readable = ref(!!s.readable) // по-раздалечени букви, думи и редове
+  const contrast = ref(!!s.contrast) // по-висок контраст
   const voiceName = ref(s.voiceName || {}) // избраният глас за всеки език: { bg: 'име', en: 'име' }; празно = автоматично
   watch(volume, v => { if (v <= 0 && typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel() })
-  watch([volume, sfx, music, clicks, bigText, calm, readAloud, voiceRate, voicePitch, voiceName], () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ volume: volume.value, sfx: sfx.value, music: music.value, clicks: clicks.value, bigText: bigText.value, calm: calm.value, readAloud: readAloud.value, voiceRate: voiceRate.value, voicePitch: voicePitch.value, voiceName: voiceName.value })) } catch (e) { /* ignore */ }
+  watch([volume, sfx, music, clicks, bigText, calm, readAloud, voiceRate, voicePitch, voiceName, lesson, readable, contrast], () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ volume: volume.value, sfx: sfx.value, music: music.value, clicks: clicks.value, bigText: bigText.value, calm: calm.value, readAloud: readAloud.value, voiceRate: voiceRate.value, voicePitch: voicePitch.value, voiceName: voiceName.value, lesson: lesson.value, readable: readable.value, contrast: contrast.value })) } catch (e) { /* ignore */ }
   })
-  return { volume, sfx, music, clicks, bigText, calm, readAloud, voiceRate, voicePitch, voiceName }
+  return { lesson, readable, contrast, volume, sfx, music, clicks, bigText, calm, readAloud, voiceRate, voicePitch, voiceName }
 })

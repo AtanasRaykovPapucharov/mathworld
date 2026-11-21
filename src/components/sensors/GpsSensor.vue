@@ -46,6 +46,7 @@ function start () {
 function stop () { if (watch !== null) navigator.geolocation.clearWatch(watch); watch = null; clearInterval(timer); on.value = false }
 function reset () { dist.value = 0; secs.value = 0; prev = null; t0 = performance.now() }
 onBeforeUnmount(stop)
+defineExpose({ reading: () => (speed.value !== null || dist.value ? { v: speed.value === null ? null : +speed.value.toFixed(2), alt: alt.value === null ? null : Math.round(alt.value), s: Math.round(dist.value), t: Math.round(secs.value) } : null) })
 </script>
 
 <style scoped src="./sensor.css"></style>

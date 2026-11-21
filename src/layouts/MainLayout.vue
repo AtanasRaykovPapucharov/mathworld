@@ -1,5 +1,6 @@
 <template>
   <q-layout view="hHh Lpr fFf">
+    <a href="#main" class="skip-link" @click.prevent="skipToMain">{{ $t('a11y.skip') }}</a>
     <StarField />
     <q-header class="topbar">
       <q-toolbar class="q-px-md">
@@ -58,6 +59,21 @@
                 <q-item-section avatar><q-icon name="format_size" /></q-item-section>
                 <q-item-section><q-item-label>{{ $t('ux.bigText') }}</q-item-label><q-item-label caption>{{ $t('ux.bigTextHint') }}</q-item-label></q-item-section>
                 <q-item-section side><q-toggle v-model="settings.bigText" color="primary" /></q-item-section>
+              </q-item>
+              <q-item tag="label">
+                <q-item-section avatar><q-icon name="format_letter_spacing" /></q-item-section>
+                <q-item-section><q-item-label>{{ $t('a11y.readable') }}</q-item-label><q-item-label caption>{{ $t('a11y.readableHint') }}</q-item-label></q-item-section>
+                <q-item-section side><q-toggle v-model="settings.readable" color="primary" /></q-item-section>
+              </q-item>
+              <q-item tag="label">
+                <q-item-section avatar><q-icon name="contrast" /></q-item-section>
+                <q-item-section><q-item-label>{{ $t('a11y.contrast') }}</q-item-label><q-item-label caption>{{ $t('a11y.contrastHint') }}</q-item-label></q-item-section>
+                <q-item-section side><q-toggle v-model="settings.contrast" color="primary" /></q-item-section>
+              </q-item>
+              <q-item tag="label">
+                <q-item-section avatar><q-icon name="cast_for_education" color="accent" /></q-item-section>
+                <q-item-section><q-item-label>{{ $t('lesson.mode') }}</q-item-label><q-item-label caption>{{ $t('lesson.modeHint') }}</q-item-label></q-item-section>
+                <q-item-section side><q-toggle v-model="settings.lesson" color="accent" /></q-item-section>
               </q-item>
               <q-item tag="label">
                 <q-item-section avatar><q-icon name="motion_photos_paused" /></q-item-section>
@@ -179,8 +195,8 @@
 
     <SearchDialog v-model="searchOpen" />
     <VoiceSettings v-model="voiceOpen" />
-    <CardDropDialog />
-    <q-page-container>
+    <CardDropDialog v-if="!settings.lesson" />
+    <q-page-container id="main" tabindex="-1">
       <router-view v-slot="{ Component, route: r }">
         <transition name="page" mode="out-in">
           <component :is="Component" :key="r.fullPath" />
@@ -255,10 +271,12 @@ const links = [
   { sec: 'journey', name: 'cover', icon: 'home', label: 'nav.home' },
   { sec: 'journey', name: 'atlas', icon: 'map', label: 'nav.atlas' },
   { sec: 'journey', name: 'path', icon: 'route', label: 'nav.path' },
+  { sec: 'journey', name: 'quick', icon: 'bolt', label: 'quick.nav' },
   { sec: 'journey', name: 'finale', icon: 'auto_awesome', label: 'fin.nav' },
   { sec: 'games', name: 'lab', icon: 'science', label: 'nav.lab' },
   { sec: 'games', name: 'sensors', icon: 'sensors', label: 'sens.nav' },
   { sec: 'games', name: 'experiments', icon: 'home_work', label: 'home.nav' },
+  { sec: 'games', name: 'notebook', icon: 'edit_note', label: 'nb.nav' },
   { sec: 'games', name: 'arcade', icon: 'sports_esports', label: 'play.arcade.title' },
   { sec: 'collections', name: 'album', icon: 'collections_bookmark', label: 'play.album.title' },
   { sec: 'collections', name: 'scientists', icon: 'school', label: 'sci.nav' },
@@ -274,8 +292,8 @@ const links = [
 // долна лента на телефон: най-честите места
 const TABS = [
   { name: 'atlas', icon: 'map', label: 'ux.short.atlas', match: ['atlas', 'world', 'chapter', 'boss', 'finale'] },
-  { name: 'path', icon: 'route', label: 'ux.short.path', match: ['path'] },
-  { name: 'lab', icon: 'science', label: 'ux.short.lab', match: ['lab', 'sensors', 'experiments'] },
+  { name: 'path', icon: 'route', label: 'ux.short.path', match: ['path', 'quick'] },
+  { name: 'lab', icon: 'science', label: 'ux.short.lab', match: ['lab', 'sensors', 'experiments', 'notebook'] },
   { name: 'arcade', icon: 'sports_esports', label: 'ux.short.arcade', match: ['arcade', 'album', 'scientists', 'nobel', 'films'] },
   { name: 'profile', icon: 'person', label: 'ux.short.profile', match: ['profile', 'shop', 'formulas', 'report', 'teachers'] }
 ]
@@ -285,9 +303,13 @@ const prefersCalm = typeof window !== 'undefined' && window.matchMedia ? window.
 const calm = computed(() => settings.calm ?? prefersCalm)
 watchEffect(() => {
   const el = document.documentElement
-  el.classList.toggle('big-text', !!settings.bigText)
+  el.classList.toggle('big-text', !!settings.bigText || !!settings.lesson)
+  el.classList.toggle('readable', !!settings.readable)
+  el.classList.toggle('contrast', !!settings.contrast)
+  el.classList.toggle('lesson', !!settings.lesson)
   el.classList.toggle('calm', !!calm.value)
 })
+function skipToMain () { const m = document.getElementById('main'); m?.focus(); m?.scrollIntoView() }
 let lastVol = 0.6
 function toggleMute () { if (settings.volume > 0) { lastVol = settings.volume; settings.volume = 0; stopSpeaking() } else settings.volume = lastVol || 0.6 }
 onMounted(() => initSound(settings))

@@ -59,6 +59,14 @@
                     </button>
                 </template>
             </nav>
+            <!-- режим „Урок“: таймер за класа и бутон за следващата стъпка -->
+            <div v-if="speechSettings.lesson" class="lesson-bar row items-center no-wrap q-mb-sm">
+                <q-icon name="cast_for_education" class="q-mr-sm" />
+                <b class="col ellipsis">{{ $t("lesson.bar") }}</b>
+                <q-btn flat dense rounded no-caps :icon="lessonRunning ? 'pause' : 'play_arrow'" class="clock" :label="lessonClock" @click="lessonRunning = !lessonRunning"><q-tooltip>{{ $t("lesson.timer") }}</q-tooltip></q-btn>
+                <q-btn flat dense round icon="restart_alt" @click="lessonSecs = 0"><q-tooltip>{{ $t("lesson.resetTimer") }}</q-tooltip></q-btn>
+                <q-btn unelevated dense rounded no-caps color="accent" text-color="dark" icon-right="skip_next" class="q-ml-sm" :label="$t('lesson.next')" :disable="stage === 'challenge' || stage === 'done'" @click="lessonNext" />
+            </div>
             <div class="goal row no-wrap items-center q-mb-lg">
                 <q-icon name="flag" size="18px" class="q-mr-sm" />
                 <span
@@ -252,7 +260,7 @@
                     </p>
                     <div class="row q-col-gutter-lg">
                         <div class="col-12 col-lg-8">
-                            <component :is="SIMS[chapter.sim]" />
+                            <SimHost :is="SIMS[chapter.sim]" :name="chapter.sim" />
                         </div>
                         <div class="col-12 col-lg-4">
                             <MissionPanel :sim="chapter.sim" class="q-mb-md" />
@@ -325,7 +333,7 @@
                             header-class="text-soft"
                         >
                             <div class="q-pa-sm">
-                                <component :is="SIMS[chapter.sim]" />
+                                <SimHost :is="SIMS[chapter.sim]" :name="chapter.sim" />
                             </div>
                         </q-expansion-item>
                     </div>
@@ -381,6 +389,7 @@
                         :label="$t('chapter.route')"
                         @click="pathRef?.open()"
                     />
+                    <ShareChallenge v-if="solvedDice" :chapter-id="chapterId" :dice="solvedDice" flat :label="$t('friend.share')" class="q-mt-xs" />
                     <div class="row q-gutter-md justify-center q-mt-lg">
                         <q-btn
                             v-if="afterStep.kind !== 'end'"
@@ -492,6 +501,8 @@ import { useProfile } from "stores/profile";
 import { usePlay } from "stores/play";
 import NulaOrb from "components/ui/NulaOrb.vue";
 import KeyIdea from "components/ui/KeyIdea.vue";
+import SimHost from "components/ui/SimHost.vue";
+import ShareChallenge from "components/ui/ShareChallenge.vue";
 import MissionPanel from "components/play/MissionPanel.vue";
 import CuriosityCard from "components/ui/CuriosityCard.vue";
 import ScientistStrip from "components/play/ScientistStrip.vue";
@@ -620,6 +631,7 @@ const idea = computed(() => {
         formula: t(`${k}.formula`),
         chem: props.worldId === "chemistry",
         why: te(`${k}.why`) ? t(`${k}.why`) : "",
+        derive: props.chapterId,
         essence: te(`essence.chapters.${props.chapterId}`)
             ? t(`essence.chapters.${props.chapterId}`)
             : "",
@@ -643,13 +655,26 @@ const afterLabel = computed(() => {
 function next(s) {
     stage.value = s;
 }
+// режим „Урок“
+const lessonSecs = ref(0);
+const lessonRunning = ref(true);
+const lessonClock = computed(() => `${Math.floor(lessonSecs.value / 60)}:${String(lessonSecs.value % 60).padStart(2, "0")}`);
+const lessonTimer = setInterval(() => { if (speechSettings.lesson && lessonRunning.value) lessonSecs.value++; }, 1000);
+onUnmounted(() => clearInterval(lessonTimer));
+function lessonNext() {
+    const order = ["story", "explore", "challenge"];
+    const i = order.indexOf(stage.value);
+    if (i >= 0 && i < order.length - 1) next(order[i + 1]);
+}
 // от историята към лабораторията: първо малко „Любопитно“ в диалог
 const curiousOpen = ref(false);
 function toLab() {
     next("explore");
     if (te(`curious.chapters.${props.chapterId}`)) setTimeout(() => (curiousOpen.value = true), 450);
 }
-function onSolved({ stars }) {
+const solvedDice = ref(null);
+function onSolved({ stars, dice }) {
+    solvedDice.value = dice || null;
     const prevAt = progress.done[props.chapterId]?.at;
     earned.value = stars;
     progress.complete(props.chapterId, stars);
@@ -664,6 +689,17 @@ function replay() {
 </script>
 
 <style scoped>
+.lesson-bar {
+    padding: 6px 10px 6px 14px;
+    border-radius: 14px;
+    background: rgba(61, 214, 198, 0.1);
+    border: 1px solid rgba(61, 214, 198, 0.35);
+    color: #bff4ec;
+}
+.lesson-bar .clock {
+    font-variant-numeric: tabular-nums;
+    font-weight: 900;
+}
 .steps {
     gap: 8px;
     overflow-x: auto;

@@ -48,13 +48,15 @@ import { ALL_CHAPTERS, PLAYABLE_WORLDS } from 'src/data/worlds'
 import { useProgress } from 'stores/progress'
 
 // За учители: всички глави по класове и предмети, тема, формула, бърз линк за задаване на ученици.
-const { t, te } = useI18n(); const $q = useQuasar(); const progress = useProgress()
+const { t, te, tm, rt } = useI18n(); const $q = useQuasar(); const progress = useProgress()
 // предмет по свят: математика (числа, алгебра, геометрия, данни, напреднали), физика, химия, астрономия
 const SUBJ_OF = { numbers: 'math', algebra: 'math', geometry: 'math', chance: 'math', advanced: 'math', physics: 'phys', chemistry: 'chem', space: 'astro', cyber: 'cs' }
 const SUBJECTS = ['all', 'math', 'phys', 'chem', 'astro', 'cs']
 const grade = ref(0); const subject = ref('all'); const query = ref('')
 const gradeOpts = computed(() => [{ label: t('teach.allGrades'), value: 0 }, ...Array.from({ length: 12 }, (_, i) => ({ label: t('teach.gradeN', { n: i + 1 }), value: i + 1 }))])
-const hasHome = id => te(`home.items.${id}.t`)
+// глави с опит вкъщи: основният (ключ = главата) или допълнителен (x_…, с поле ch)
+const homeChapters = computed(() => { const it = tm('home.items') || {}; return new Set(Object.keys(it).map(k => (it[k]?.ch ? rt(it[k].ch) : k))) })
+const hasHome = id => homeChapters.value.has(id)
 const rows = computed(() => {
   const q = (query.value || '').toLowerCase()
   // квантовите глави от „Напреднали“ са по-скоро физика

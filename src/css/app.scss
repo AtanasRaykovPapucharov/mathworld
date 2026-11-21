@@ -158,6 +158,27 @@ h3 { font-size: 1.35rem; font-weight: 700; }
 html.big-text { font-size: 18px; }
 html.big-text body { font-size: 19px; }
 
+// Четим шрифт (Настройки → Четим текст): повече въздух между букви, думи и редове
+html.readable body { letter-spacing: .04em; word-spacing: .14em; line-height: 1.75; }
+html.readable p, html.readable li { max-width: 72ch; }
+html.readable h1, html.readable h2, html.readable h3 { letter-spacing: .01em; line-height: 1.3; }
+
+// Висок контраст: по-светъл текст, по-плътни карти и ясни рамки
+html.contrast { --ink: #ffffff; --ink-soft: #e4e2ff; --ink-faint: #c9c6f0; --line: rgba(255, 231, 163, .45); }
+html.contrast .glass { background: rgba(8, 10, 28, .96) !important; border-color: rgba(255, 231, 163, .5) !important; }
+html.contrast .text-soft { color: #e4e2ff !important; }
+html.contrast .text-faint { color: #c9c6f0 !important; }
+html.contrast .q-page a:not(.q-btn):not(.q-item):not(.q-chip) { text-decoration: underline; }
+html.contrast :focus-visible { outline: 3px solid #fff; }
+
+// Режим „Урок“: по-едър текст, без изскачащи награди
+html.lesson .q-notification { display: none !important; }
+
+// Връзка „Към съдържанието“, видима само при навигация с клавиатура
+.skip-link { position: fixed; left: 12px; top: -60px; z-index: 9999; padding: 10px 16px; border-radius: 12px; background: var(--gold); color: #141731; font-weight: 800; text-decoration: none; transition: top .15s; }
+.skip-link:focus { top: 12px; }
+#main:focus { outline: none; }
+
 // По-малко движение: изключва декоративните анимации и преходи
 html.calm *, html.calm *::before, html.calm *::after {
   animation-duration: .001ms !important;

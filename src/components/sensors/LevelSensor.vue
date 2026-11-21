@@ -55,6 +55,7 @@ async function start () {
 }
 function stop () { window.removeEventListener('deviceorientation', onOrient); on.value = false }
 onBeforeUnmount(stop)
+defineExpose({ reading: () => (got.value ? { tilt: +tilt.value.toFixed(1), fb: +b.value.toFixed(1), lr: +g.value.toFixed(1) } : null) })
 </script>
 
 <style scoped src="./sensor.css"></style>

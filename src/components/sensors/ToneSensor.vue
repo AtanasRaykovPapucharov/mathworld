@@ -33,7 +33,7 @@
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSettings } from 'stores/settings'
-const { locale } = useI18n(); const settings = useSettings()
+const { t, locale } = useI18n(); const settings = useSettings()
 const WAVES = ['sine', 'square', 'triangle', 'sawtooth']
 const PRESETS = computed(() => { const en = locale.value === 'en'; return [{ f: 50, l: '50 Hz' }, { f: 261.63, l: en ? 'C4' : 'до₄' }, { f: 440, l: en ? 'A 440' : 'ла 440' }, { f: 1000, l: '1 kHz' }, { f: 8000, l: '8 kHz' }, { f: 15000, l: '15 kHz' }, { f: 17400, l: en ? '17.4 kHz' : '17,4 kHz' }] })
 const on = ref(false); const wave = ref('sine'); const logF = ref(Math.log10(440)); const vol = ref(0.2); const beats = ref(false); const df = ref(3)
@@ -74,6 +74,7 @@ function stop () { try { gain?.gain.setTargetAtTime(0, ac.currentTime, 0.02) } c
 watch([freq, wave, vol, df, () => settings.volume], apply)
 watch(beats, () => { if (on.value) { stop(); setTimeout(start, 150) } })
 onBeforeUnmount(stop)
+defineExpose({ reading: () => ({ f: Math.round(10 ** logF.value), wave: t('sens.tn.w.' + wave.value) }) })
 </script>
 
 <style scoped src="./sensor.css"></style>

@@ -11,6 +11,14 @@ for (const [l, m] of Object.entries(langs)) {
     const tex = texify(s)
     try { katex.renderToString(tex, { throwOnError: true, strict: 'ignore' }) } catch (e) { bad++; console.log(`${l}/${id}: ${s}\n  → ${tex}\n  ${e.message}`) }
   }
+  // извеждания „Как се стига до формулата“
+  for (const [id, steps] of Object.entries(m.derive || {})) {
+    for (const [i, st] of steps.entries()) {
+      n++
+      const tex = texify(st.f)
+      try { katex.renderToString(tex, { throwOnError: true, strict: 'ignore' }) } catch (e) { bad++; console.log(`${l}/derive.${id}[${i}]: ${st.f}\n  → ${tex}\n  ${e.message}`) }
+    }
+  }
 }
 console.log(bad ? `formulas: ${bad} errors of ${n}` : `formulas OK | ${n} checked`)
 process.exit(bad ? 1 : 0)

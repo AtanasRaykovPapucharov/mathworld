@@ -61,8 +61,8 @@ const LIQ = [
 const TX = 200; const TW = 360; const BOT = 410; const Y0 = 250; const BX = 380
 const mi = ref(2); const li = ref(2)
 const mat = computed(() => MATS[mi.value]); const liquid = computed(() => LIQ[li.value])
-useReport('BuoyancySim', () => ({ mat: mat.value.id, liq: liquid.value.id, started: started.value }))
 const y = ref(40); const started = ref(false); let v = 0; let raf = 0
+useReport('BuoyancySim', () => ({ mat: mat.value.id, liq: liquid.value.id, started: started.value }))
 const subH = computed(() => { const top = y.value; const bot = y.value + 80; return Math.max(0, Math.min(80, bot - waterY0(top))) })
 function waterY0 (top) { const s = Math.max(0, Math.min(80, top + 80 - Y0)); return Y0 - (80 * s) / TW }
 const waterY = computed(() => Y0 - (80 * subH.value) / TW)

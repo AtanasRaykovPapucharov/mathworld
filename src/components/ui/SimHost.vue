@@ -1,0 +1,80 @@
+<template>
+  <!-- Обвивка на симулация: помни плъзгачите, превключвателите и изборите, докато я няма, и ги връща при следващото отваряне -->
+  <div class="sim-host">
+    <transition name="fade">
+      <div v-if="restored" class="restored row items-center no-wrap">
+        <q-icon name="history" size="16px" class="q-mr-xs" />
+        <span class="col ellipsis">{{ $t('simState.restored') }}</span>
+        <q-btn flat dense rounded no-caps size="sm" color="accent" icon="restart_alt" :label="$t('simState.reset')" @click="resetState" />
+      </div>
+    </transition>
+    <component :is="is" :key="gen" ref="inner" />
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
+
+// Не пипаме кода на 160-те симулации: обхождаме дървото на компонентите и четем v-model стойностите
+// на контролите на Quasar. При връщане ги задаваме чрез същото събитие update:modelValue, което използва v-model.
+const props = defineProps({ is: { type: [Object, Function], required: true }, name: { type: String, required: true } })
+const KEY = 'atlas.sims.v1'
+const CONTROLS = new Set(['QSlider', 'QRange', 'QToggle', 'QCheckbox', 'QRadio', 'QBtnToggle', 'QOptionGroup', 'QSelect', 'QKnob'])
+const inner = ref(null); const gen = ref(0); const restored = ref(false)
+let timer = 0; let poll = 0; let hideT = 0; let ready = false
+
+function controls () {
+  const out = []; const root = inner.value?.$; if (!root) return out
+  const walk = v => {
+    if (!v || typeof v !== 'object') return
+    if (v.component) { const c = v.component; const n = c.type?.name; if (CONTROLS.has(n) || (n === 'QInput' && c.props.type === 'number')) out.push(c); walk(c.subTree); return }
+    if (Array.isArray(v.children)) for (const ch of v.children) walk(ch)
+    if (v.suspense) walk(v.suspense.activeBranch)
+  }
+  walk(root.subTree)
+  return out
+}
+const plain = v => v === null || ['number', 'string', 'boolean'].includes(typeof v) || (Array.isArray(v) && v.every(x => ['number', 'string', 'boolean'].includes(typeof x))) || (typeof v === 'object' && Object.values(v).every(x => typeof x === 'number'))
+function readAll () { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } }
+function save () {
+  if (!ready) return
+  const list = controls(); if (!list.length) return
+  const vals = list.map(c => [c.type.name, plain(c.props.modelValue) ? c.props.modelValue : undefined])
+  const all = readAll(); all[props.name] = { v: vals, at: Date.now() }
+  // пазим най-много 40 симулации, най-старите отпадат
+  const keys = Object.keys(all).sort((a, b) => all[b].at - all[a].at); for (const k of keys.slice(40)) delete all[k]
+  try { localStorage.setItem(KEY, JSON.stringify(all)) } catch {}
+}
+function applySaved (vals) {
+  let changed = 0
+  controls().forEach((c, i) => {
+    const s = vals[i]; if (!s || s[0] !== c.type.name || s[1] === undefined) return
+    if (JSON.stringify(c.props.modelValue) !== JSON.stringify(s[1])) { c.emit('update:modelValue', s[1]); changed++ }
+  })
+  return changed
+}
+async function restore () {
+  const saved = readAll()[props.name]
+  let tries = 0
+  poll = setInterval(async () => {
+    tries++
+    const list = controls()
+    if (!list.length && tries < 25) return
+    clearInterval(poll); ready = true
+    if (!saved) return
+    let n = applySaved(saved.v); await nextTick(); n += applySaved(saved.v)
+    if (n) { restored.value = true; hideT = setTimeout(() => { restored.value = false }, 9000) }
+  }, 160)
+}
+function resetState () {
+  const all = readAll(); delete all[props.name]; try { localStorage.setItem(KEY, JSON.stringify(all)) } catch {}
+  ready = false; restored.value = false; gen.value++
+  setTimeout(() => { ready = true }, 600)
+}
+onMounted(() => { restore(); timer = setInterval(save, 4000); window.addEventListener('pagehide', save) })
+onBeforeUnmount(() => { save(); clearInterval(timer); clearInterval(poll); clearTimeout(hideT); window.removeEventListener('pagehide', save) })
+</script>
+
+<style scoped>
+.restored { margin-bottom: 8px; padding: 4px 6px 4px 12px; border-radius: 999px; background: rgba(61,214,198,.1); border: 1px solid rgba(61,214,198,.3); color: #bff4ec; font-size: .85rem; max-width: 520px; }
+</style>

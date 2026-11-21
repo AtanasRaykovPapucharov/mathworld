@@ -77,6 +77,7 @@ async function start () {
 }
 function stop () { cancelAnimationFrame(raf); stream?.getTracks().forEach(x => x.stop()); stream = null; try { als?.stop() } catch {} als = null; on.value = false; if (vid.value) vid.value.srcObject = null }
 onBeforeUnmount(stop)
+defineExpose({ reading: () => (on.value || bright.value ? { bright: Math.round(bright.value), lux: lux.value === null ? null : Math.round(lux.value), rgb: `${Math.round(r.value)}, ${Math.round(g.value)}, ${Math.round(b.value)}` } : null) })
 </script>
 
 <style scoped src="./sensor.css"></style>

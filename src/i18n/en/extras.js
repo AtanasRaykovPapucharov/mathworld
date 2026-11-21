@@ -100,7 +100,7 @@ export default {
     title: 'Sensor Lab',
     intro: 'Your phone contains real physics instruments: motion and rotation sensors, a microphone and a speaker, a magnetic compass, a camera and GPS. Here you use them for live measurements. Nothing is recorded or sent, everything stays on the device.',
     motion: 'Motion', sound: 'Sound', compass: 'Compass & magnet',
-    level: 'Tilt', gyro: 'Rotation', light: 'Light', gps: 'GPS', tone: 'Tone',
+    level: 'Tilt', gyro: 'Rotation', light: 'Light', gps: 'GPS', tone: 'Tone', pend: 'Pendulum', sky: 'Sky',
     lv: { zero: 'Zero here', unzero: 'True horizontal', fb: 'Front–back', lr: 'Left–right', flat: 'Level!', hint: 'Lay the phone flat. The bubble runs uphill, like in a builder\'s spirit level. The big number is the total tilt α from the horizontal.' },
     gy: { rpm: 'Revolutions per minute', turns: 'Turns', hint: 'The gyroscope measures how many degrees per second the phone turns. The counter adds up the angle: 1 = a full circle (360°).', none: 'This device gives no rotation data (gyroscope). Try a phone.' },
     li: { start: 'Turn on the camera', front: 'Front', back: 'Back', bright: 'Brightness', noCam: 'This browser gives no access to the camera.', hint: 'The camera averages the colour and brightness of what it sees. Most phones adjust exposure by themselves, so brightness is only for comparison, while colour is reliable.', hintManual: 'Automatic exposure is off: brightness can be compared fairly between measurements.', c: { dark: 'dark', white: 'white', grey: 'grey', red: 'red', orange: 'orange', yellow: 'yellow', green: 'green', cyan: 'cyan', blue: 'blue', violet: 'violet', pink: 'pink' } },
@@ -117,6 +117,17 @@ export default {
     tryThis: 'Try this',
     safety: 'Hold the phone firmly. Only toss it over a bed or pillow, and only with an adult’s permission.',
     exp: {
+      pend: [
+        { t: 'A phone pendulum', d: 'Put the phone in a small bag or a sock and tie it to a strong string (about 50 cm). Hang it from a door handle above a bed. Press "Start", pull it slightly aside and let go. Measure L from the hanging point to the middle of the phone.', ch: 'pendulum' },
+        { t: 'How big is g?', d: 'Measure the period for 3 different lengths and save each measurement in the notebook. There the points T² against L lie on a straight line, and its slope gives g.', ch: 'pendulum' },
+        { t: 'Mass does not matter', d: 'Add a heavy toy to the bag without changing the length. The period hardly changes. Galileo noticed this in the cathedral of Pisa.', ch: 'galileo' }
+      ],
+      sky: [
+        { t: 'Find the North Star', d: 'Point the phone north, as high above the horizon as your latitude (about 43° in Sofia). Polaris is there. The whole sky turns around it.', ch: 'seasons' },
+        { t: 'Where is the Moon?', d: 'Tap "Moon" in the list: an arrow shows you where to turn. The card shows its phase and distance in kilometres.', ch: 'moonphases' },
+        { t: 'The sky at night', d: 'Slide the clock a few hours ahead. Stars rise in the east and set in the west because the Earth turns.', ch: 'planets' },
+        { t: 'Evening planets', d: 'Bright points that do not twinkle are often planets. See which planets are above the horizon tonight and look for them with your own eyes.', ch: 'orbits' }
+      ],
       motion: [
         { t: 'Weightlessness', d: 'Turn on “Include gravity”. The phone shows about 9.8 m/s². Toss it gently over a bed, while it flies, the value drops almost to 0. That is free fall!', ch: 'galileo' },
         { t: 'Lift', d: 'In a lift (with gravity) watch the graph: when it starts going up the value rises above 9.8; when it stops it dips below 9.8.', ch: 'newton' },

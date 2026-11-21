@@ -51,6 +51,7 @@ async function start () {
 }
 function stop () { window.removeEventListener('devicemotion', onMotion); on.value = false; lastT = 0 }
 onBeforeUnmount(stop)
+defineExpose({ reading: () => (maxW.value ? { w: +w.value.toFixed(2), maxW: +maxW.value.toFixed(2), turns: +(+turns.value).toFixed(1) } : null) })
 </script>
 
 <style scoped src="./sensor.css"></style>

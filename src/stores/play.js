@@ -51,8 +51,12 @@ export const usePlay = defineStore('play', () => {
   const review = ref(s.review || {})
   // кога е решена всяка глава (за отчета за родители): { глава: [дати] }
   const log = ref(s.log || {})
-  watch([bonus, xp, missions, streak, dailyDone, cards, bestCombo, bosses, arcade, dailyPick, dailyDoneIds, scientists, review, log], () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ bonus: bonus.value, xp: xp.value, missions: missions.value, streak: streak.value, dailyDone: dailyDone.value, cards: cards.value, bestCombo: bestCombo.value, bosses: bosses.value, arcade: arcade.value, dailyPick: dailyPick.value, dailyDoneIds: dailyDoneIds.value, scientists: scientists.value, review: review.value, log: log.value })) } catch (e) { /* ignore */ }
+  // помощ от освободените Пазители: всеки помага по веднъж на ден { date, used: { свят: true } }
+  const guard = ref(s.guard || { date: '', used: {} })
+  // „Пет минути“: рекорд и брой изиграни
+  const quick = ref(s.quick || { best: 0, runs: 0 })
+  watch([bonus, xp, missions, streak, dailyDone, cards, bestCombo, bosses, arcade, dailyPick, dailyDoneIds, scientists, review, log, guard, quick], () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ bonus: bonus.value, xp: xp.value, missions: missions.value, streak: streak.value, dailyDone: dailyDone.value, cards: cards.value, bestCombo: bestCombo.value, bosses: bosses.value, arcade: arcade.value, dailyPick: dailyPick.value, dailyDoneIds: dailyDoneIds.value, scientists: scientists.value, review: review.value, log: log.value, guard: guard.value, quick: quick.value })) } catch (e) { /* ignore */ }
   }, { deep: true })
 
   // ── нива ──
@@ -246,7 +250,14 @@ export const usePlay = defineStore('play', () => {
     if (score > (arcade.value[mode] || 0)) arcade.value = { ...arcade.value, [mode]: score }
     touchStreak(); gain(dia, Math.round(score / 10))
   }
-  function reset () { bonus.value = 0; xp.value = 0; missions.value = {}; streak.value = { count: 0, best: 0, last: '' }; dailyDone.value = ''; dailyDoneIds.value = { date: '', ids: [] }; dailyPick.value = { date: '', ids: [], grade: 'none' }; cards.value = { ...START_CARDS }; bestCombo.value = 0; bosses.value = {}; arcade.value = { est: 0, blitz: 0, duels: 0 }; scientists.value = { ...START_SCI }; review.value = {}; log.value = {} }
+  function reset () { bonus.value = 0; xp.value = 0; missions.value = {}; streak.value = { count: 0, best: 0, last: '' }; dailyDone.value = ''; dailyDoneIds.value = { date: '', ids: [] }; dailyPick.value = { date: '', ids: [], grade: 'none' }; cards.value = { ...START_CARDS }; bestCombo.value = 0; bosses.value = {}; arcade.value = { est: 0, blitz: 0, duels: 0 }; scientists.value = { ...START_SCI }; review.value = {}; log.value = {}; guard.value = { date: '', used: {} }; quick.value = { best: 0, runs: 0 } }
 
-  return { beatFinale, ensureDaily, dailyChapters, isDaily, isDailyDone, dailyAllDone, review, log, dueReviews, weakTopics, isReview, bonus, xp, missions, streak, dailyDone, cards, combo, bestCombo, bosses, arcade, pendingCards, level, levelProgress, title, missionCount, dailyChapter, streakAlive, cardCount, scientists, sciUnlocked, sciCount, unlockScientists, report, onAnswer, onChapterSolved, dropCards, giveCard, beatBoss, arcadeScore, gain, reset }
+  const guardUsed = w => guard.value.date === today() && !!guard.value.used[w]
+  function useGuardian (w) {
+    if (!bosses.value[w] || guardUsed(w)) return false
+    const used = guard.value.date === today() ? guard.value.used : {}
+    guard.value = { date: today(), used: { ...used, [w]: true } }
+    return true
+  }
+  return { guard, guardUsed, useGuardian, quick, beatFinale, ensureDaily, dailyChapters, isDaily, isDailyDone, dailyAllDone, review, log, dueReviews, weakTopics, isReview, bonus, xp, missions, streak, dailyDone, cards, combo, bestCombo, bosses, arcade, pendingCards, level, levelProgress, title, missionCount, dailyChapter, streakAlive, cardCount, scientists, sciUnlocked, sciCount, unlockScientists, report, onAnswer, onChapterSolved, dropCards, giveCard, beatBoss, arcadeScore, gain, reset }
 })
