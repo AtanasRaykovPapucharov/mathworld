@@ -270,6 +270,7 @@
                                 class="q-mt-md"
                             />
                             <q-btn
+                                ref="inlineCta"
                                 unelevated
                                 rounded
                                 color="primary"
@@ -465,23 +466,25 @@
             </q-card>
         </q-dialog>
         <!-- на по-тесен екран бутонът към изпитанието е винаги под ръка -->
+        <!-- скрива се, когато долният бутон „Готов съм за изпитанието“ се вижда, за да няма два -->
+        <transition name="fade">
         <q-page-sticky
-            v-if="stage === 'explore' && $q.screen.lt.lg"
+            v-if="stage === 'explore' && $q.screen.lt.lg && !ctaVisible"
             position="bottom"
             :offset="[0, 16]"
         >
             <q-btn
                 unelevated
                 rounded
-                color="primary"
-                text-color="dark"
+                text-color="white"
                 no-caps
                 icon-right="emoji_events"
-                class="btn-glow sticky-cta"
+                class="sticky-cta"
                 :label="$t('chapter.toChallenge')"
                 @click="next('challenge')"
             />
         </q-page-sticky>
+        </transition>
     </q-page>
 </template>
 
@@ -655,6 +658,19 @@ const afterLabel = computed(() => {
 function next(s) {
     stage.value = s;
 }
+// плаващият бутон към изпитанието изчезва, щом обикновеният бутон долу е на екрана
+const inlineCta = ref(null);
+const ctaVisible = ref(false);
+let ctaObs = null;
+watch(inlineCta, (b) => {
+    ctaObs?.disconnect();
+    ctaVisible.value = false;
+    const el = b?.$el;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    ctaObs = new IntersectionObserver((es) => { ctaVisible.value = es.some((e) => e.isIntersecting); });
+    ctaObs.observe(el);
+});
+onUnmounted(() => ctaObs?.disconnect());
 // режим „Урок“
 const lessonSecs = ref(0);
 const lessonRunning = ref(true);
@@ -766,8 +782,17 @@ function replay() {
     color: var(--wc);
 }
 .sticky-cta {
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    /* коралово-червен градиент, за да се отличава от златните бутони на страницата */
+    background: linear-gradient(135deg, #ff7a6b 0%, #ff4d6d 55%, #e0245e 100%) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(255, 77, 109, 0.55);
+    font-weight: 800;
+    text-shadow: 0 1px 2px rgba(120, 0, 30, 0.35);
+    animation: ctaPulse 2.4s infinite;
 }
+@keyframes ctaPulse {
+    50% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 10px rgba(255, 77, 109, 0); }
+}
+
 .stage-nav {
     border-top: 1px solid var(--line);
     padding-top: 10px;

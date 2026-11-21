@@ -181,13 +181,12 @@
         <q-separator dark class="q-my-md q-mx-md" />
         <div class="nav-sec text-overline text-faint q-px-lg">{{ $t('series.kicker') }}</div>
         <q-list dense class="q-px-sm">
-          <q-item v-for="b in SERIES" :key="b.id" clickable v-ripple tag="a" :href="b.url" target="_blank" rel="noopener" class="nav-item">
-            <q-item-section avatar><q-icon name="music_note" :style="{ color: b.color }" size="20px" /></q-item-section>
+          <q-item clickable v-ripple :to="{ name: 'series' }" active-class="nav-active" class="nav-item">
+            <q-item-section avatar><q-icon name="auto_stories" size="20px" /></q-item-section>
             <q-item-section>
-              <q-item-label>{{ $t(`series.items.${b.id}.title`) }}</q-item-label>
-              <q-item-label caption class="text-faint ellipsis">{{ $t(`series.items.${b.id}.tagline`) }}</q-item-label>
+              <q-item-label>{{ $t('series.title') }}</q-item-label>
+              <q-item-label caption class="text-faint ellipsis">{{ SERIES.map(b => $t(`series.items.${b.id}.title`)).join(' · ') }}</q-item-label>
             </q-item-section>
-            <q-item-section side><q-icon name="open_in_new" size="16px" color="grey-5" /></q-item-section>
           </q-item>
         </q-list>
       </nav>

@@ -65,7 +65,7 @@
                 <div class="readout">{{ $t('sens.loud') }}: <b>{{ Math.round(level) }} %</b></div>
               </div>
               <!-- книгата-игра за китара: естествено продължение на опитите със звук -->
-              <SeriesCard compact class="q-mt-lg" style="max-width:none" />
+              <SeriesCard compact :ids="['kitarista']" class="q-mt-lg" style="max-width:none" />
             </template>
 
             <!-- ── компас ── -->

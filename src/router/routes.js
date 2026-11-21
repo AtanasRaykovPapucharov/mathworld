@@ -26,6 +26,7 @@ const routes = [
       { path: 'report', name: 'report', component: () => import('pages/ReportPage.vue') },
       { path: 'c/:chapterId', name: 'friend', component: () => import('pages/FriendChallengePage.vue') },
       { path: 'quick', name: 'quick', component: () => import('pages/QuickPage.vue') },
+      { path: 'series', name: 'series', component: () => import('pages/SeriesPage.vue') },
       { path: 'notebook', name: 'notebook', component: () => import('pages/NotebookPage.vue') },
       { path: 'import', name: 'import', component: () => import('pages/ImportPage.vue') }
     ]

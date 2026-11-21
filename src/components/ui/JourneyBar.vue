@@ -40,7 +40,7 @@ const route = useRoute()
 const { t } = useI18n()
 const j = useJourney()
 
-const PAGES = { lab: ['nav.lab', 'science'], shop: ['nav.shop', 'storefront'], profile: ['nav.profile', 'person'], path: ['nav.path', 'route'], arcade: ['play.arcade.title', 'sports_esports'], album: ['play.album.title', 'collections_bookmark'], scientists: ['sci.nav', 'school'], map: ['map.nav', 'travel_explore'], nobel: ['nobel.nav', 'military_tech'], films: ['films.nav', 'movie'], sensors: ['sens.nav', 'sensors'], finale: ['fin.nav', 'auto_awesome'], teachers: ['teach.nav', 'cast_for_education'], report: ['rep.nav', 'summarize'], experiments: ['home.nav', 'home_work'], formulas: ['nav.formulas', 'menu_book'] }
+const PAGES = { lab: ['nav.lab', 'science'], shop: ['nav.shop', 'storefront'], profile: ['nav.profile', 'person'], path: ['nav.path', 'route'], arcade: ['play.arcade.title', 'sports_esports'], album: ['play.album.title', 'collections_bookmark'], scientists: ['sci.nav', 'school'], map: ['map.nav', 'travel_explore'], nobel: ['nobel.nav', 'military_tech'], films: ['films.nav', 'movie'], sensors: ['sens.nav', 'sensors'], finale: ['fin.nav', 'auto_awesome'], teachers: ['teach.nav', 'cast_for_education'], report: ['rep.nav', 'summarize'], experiments: ['home.nav', 'home_work'], formulas: ['nav.formulas', 'menu_book'], series: ['series.title', 'auto_stories'], quick: ['quick.title', 'timer'], notebook: ['nb.nav', 'edit_note'], friend: ['friend.kicker', 'group'], import: ['xfer.importTitle', 'sync_alt'] }
 const show = computed(() => route.name && route.name !== 'cover')
 const world = computed(() => getWorld(route.params.worldId))
 const wColor = computed(() => world.value?.color || '#f5c451')
