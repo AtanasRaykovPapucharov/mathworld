@@ -23,6 +23,8 @@ export default {
   none: 'No such laureates.',
   fromCountry: 'Born in: {c}',
   nobelBadge: 'Nobel Prize in {f}, {y}',
+  photoCredit: 'Photo: {c}, {l}.',
+  photoSource: 'source',
   note: 'Names are given as in the official list of the Nobel Foundation. Source: nobelprize.org (CC0).',
   countries: { US: 'USA', DE: 'Germany', GB: 'United Kingdom', FR: 'France', JP: 'Japan', RU: 'Russia', NL: 'Netherlands', PL: 'Poland', CA: 'Canada', CH: 'Switzerland', AT: 'Austria', SE: 'Sweden', IT: 'Italy', HU: 'Hungary', CN: 'China', DK: 'Denmark', IL: 'Israel', AU: 'Australia', NO: 'Norway', NZ: 'New Zealand', IN: 'India', CZ: 'Czechia', EG: 'Egypt', PK: 'Pakistan', BE: 'Belgium', SK: 'Slovakia', LU: 'Luxembourg', LV: 'Latvia', SI: 'Slovenia', HR: 'Croatia', FI: 'Finland', IE: 'Ireland', AZ: 'Azerbaijan', BA: 'Bosnia and Herzegovina', UA: 'Ukraine', LT: 'Lithuania', TW: 'Taiwan', KR: 'South Korea', MX: 'Mexico', DZ: 'Algeria', BY: 'Belarus', MA: 'Morocco', ZA: 'South Africa', RO: 'Romania', TR: 'Turkey', TN: 'Tunisia', JO: 'Jordan' }
 }

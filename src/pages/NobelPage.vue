@@ -29,7 +29,8 @@
         <div class="grid">
           <button v-for="r in g.items" :key="keyOf(r)" type="button" class="card" :class="r[1]" @click="open(r)">
             <div class="row no-wrap items-center q-gutter-sm">
-              <ScientistPortrait v-if="r[9]" :s="sciOf(r[9])" :size="52" :locked="!play.sciUnlocked(r[9])" />
+              <CoinPortrait v-if="photoSrc(r)" v-bind="coinOf(r)" :size="56" :alt="nameOf(r)" />
+              <ScientistPortrait v-else-if="r[9]" :s="sciOf(r[9])" :size="52" :locked="!play.sciUnlocked(r[9])" />
               <div v-else class="medal"><span>{{ initials(r[2]) }}</span></div>
               <div class="col" style="min-width:0">
                 <div class="yr"><span class="chip">{{ $t('nobel.fields.' + r[1]) }}</span> {{ r[0] }}<q-icon v-if="r[7]" name="female" class="q-ml-xs" size="14px" /><q-icon v-if="twice.has(r[2])" name="workspace_premium" class="q-ml-xs text-gold" size="14px" /></div>
@@ -46,8 +47,9 @@
         <div v-if="cur" class="detail" :class="cur[1]">
           <q-btn flat round dense icon="close" class="close" v-close-popup />
           <div class="row no-wrap items-center q-gutter-md">
-            <ScientistPortrait v-if="cur[9]" :s="sciOf(cur[9])" :size="104" :locked="!play.sciUnlocked(cur[9])" />
-            <div v-else class="medal big"><span>{{ initials(cur[2]) }}</span></div>
+            <ScientistPortrait v-if="!photoSrc(cur) && cur[9]" :s="sciOf(cur[9])" :size="104" :locked="!play.sciUnlocked(cur[9])" />
+            <div v-else-if="!photoSrc(cur)" class="medal big"><span>{{ initials(cur[2]) }}</span></div>
+            <CoinPortrait v-else v-bind="coinOf(cur)" :size="128" :top="coinTop(cur)" :bottom="`${cur[0]} · ${$t('nobel.fields.' + cur[1])}`" :alt="nameOf(cur)" class="coin-big" />
             <div class="col">
               <div class="text-overline" :class="cur[1] === 'p' ? 'text-info' : 'text-orange-4'">{{ $t('nobel.nobelBadge', { f: $t('nobel.fields.' + cur[1]), y: cur[0] }) }}</div>
               <div class="text-h6 text-weight-bold" style="line-height:1.2">{{ nameOf(cur) }}</div>
@@ -61,6 +63,9 @@
                 <q-badge v-if="twice.has(cur[2])" rounded color="primary" text-color="dark"><q-icon name="workspace_premium" class="q-mr-xs" />{{ $t('nobel.twiceBadge') }}</q-badge>
               </div>
             </div>
+          </div>
+          <div v-if="photoOf(cur[2])" class="credit q-mt-xs">
+            {{ $t('nobel.photoCredit', { c: photoOf(cur[2]).credit, l: photoOf(cur[2]).license }) }} <a v-if="photoOf(cur[2]).source" :href="photoOf(cur[2]).source" target="_blank" rel="noopener">{{ $t('nobel.photoSource') }}</a>
           </div>
           <div class="box q-mt-md">
             <div class="text-overline text-gold">{{ $t('nobel.motivation') }}</div>
@@ -91,7 +96,10 @@ import { useI18n } from 'vue-i18n'
 import { LAUREATES, MOTIVATION, keyOf } from 'src/data/nobel'
 import { SCIENTISTS } from 'src/data/scientists'
 import { usePlay } from 'stores/play'
+import CoinPortrait from 'components/play/CoinPortrait.vue'
 import ScientistPortrait from 'components/play/ScientistPortrait.vue'
+import { photoOf } from 'src/data/nobelPhotos'
+import { PHOTOS } from 'src/data/scientists'
 import { sfx } from 'src/composables/sound'
 
 const { t, locale } = useI18n()
@@ -103,11 +111,6 @@ const cur = ref(null); const dialog = ref(false)
 const sciOf = id => SCIENTISTS.find(s => s.id === id)
 const nameOf = r => (r[9] ? t(`sci.people.${r[9]}.name`) : r[2])
 const mot = gk => (locale.value === 'en' ? MOTIVATION.en[gk] : MOTIVATION.bg[gk] || MOTIVATION.en[gk])
-const SKIP = new Set(['van', 'von', 'de', 'der', 'du', 'la', 'le', "'t", 'née', 'jr.', 'sr.'])
-function initials (name) {
-  const w = name.replace(/,.*$/, '').split(/\s+/).filter(x => x && !SKIP.has(x.toLowerCase()) && /^\p{L}/u.test(x))
-  return ((w[0]?.[0] || '') + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase()
-}
 // двукратни лауреати (по физика и химия): Мария Кюри, Джон Бардийн, Фредерик Сангър, Бари Шарплес
 const twice = new Set(Object.entries(LAUREATES.reduce((m, r) => { m[r[2]] = (m[r[2]] || 0) + 1; return m }, {})).filter(([, n]) => n > 1).map(([k]) => k))
 const people = new Set(LAUREATES.map(r => r[2]))
@@ -143,6 +146,25 @@ const groups = computed(() => {
   }
   return out
 })
+const SKIP = new Set(['van', 'von', 'de', 'der', 'du', 'la', 'le', "'t", 'née', 'jr.', 'sr.'])
+function initials (name) {
+  const w = name.replace(/,.*$/, '').split(/\s+/).filter(x => x && !SKIP.has(x.toLowerCase()) && /^\p{L}/u.test(x))
+  return ((w[0]?.[0] || '') + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase()
+}
+// истинска снимка (src/data/nobelPhotos.js или снимка на учен от Галерията): тогава портретът е монета.
+// Без снимка: както преди, портрет от Галерията или медал с инициали.
+function photoSrc (r) {
+  const ph = photoOf(r[2])
+  return ph ? `nobel/${ph.file}` : r[9] && PHOTOS.includes(r[9]) ? `scientists/${r[9]}.jpg` : ''
+}
+function coinOf (r) { return { photo: photoSrc(r), metal: r[1] === 'p' ? 'gold' : 'bronze', locked: !!r[9] && !play.sciUnlocked(r[9]) } }
+// надпис по ръба: латинското име, съкратено, ако е дълго
+function coinTop (r) {
+  const n = r[2].replace(/,.*$/, '').replace(/^Sir /, '').toUpperCase()
+  if (n.length <= 20) return n
+  const w = n.split(/\s+/); const last = w.pop()
+  return (w.map(x => x[0] + '.').join(' ') + ' ' + last).slice(0, 22)
+}
 function open (r) { cur.value = r; dialog.value = true; sfx('click') }
 </script>
 
@@ -163,12 +185,14 @@ function open (r) { cur.value = r; dialog.value = true; sfx('click') }
 .chip { color: var(--cc); text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; }
 .nm { font-weight: 800; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .mot { font-size: .82rem; color: var(--ink-soft); line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-/* медал с инициали */
 .medal { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; padding: 3px;
   background: conic-gradient(from 30deg, #b8862b, #ffe7a3, #c99a3c, #fff3c4, #b8862b); box-shadow: 0 3px 10px rgba(0,0,0,.4); }
 .medal span { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #ffe9a8, #d9a441 60%, #a8741f); color: #4a3208; font-family: 'Philosopher', serif; font-weight: 700; font-size: 1.15rem; box-shadow: inset 0 0 0 2px rgba(74,50,8,.35); }
 .medal.big { width: 104px; height: 104px; padding: 5px; }
 .medal.big span { font-size: 2.2rem; }
+.coin-big { margin: -6px 0; }
+.credit { font-size: .75rem; color: var(--ink-faint); }
+.credit a { color: var(--gold-hi); }
 .detail { position: relative; width: 560px; max-width: 95vw; background: #141731; border: 1px solid var(--line); border-top: 4px solid var(--cc); border-radius: 22px; padding: 20px; }
 .detail.p { --cc: #62b6ff; } .detail.c { --cc: #ffb86b; }
 .close { position: absolute; top: 8px; right: 8px; }
