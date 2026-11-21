@@ -18,6 +18,7 @@ export default {
     helped: '{name} helps you!'
   },
   quick: {
+    name: 'Five minutes', desc: 'Three quick tasks for your grade and one to review, the dice already rolled. How many stars can you collect before the clock stops?',
     nav: 'Five minutes', kicker: 'Quick workout', title: 'Five minutes',
     intro: 'Three quick tasks for your grade and one topic to review. The clock runs but there is no penalty: every solved task gives diamonds, and solving all four in time gives a bonus.',
     go: 'Start', best: 'Best result: {n} stars', review: 'Review', skip: 'Next one',

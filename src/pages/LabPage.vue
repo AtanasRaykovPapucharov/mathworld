@@ -1,74 +1,116 @@
 <template>
   <q-page>
     <div class="page-wrap">
-      <div class="q-mb-lg">
-        <div class="text-overline text-accent">{{ $t('lab.kicker') }}</div>
-        <h2>{{ $t('lab.title') }}</h2>
-        <p class="text-soft q-mt-sm" style="max-width:680px">{{ $t('lab.intro') }}</p>
+      <div class="row items-start no-wrap q-mb-lg q-gutter-x-md">
+        <div class="col">
+          <div class="text-overline text-accent">{{ $t('lab.kicker') }}</div>
+          <h2>{{ $t('lab.title') }}</h2>
+          <p class="text-soft q-mt-sm q-mb-none" style="max-width:680px">{{ $t('lab.intro') }}</p>
+        </div>
+        <q-btn unelevated rounded no-caps color="primary" text-color="dark" icon="apps" class="pick-btn" :label="$q.screen.gt.xs ? $t('lab.pick') : undefined" :aria-label="$t('lab.pick')" @click="openPicker">
+          <q-tooltip v-if="!$q.screen.gt.xs">{{ $t('lab.pick') }}</q-tooltip>
+        </q-btn>
       </div>
-      <div class="lab-grid">
-        <aside ref="listEl" class="lab-list thin-scroll">
-          <div v-for="w in PLAYABLE_WORLDS" :key="w.id" class="q-mb-md">
-            <div class="text-overline" :style="{ color: w.color }">{{ $t(`worlds.${w.id}.name`) }}</div>
+
+      <!-- текущата симулация -->
+      <div class="cur row items-center no-wrap q-mb-md" :style="{ '--wc': worldOf(current).color }">
+        <q-icon :name="current.icon" size="26px" class="q-mr-sm" :style="{ color: worldOf(current).color }" />
+        <div class="col ellipsis">
+          <div class="text-overline" :style="{ color: worldOf(current).color }">{{ $t(`worlds.${current.worldId}.name`) }} · {{ $t('ui.grade', { n: current.grade }) }}</div>
+          <div class="text-h6 text-weight-bold ellipsis">{{ $t(`chapters.${current.id}.idea.title`) }}</div>
+        </div>
+      </div>
+
+      <transition name="fade" mode="out-in">
+        <div :key="current.id" class="row q-col-gutter-lg">
+          <div class="col-12 col-lg-8">
+            <SimHost :is="SIMS[current.sim]" :name="current.sim" />
+          </div>
+          <div class="col-12 col-lg-4">
+          <MissionPanel :sim="current.sim" class="q-mb-md" />
+          <KeyIdea :derive="current.id" :title="$t(`chapters.${current.id}.idea.title`)" :text="$t(`chapters.${current.id}.idea.text`)" :formula="$t(`chapters.${current.id}.idea.formula`)" :essence="$te(`essence.chapters.${current.id}`) ? $t(`essence.chapters.${current.id}`) : ''" :chem="current.worldId === 'chemistry'" />
+          </div>
+        </div>
+      </transition>
+    </div>
+
+    <!-- изборът на симулация е в диалог, отворен от бутона горе вдясно -->
+    <q-dialog v-model="picker" :position="$q.screen.lt.sm ? 'bottom' : 'right'" :maximized="$q.screen.lt.sm" @show="scrollToCurrent">
+      <q-card class="picker">
+        <q-card-section class="row items-center no-wrap q-pb-sm">
+          <q-icon name="science" color="accent" size="24px" class="q-mr-sm" />
+          <div class="text-h6 text-weight-bold col">{{ $t('lab.pick') }}</div>
+          <q-btn flat round dense icon="close" v-close-popup />
+        </q-card-section>
+        <q-card-section class="q-pt-none">
+          <q-input v-model="q" outlined dense clearable autofocus :placeholder="$t('lab.search')">
+            <template #prepend><q-icon name="search" /></template>
+          </q-input>
+        </q-card-section>
+        <div ref="listEl" class="plist thin-scroll">
+          <div v-for="w in filtered" :key="w.id" class="q-mb-md">
+            <div class="text-overline q-px-md" :style="{ color: w.color }">{{ $t(`worlds.${w.id}.name`) }}</div>
             <q-list dense>
-              <q-item v-for="c in w.chapters" :key="c.id" :data-id="c.id" clickable v-ripple :active="current.id === c.id" active-class="active-sim" class="rounded-borders" @click="select(c, w)">
+              <q-item v-for="c in w.list" :key="c.id" :data-id="c.id" clickable v-ripple :active="current.id === c.id" active-class="active-sim" @click="select(c)">
                 <q-item-section avatar><q-icon :name="c.icon" :style="{ color: w.color }" /></q-item-section>
                 <q-item-section>{{ $t(`chapters.${c.id}.idea.title`) }}</q-item-section>
                 <q-item-section side class="text-faint" style="font-size:.75rem">{{ c.grade }}</q-item-section>
               </q-item>
             </q-list>
           </div>
-        </aside>
-        <div class="lab-sim">
-          <transition name="fade" mode="out-in">
-            <div :key="current.id">
-              <SimHost :is="SIMS[current.sim]" :name="current.sim" />
-              <MissionPanel :sim="current.sim" class="q-mt-lg" />
-              <KeyIdea class="q-mt-lg" :title="$t(`chapters.${current.id}.idea.title`)" :text="$t(`chapters.${current.id}.idea.text`)" :formula="$t(`chapters.${current.id}.idea.formula`)" :essence="$te(`essence.chapters.${current.id}`) ? $t(`essence.chapters.${current.id}`) : ''" :chem="current.worldId === 'chemistry'" />
-            </div>
-          </transition>
+          <div v-if="!filtered.length" class="text-faint q-pa-md">{{ $t('lab.none') }}</div>
         </div>
-      </div>
-    </div>
+      </q-card>
+    </q-dialog>
   </q-page>
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import { PLAYABLE_WORLDS } from 'src/data/worlds'
 import { SIMS } from 'src/data/sims'
 import SimHost from 'components/ui/SimHost.vue'
 import KeyIdea from 'components/ui/KeyIdea.vue'
 import MissionPanel from 'components/play/MissionPanel.vue'
-import { useRoute } from 'vue-router'
 
-const route = useRoute()
-const ALL = PLAYABLE_WORLDS.flatMap(w => w.chapters)
-// ?sim=<глава>, напр. от телескопа на картата на света
-const current = ref(ALL.find(c => c.id === route.query.sim) || ALL.find(c => c.id === 'goldberg'))
-const listEl = ref(null)
-function select (c) {
-  current.value = c
-  // Списъкът се скролва сам; страницата отива до началото на симулацията само ако тя не се вижда.
-  const sim = document.querySelector('.lab-sim')
-  if (sim && sim.getBoundingClientRect().top < 56) window.scrollTo({ top: window.scrollY + sim.getBoundingClientRect().top - 70, behavior: 'smooth' })
+const { t } = useI18n(); const route = useRoute(); const router = useRouter()
+const ALL = PLAYABLE_WORLDS.flatMap(w => w.chapters.map(c => ({ ...c, worldId: w.id })))
+const LAST = 'atlas.lab.last'
+const worldOf = c => PLAYABLE_WORLDS.find(w => w.id === c.worldId) || PLAYABLE_WORLDS[0]
+// ?sim=<глава> (от картата на света, мисии и т.н.); иначе последната отворена; иначе първата
+function initial () {
+  let last = ''; try { last = localStorage.getItem(LAST) || '' } catch {}
+  return ALL.find(c => c.id === route.query.sim) || ALL.find(c => c.id === last) || ALL.find(c => c.id === 'goldberg') || ALL[0]
 }
-onMounted(async () => {
+const current = ref(initial())
+watch(current, c => { try { localStorage.setItem(LAST, c.id) } catch {} }, { immediate: true })
+watch(() => route.query.sim, id => { const c = ALL.find(x => x.id === id); if (c) current.value = c })
+
+const picker = ref(false); const q = ref(''); const listEl = ref(null)
+const norm = s => String(s || '').toLowerCase()
+const filtered = computed(() => {
+  const n = norm(q.value).trim()
+  return PLAYABLE_WORLDS.map(w => ({ ...w, list: ALL.filter(c => c.worldId === w.id).filter(c => !n || norm(t(`chapters.${c.id}.idea.title`)).includes(n) || norm(t(`chapters.${c.id}.title`)).includes(n)) })).filter(w => w.list.length)
+})
+function openPicker () { q.value = ''; picker.value = true }
+async function scrollToCurrent () {
   await nextTick()
   const el = listEl.value?.querySelector(`[data-id="${current.value.id}"]`)
   if (el) listEl.value.scrollTop = el.offsetTop - listEl.value.clientHeight / 3
-})
+}
+function select (c) {
+  current.value = c; picker.value = false
+  if (route.query.sim) router.replace({ query: {} })
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
 </script>
 
 <style scoped>
-.active-sim { background: rgba(245,196,81,.1); color: var(--gold-hi); }
-.lab-grid { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 24px; align-items: start; }
-.lab-list { position: sticky; top: 66px; max-height: calc(100vh - 82px); overflow-y: auto; overscroll-behavior: contain;
-  padding: 10px 6px 10px 10px; border-radius: 18px; background: rgba(255,255,255,.025); border: 1px solid var(--line); }
-@media (max-width: 1023px) {
-  .lab-grid { grid-template-columns: minmax(0, 1fr); }
-  .lab-list { position: static; max-height: 46vh; }
-  /* на телефон симулацията е първа, а списъкът, под нея */
-  .lab-sim { order: -1; }
-}
+.pick-btn { flex: none; margin-top: 18px; }
+.cur { padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.03); border: 1px solid var(--line); border-left: 4px solid var(--wc); }
+.picker { width: 380px; max-width: 100vw; height: 100%; max-height: 100vh; display: flex; flex-direction: column; background: #161a3e; }
+.plist { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }
+.active-sim { background: rgba(245,196,81,.12); color: var(--gold-hi); }
 </style>

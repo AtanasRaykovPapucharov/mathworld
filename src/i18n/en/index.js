@@ -131,7 +131,8 @@ const base = {
   lab: {
     kicker: 'Lab',
     title: 'All simulations in one place',
-    intro: 'Free play with no story and no challenges, handy for a classroom lesson or a quick review.'
+    intro: 'Free play with no story and no challenges, handy for a classroom lesson or a quick review.',
+    pick: 'All simulations', search: 'Search simulations', none: 'No such simulation.', count: '{n} simulations'
   },
 
   worlds: {

@@ -2,6 +2,7 @@
   <q-page>
     <div class="page-wrap" style="max-width: 860px">
       <div class="row items-center no-wrap q-mb-md">
+        <q-btn flat round icon="arrow_back" :to="{ name: 'arcade' }" class="q-mr-sm"><q-tooltip>{{ $t('play.arcade.title') }}</q-tooltip></q-btn>
         <div class="col">
           <div class="text-overline text-accent">{{ $t('quick.kicker') }}</div>
           <h2>{{ $t('quick.title') }}</h2>
@@ -38,7 +39,7 @@
         <div class="text-gold text-weight-bold q-mb-md">+{{ reward }} 💎</div>
         <div class="row q-gutter-sm justify-center">
           <q-btn unelevated rounded no-caps color="primary" text-color="dark" icon="replay" :label="$t('quick.again')" @click="reset" />
-          <q-btn outline rounded no-caps color="grey-4" icon="map" :label="$t('nav.atlas')" :to="{ name: 'atlas' }" />
+          <q-btn outline rounded no-caps color="grey-4" icon="sports_esports" :label="$t('play.arcade.title')" :to="{ name: 'arcade' }" />
         </div>
       </div>
     </div>

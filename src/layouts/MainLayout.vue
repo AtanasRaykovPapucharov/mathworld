@@ -271,7 +271,6 @@ const links = [
   { sec: 'journey', name: 'cover', icon: 'home', label: 'nav.home' },
   { sec: 'journey', name: 'atlas', icon: 'map', label: 'nav.atlas' },
   { sec: 'journey', name: 'path', icon: 'route', label: 'nav.path' },
-  { sec: 'journey', name: 'quick', icon: 'bolt', label: 'quick.nav' },
   { sec: 'journey', name: 'finale', icon: 'auto_awesome', label: 'fin.nav' },
   { sec: 'games', name: 'lab', icon: 'science', label: 'nav.lab' },
   { sec: 'games', name: 'sensors', icon: 'sensors', label: 'sens.nav' },
@@ -292,9 +291,9 @@ const links = [
 // долна лента на телефон: най-честите места
 const TABS = [
   { name: 'atlas', icon: 'map', label: 'ux.short.atlas', match: ['atlas', 'world', 'chapter', 'boss', 'finale'] },
-  { name: 'path', icon: 'route', label: 'ux.short.path', match: ['path', 'quick'] },
+  { name: 'path', icon: 'route', label: 'ux.short.path', match: ['path'] },
   { name: 'lab', icon: 'science', label: 'ux.short.lab', match: ['lab', 'sensors', 'experiments', 'notebook'] },
-  { name: 'arcade', icon: 'sports_esports', label: 'ux.short.arcade', match: ['arcade', 'album', 'scientists', 'nobel', 'films'] },
+  { name: 'arcade', icon: 'sports_esports', label: 'ux.short.arcade', match: ['arcade', 'quick', 'album', 'scientists', 'nobel', 'films'] },
   { name: 'profile', icon: 'person', label: 'ux.short.profile', match: ['profile', 'shop', 'formulas', 'report', 'teachers'] }
 ]
 const route = useRoute()

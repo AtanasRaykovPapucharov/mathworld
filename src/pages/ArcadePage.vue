@@ -14,7 +14,8 @@
             </div>
             <div class="font-title q-mt-sm" style="font-size:1.5rem">{{ $t(g.key ? `${g.key}.name` : `play.arcade.${g.id}.name`) }}</div>
             <p class="text-soft col q-mt-xs">{{ $t(g.key ? `${g.key}.desc` : `play.arcade.${g.id}.desc`) }}</p>
-            <div v-if="g.id === 'conquest'" class="text-faint">{{ $t('cq.best', { n: play.arcade.conquest || 0 }) }}</div>
+            <div v-if="g.id === 'quick'" class="text-faint">{{ $t('quick.best', { n: play.quick.best }) }}</div>
+            <div v-else-if="g.id === 'conquest'" class="text-faint">{{ $t('cq.best', { n: play.arcade.conquest || 0 }) }}</div>
             <div v-else-if="g.id !== 'duel'" class="text-faint">{{ $t('play.arcade.best', { n: play.arcade[g.id] || 0 }) }}</div>
           </div>
         </div>
@@ -100,6 +101,7 @@ import { sfx } from 'src/composables/sound'
 const { t, locale } = useI18n(); const play = usePlay(); const router = useRouter()
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(v)
 const GAMES = [
+  { id: 'quick', key: 'quick', icon: 'timer', color: '#3dd6c6', isNew: true },
   { id: 'conquest', key: 'cq', icon: 'flag', color: '#7fe0a8', isNew: true },
   { id: 'pairs', key: 'cq.pairs', icon: 'style', color: '#b49cff', isNew: true },
   { id: 'geo', key: 'map.quiz', icon: 'travel_explore', color: '#a3e635', isNew: true },
@@ -169,6 +171,7 @@ function onKey (e) {
 function finish (mode, sc, dia) { reward.value = dia; play.arcadeScore(mode, sc, dia) }
 function open (id) {
   if (id === 'geo') { router.push({ name: 'map', query: { quiz: '1' } }); return }
+  if (id === 'quick') { router.push({ name: 'quick' }); return }
   clearInterval(timer); game.value = id; score.value = 0; reward.value = 0
   if (id === 'est') { round.value = -1; nextEst() }
   if (id === 'blitz') {
