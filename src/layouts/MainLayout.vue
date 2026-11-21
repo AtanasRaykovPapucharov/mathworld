@@ -1,5 +1,5 @@
 <template>
-  <q-layout view="hHh Lpr fFf">
+  <q-layout view="hHh LpR fFf">
     <a href="#main" class="skip-link" @click.prevent="skipToMain">{{ $t('a11y.skip') }}</a>
     <StarField />
     <q-header class="topbar">
@@ -128,6 +128,9 @@
             </q-list>
           </q-menu>
         </q-btn>
+        <q-btn flat round dense :icon="drawerR ? 'menu_open' : 'menu'" class="q-ml-sm flip-x" :aria-label="$t('ux.sections.me')" @click="drawerR = !drawerR">
+          <q-tooltip>{{ $t('ux.sections.me') }} · {{ $t('series.kicker') }}</q-tooltip>
+        </q-btn>
       </q-toolbar>
       <JourneyBar />
     </q-header>
@@ -175,6 +178,21 @@
                 <q-item-section class="ellipsis">{{ $t(`chapters.${c.id}.title`) }}</q-item-section>
               </q-item>
             </template>
+          </q-list>
+        </template>
+      </nav>
+    </q-drawer>
+
+    <!-- десен панел, огледален на левия: „Личен“ и „Други от поредицата“ -->
+    <q-drawer v-model="drawerR" side="right" show-if-above :width="248" :breakpoint="1024" class="side-nav side-nav-r">
+      <nav class="column no-wrap full-height q-py-md">
+        <template v-for="(sec, si) in SECTIONS_R" :key="sec">
+          <div class="nav-sec text-overline text-faint q-px-lg" :class="{ 'q-mt-sm': si }">{{ $t('ux.sections.' + sec) }}</div>
+          <q-list class="q-px-sm">
+            <q-item v-for="l in links.filter(x => x.sec === sec && (!x.owned || profile.has(x.owned)))" :key="l.name" clickable v-ripple dense :to="{ name: l.name }" exact active-class="nav-active" class="nav-item">
+              <q-item-section avatar><q-icon :name="l.icon" size="20px" /></q-item-section>
+              <q-item-section>{{ $t(l.label) }}</q-item-section>
+            </q-item>
           </q-list>
         </template>
         <!-- други книги-игри от поредицата -->
@@ -251,6 +269,7 @@ const dailyLeft = computed(() => playD.dailyChapters.filter(c => !playD.isDailyD
 const searchOpen = ref(false)
 const voiceOpen = ref(false)
 const drawer = ref(false)
+const drawerR = ref(false)
 const play = usePlay()
 // компас: следващата незавършена (и отключена) глава по Учебния път
 const PATH = [...ALL_CHAPTERS].sort((a, b) => a.grade - b.grade)
@@ -263,7 +282,8 @@ function randomChapter () {
   const open = ALL_CHAPTERS.filter(c => progress.isUnlocked(c.worldId, c.index))
   goChapter(open[Math.floor(Math.random() * open.length)])
 }
-const SECTIONS = ['journey', 'games', 'collections', 'me']
+const SECTIONS = ['journey', 'games', 'collections']
+const SECTIONS_R = ['me']
 // в менюто „Светът на Числата“ → „Числата“ (заглавието „Светове“ стои отгоре)
 const shortWorld = id => t(`worlds.${id}.name`).replace(/^(Светът на|The World of|World of)\s+/, '').replace(/^./, c => c.toUpperCase())
 const links = [
@@ -332,6 +352,8 @@ function confirmReset () {
 .fire { display: inline-block; animation: fire 1.2s ease-in-out infinite alternate; }
 @keyframes fire { from { transform: scale(1) rotate(-4deg); } to { transform: scale(1.15) rotate(4deg); } }
 .side-nav { background: rgba(11, 13, 34, .82); backdrop-filter: blur(12px); border-right: 1px solid var(--line); }
+.side-nav-r { border-right: 0; border-left: 1px solid var(--line); }
+.flip-x :deep(.q-icon) { transform: scaleX(-1); }
 .nav-item { border-radius: 12px; margin-bottom: 2px; color: var(--ink-soft); font-weight: 700; }
 .q-list--dense .nav-item { font-size: .9rem; line-height: 1.2; }
 .nav-item :deep(.q-item__section--avatar) { min-width: 40px; }
