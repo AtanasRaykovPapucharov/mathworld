@@ -1,5 +1,23 @@
 // "How we get to the formula": step-by-step derivations. t = explanation, f = formula (plain notation, see texify.js).
 export default {
+  led: [
+    { t: 'The battery gives U. Around the loop the voltage is shared: part across the resistor, part across the LED.', f: 'U = U_R + U_LED' },
+    { t: 'Ohm\'s law holds for the resistor.', f: 'U_R = I · R' },
+    { t: 'Substitute and solve for R.', f: 'I · R = U − U_LED' },
+    { t: 'Divide by I.', f: 'R = (U − U_LED) / I' }
+  ],
+  divider: [
+    { t: 'The two resistors are one after the other, so the total resistance is their sum.', f: 'R = R₁ + R₂' },
+    { t: 'The current is the same through both resistors.', f: 'I = U / (R₁ + R₂)' },
+    { t: 'The voltage across R₂ follows Ohm\'s law.', f: 'U₂ = I · R₂' },
+    { t: 'Substitute I.', f: 'U₂ = U · R₂ / (R₁ + R₂)' }
+  ],
+  twos: [
+    { t: 'A number plus its flipped version (every bit changed) gives only ones.', f: 'x + ¬x = 1111' },
+    { t: 'One more 1 gives 10000, and in 4 bits the fifth bit does not fit.', f: 'x + ¬x + 1 = 10000 → 0000' },
+    { t: 'So x plus (¬x + 1) is zero.', f: 'x + (¬x + 1) = 0' },
+    { t: 'The number that gives 0 when added to x is −x.', f: '−x = ¬x + 1' }
+  ],
   garden: [
     { t: 'A square with side a + b has area equal to side times side.', f: 'S = (a + b) · (a + b)' },
     { t: 'Expand: every term of the first bracket times every term of the second.', f: 'S = a·a + a·b + b·a + b·b' },

@@ -703,6 +703,78 @@ export const CHALLENGES = {
     return { type: 'number', params: { w1: fmt(w1), w2: fmt(w2), b: fmt(b), x1, x2 }, answer: ans, solution: `${fmt(w1)} · ${x1} + ${fmt(w2)} · ${x2} + ${fmt(b)} = ${fmt(ans)}` }
   },
 
+  // ───────── Електроника и логика (кръг 54, по идеи от „The Elements of Computing Systems“) ─────────
+  switches (d1, d2) {
+    const series = d1 % 2 === 1; const A = d2 % 2; const B = Math.floor(d2 / 2) % 2
+    const lit = series ? A & B : A | B
+    return {
+      type: 'choice',
+      params: { mode: series ? 't:sims.sw.mSeries' : 't:sims.sw.mParallel', A, B },
+      choices: [{ key: 'sims.sw.on' }, { key: 'sims.sw.off' }],
+      answer: lit ? 0 : 1,
+      solution: series ? `A · B = ${A} · ${B} = ${lit}` : `A + B = ${A} + ${B} = ${lit}`
+    }
+  },
+  gates (d1, d2) {
+    const G = ['and', 'or', 'xor', 'nand', 'nor', 'not']; const g = G[(d1 + d2) % 6]; const A = d1 % 2; const B = d2 % 2
+    const F = { and: A & B, or: A | B, xor: A ^ B, nand: 1 - (A & B), nor: 1 - (A | B), not: 1 - A }
+    const E = { and: `${A} · ${B}`, or: `${A} + ${B}`, xor: `${A} ⊕ ${B}`, nand: `¬(${A} · ${B})`, nor: `¬(${A} + ${B})`, not: `¬${A}` }
+    return { type: 'number', params: { g: `t:sims.gates.g.${g}`, A, B: g === 'not' ? '-' : B }, answer: F[g], solution: `${E[g]} = ${F[g]}` }
+  },
+  nand (d1, d2) {
+    const A = d1 % 2; const B = d2 % 2; const n = (x, y) => 1 - (x & y); const kind = (d1 + d2) % 3
+    const exprs = [
+      [`NAND(NAND(${A}, ${B}), NAND(${A}, ${B}))`, n(n(A, B), n(A, B)), `NAND(${n(A, B)}, ${n(A, B)})`],
+      [`NAND(NAND(${A}, ${A}), NAND(${B}, ${B}))`, n(n(A, A), n(B, B)), `NAND(${n(A, A)}, ${n(B, B)})`],
+      [`NAND(${A}, NAND(${A}, ${B}))`, n(A, n(A, B)), `NAND(${A}, ${n(A, B)})`]
+    ]
+    const [e, ans, mid] = exprs[kind]
+    return { type: 'number', params: { e }, answer: ans, solution: `${e} = ${mid} = ${ans}` }
+  },
+  boolean (d1, d2) {
+    const L = [['x · y', 2], ['x + y', 6], ['x · y + z', 5], ['¬x · z', 2], ['x ⊕ y', 4], ['x + y + z', 7], ['(x + y) · z', 3], ['¬(x · y)', 6], ['x · y · z', 1], ['¬x + ¬y', 6], ['¬(x + y)', 2], ['x ⊕ z', 4]]
+    const [e, ans] = L[(d1 * 2 + d2) % 12]
+    return { type: 'number', params: { e }, answer: ans, solution: `f = ${e}: ${ans} / 8` }
+  },
+  adder (d1, d2) {
+    const a = 1 + ((d1 * 3 + d2) % 9); const b = 1 + ((d2 * 2 + d1) % 7); const s = a + b
+    const b4 = v => v.toString(2).padStart(4, '0')
+    return { type: 'number', params: { a: b4(a), b: b4(b) }, answer: Number(s.toString(2)), solution: `${b4(a)} + ${b4(b)} = ${s.toString(2)}  (${a} + ${b} = ${s})` }
+  },
+  twos (d1, d2) {
+    const v = -(d1 * 10 + d2 * 3 + 1); const code = (256 + v).toString(2).padStart(8, '0')
+    return { type: 'number', params: { bits: code }, answer: v, solution: `${code} = −128 + ${128 + v} = ${fmt(v)}` }
+  },
+  alu (d1, d2) {
+    const x = 2 + d1; const y = 1 + d2
+    const L = [['000010', 'x + y', x + y], ['010011', 'x − y', x - y], ['000111', 'y − x', y - x], ['011111', 'x + 1', x + 1], ['110010', 'y − 1', y - 1], ['001111', '−x', -x]]
+    const [bits, name, ans] = L[(d1 + d2 * 2) % 6]
+    return { type: 'number', params: { bits: [...bits].join(' '), x, y }, answer: ans, solution: `${[...bits].join('')} → ${name} = ${fmt(ans)}` }
+  },
+  flipflop (d1, d2) {
+    const seq = [[1, d1 % 2], [d2 % 2, 1 - (d1 % 2)], [(d1 + d2) % 2, d2 % 2], [0, (d1 * d2) % 2]]
+    let out = 0; const trace = []
+    for (const [load, inp] of seq) { if (load) out = inp; trace.push(out) }
+    return { type: 'number', params: { seq: seq.map(([l, i]) => `(${l}, ${i})`).join(' → ') }, answer: out, solution: `out: ${trace.join(' → ')}` }
+  },
+  led (d1, d2) {
+    const U = [5, 9, 12][d1 % 3]; const UL = [2, 3][d2 % 2]; const I = [10, 20, 25][(d1 + d2) % 3]
+    const R = Math.round((U - UL) / (I / 1000))
+    return { type: 'number', params: { U, UL, I }, answer: R, tol: 0.5, solution: `R = (${U} ${M} ${UL}) V / ${I} mA = ${U - UL} / ${String(I / 1000).replace('.', ',')} = ${R} Ω` }
+  },
+  divider (d1, d2) {
+    const out = d1; const m = (d2 % 3) + 1; const R2 = 1 + (d2 % 2); const R1 = m * R2; const U = out * (m + 1)
+    return { type: 'number', params: { U, R1, R2 }, answer: out, tol: 0.01, solution: `U₂ = ${U} · ${R2} / (${R1} + ${R2}) = ${U * R2} / ${R1 + R2} = ${out} V` }
+  },
+  transistor (d1, d2) {
+    const beta = [50, 100, 200][d1 % 3]; const IB = 20 * (1 + ((d1 + d2) % 6)); const IC = beta * IB / 1000
+    return { type: 'number', params: { beta, IB }, answer: IC, tol: 0.01, solution: `I_C = ${beta} · ${IB} μA = ${beta * IB} μA = ${String(IC).replace('.', ',')} mA` }
+  },
+  capacitor (d1, d2) {
+    const R = [10, 20, 50, 100][d1 % 4]; const C = [100, 200, 500, 1000][d2 % 4]; const tau = R * C / 1000
+    return { type: 'number', params: { R, C }, answer: tau, tol: 0.01, solution: `τ = R · C = ${R} 000 Ω · ${C} · 10⁻⁶ F = ${String(tau).replace('.', ',')} s` }
+  },
+
   // ───────── Физика 2 (по идеи от simuphysics.com) ─────────
   kinematics (d1, d2) {
     const v0 = d1 + 1; const a = [1, 2, 4, 2, 1, 4][d2 - 1]; const t = [2, 4, 3, 2, 6, 5][d2 - 1]

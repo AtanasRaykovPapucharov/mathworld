@@ -10,9 +10,9 @@ const SUB = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅':
 
 // знаци за отношения и „слаби“ операции: границите на числителя при a / b
 const REL = { '=': '=', '≈': '\\approx', '≠': '\\neq', '<': '<', '>': '>', '≤': '\\le', '≥': '\\ge', '→': '\\to', '←': '\\gets', '⇒': '\\Rightarrow', '⇔': '\\Leftrightarrow', '⇄': '\\rightleftarrows', '⇌': '\\rightleftharpoons', '↑': '\\uparrow', '↓': '\\downarrow', '∝': '\\propto', '~': '\\sim', '∼': '\\sim', '≡': '\\equiv', '≅': '\\cong', '∈': '\\in', '∉': '\\notin', '⊂': '\\subset' }
-const LOWOP = { '+': '+', '-': '-', '−': '-', '–': '-', '±': '\\pm', '∓': '\\mp', ',': ',', ';': ';', '∪': '\\cup', '∩': '\\cap' }
+const LOWOP = { '+': '+', '-': '-', '−': '-', '–': '-', '±': '\\pm', '∓': '\\mp', ',': ',', ';': ';', '∪': '\\cup', '∩': '\\cap', '⊕': '\\oplus' }
 const MULOP = { '·': '\\cdot', '×': '\\times', '⋅': '\\cdot', '∗': '\\ast', ':': ':' }
-const SYM = { '∞': '\\infty', '∫': '\\int', '∑': '\\sum', '∏': '\\prod', '∂': '\\partial', '∇': '\\nabla', '…': '\\ldots', '⋯': '\\cdots', '∠': '\\angle', '△': '\\triangle', '□': '\\square', '⊥': '\\perp', '∥': '\\parallel', '∅': '\\varnothing', '∀': '\\forall', '∃': '\\exists', 'ħ': '\\hbar', 'ℓ': '\\ell', '%': '\\%', '#': '\\#', '&': '\\&', '!': '!', '★': '\\bigstar', '☉': '\\odot', '½': '\\tfrac12', 'Ā': '\\overline{A}', 'B̄': '\\overline{B}', '|': '|', '\'': "'", '′': "'", '″': "''" }
+const SYM = { '¬': '\\neg', '∞': '\\infty', '∫': '\\int', '∑': '\\sum', '∏': '\\prod', '∂': '\\partial', '∇': '\\nabla', '…': '\\ldots', '⋯': '\\cdots', '∠': '\\angle', '△': '\\triangle', '□': '\\square', '⊥': '\\perp', '∥': '\\parallel', '∅': '\\varnothing', '∀': '\\forall', '∃': '\\exists', 'ħ': '\\hbar', 'ℓ': '\\ell', '%': '\\%', '#': '\\#', '&': '\\&', '!': '!', '★': '\\bigstar', '☉': '\\odot', '½': '\\tfrac12', 'Ā': '\\overline{A}', 'B̄': '\\overline{B}', '|': '|', '\'': "'", '′': "'", '″': "''" }
 const OPEN = { '(': '(', '[': '[', '{': '\\{', '⌈': '\\lceil', '⌊': '\\lfloor', '⟨': '\\langle' }
 const CLOSE = { ')': ')', ']': ']', '}': '\\}', '⌉': '\\rceil', '⌋': '\\rfloor', '⟩': '\\rangle' }
 const FUNCS = new Set(['sin', 'cos', 'tan', 'cot', 'arcsin', 'arccos', 'arctan', 'sinh', 'cosh', 'tanh', 'log', 'ln', 'lg', 'exp', 'lim', 'max', 'min', 'det', 'deg', 'dim', 'gcd', 'sup', 'inf', 'arg'])
@@ -50,6 +50,8 @@ function tokenize (s) {
     }
     if (SUP[c] !== undefined) { let j = i; let v = ''; while (j < s.length && SUP[s[j]] !== undefined) { v += SUP[s[j]]; j++ } push('sup', v); i = j; continue }
     if (SUB[c] !== undefined) { let j = i; let v = ''; while (j < s.length && SUB[s[j]] !== undefined) { v += SUB[s[j]]; j++ } push('sub', v); i = j; continue }
+    // многобуквен индекс: U_LED → U с индекс LED (прав шрифт)
+    if (c === '_' && /^[A-Za-zА-Яа-я]{2,}/.test(s.slice(i + 1))) { const m = s.slice(i + 1).match(/^[A-Za-zА-Яа-я]+/)[0]; push('sub', `\\mathrm{${m}}`, { raw: true }); i += 1 + m.length; continue }
     if (c === '_' && s[i + 1]) { push('sub', s[i + 1]); i += 2; continue }
     if (c === '^' && s[i + 1]) {
       if (s[i + 1] === '(') { const k = s.indexOf(')', i); push('sup', s.slice(i + 2, k)); i = k + 1; continue }

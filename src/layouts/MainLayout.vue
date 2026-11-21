@@ -61,7 +61,7 @@
                 <q-item-section side><q-toggle v-model="settings.bigText" color="primary" /></q-item-section>
               </q-item>
               <q-item tag="label">
-                <q-item-section avatar><q-icon name="format_letter_spacing" /></q-item-section>
+                <q-item-section avatar><q-icon name="format_line_spacing" /></q-item-section>
                 <q-item-section><q-item-label>{{ $t('a11y.readable') }}</q-item-label><q-item-label caption>{{ $t('a11y.readableHint') }}</q-item-label></q-item-section>
                 <q-item-section side><q-toggle v-model="settings.readable" color="primary" /></q-item-section>
               </q-item>

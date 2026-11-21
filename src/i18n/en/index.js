@@ -25,6 +25,7 @@ import chaos from './chaos.js'
 import effects from './effects.js'
 import effects2 from './effects2.js'
 import cyber from './cyber.js'
+import electro from './electro.js'
 import legend from './legend.js'
 import series from './series.js'
 import films from './films.js'
@@ -516,10 +517,10 @@ export default {
   formulas: shop.formulas,
   settings: extra.settings,
   search: extra.search,
-  curious: { ...curious, chapters: { ...curious.chapters, ...math2.curious, ...junior.curious, ...space.curious, ...chaos.curious, ...effects.curious, ...effects2.curious, ...cyber.curious }, worlds: { ...curious.worlds, space: space.curiousWorld, cyber: cyber.curiousWorld } },
+  curious: { ...curious, chapters: { ...curious.chapters, ...math2.curious, ...junior.curious, ...space.curious, ...chaos.curious, ...effects.curious, ...effects2.curious, ...cyber.curious, ...electro.curious }, worlds: { ...curious.worlds, space: space.curiousWorld, cyber: cyber.curiousWorld } },
   avatar,
-  essence: { ...essence, chapters: { ...essence.chapters, ...junior.essence, ...space.essence, ...chaos.essence, ...effects.essence, ...effects2.essence, ...cyber.essence } },
-  play: { ...play, missions: { ...play.missions, ...junior.missions, ...space.missions, ...chaos.missions, ...effects.missions, ...effects2.missions, ...cyber.missions }, boss: { ...play.boss, names: { ...play.boss.names, space: space.boss.name, cyber: cyber.boss.name }, taunts: { ...play.boss.taunts, space: space.boss.taunt, cyber: cyber.boss.taunt } } },
+  essence: { ...essence, chapters: { ...essence.chapters, ...junior.essence, ...space.essence, ...chaos.essence, ...effects.essence, ...effects2.essence, ...cyber.essence, ...electro.essence } },
+  play: { ...play, missions: { ...play.missions, ...junior.missions, ...space.missions, ...chaos.missions, ...effects.missions, ...effects2.missions, ...cyber.missions, ...electro.missions }, boss: { ...play.boss, names: { ...play.boss.names, space: space.boss.name, cyber: cyber.boss.name }, taunts: { ...play.boss.taunts, space: space.boss.taunt, cyber: cyber.boss.taunt } } },
   sci,
   journey,
   el,
@@ -536,6 +537,6 @@ export default {
   derive,
   home: { ...extras.home, items: { ...extras.home.items, ...home2 } },
   worlds: { ...base.worlds, chemistry: chem.world, advanced: g12.world, space: space.world, cyber: cyber.world },
-  chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters, ...junior.chapters, ...space.chapters, ...chaos.chapters, ...effects.chapters, ...effects2.chapters, ...cyber.chapters },
-  sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims, ...g12.sims, ...quantum.sims, ...math2.sims, ...junior.sims, ...space.sims, ...chaos.sims, ...effects.sims, ...effects2.sims, ...cyber.sims }
+  chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters, ...junior.chapters, ...space.chapters, ...chaos.chapters, ...effects.chapters, ...effects2.chapters, ...cyber.chapters, ...electro.chapters },
+  sims: { ...base.sims, ...more.sims, ...chem.sims, ...extra.sims, ...prob.sims, ...sims2.sims, ...g12.sims, ...quantum.sims, ...math2.sims, ...junior.sims, ...space.sims, ...chaos.sims, ...effects.sims, ...effects2.sims, ...cyber.sims, ...electro.sims }
 }

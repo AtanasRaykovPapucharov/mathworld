@@ -13,6 +13,19 @@ export const MISSIONS = {
   RobotSim: [{ id: 'rb-lap', test: s => s.lap }, { id: 'rb-pd', test: s => s.pd }, { id: 'rb-fast', test: s => s.fast }],
   RSASim: [{ id: 'rsa-enc', test: s => s.enc }, { id: 'rsa-own', test: s => s.ownE }, { id: 'rsa-big', test: s => s.big }],
   PerceptronSim: [{ id: 'pc-and', test: s => s.and }, { id: 'pc-xor', test: s => s.xor }, { id: 'pc-own', test: s => s.own }],
+  // ── Електроника и логика (кръг 54) ──
+  SwitchesSim: [{ id: 'sw-series', test: s => s.series }, { id: 'sw-par', test: s => s.parallelOne }, { id: 'sw-table', test: s => s.table }],
+  GatesSim: [{ id: 'gt-all', test: s => s.all }, { id: 'gt-xor', test: s => s.xor }, { id: 'gt-nand', test: s => s.nand }],
+  NandSim: [{ id: 'nd-not', test: s => s.not }, { id: 'nd-or', test: s => s.or }, { id: 'nd-xor', test: s => s.xor }],
+  BooleanSim: [{ id: 'bl-own', test: s => s.own }, { id: 'bl-maj', test: s => s.majority }, { id: 'bl-min', test: s => s.simplify }],
+  AdderSim: [{ id: 'ad-carry', test: s => s.carry }, { id: 'ad-15', test: s => s.fifteen }, { id: 'ad-over', test: s => s.over }],
+  TwosSim: [{ id: 'tc-neg', test: s => s.neg }, { id: 'tc-zero', test: s => s.zero }, { id: 'tc-min', test: s => s.min }],
+  AluSim: [{ id: 'al-sub', test: s => s.sub }, { id: 'al-neg', test: s => s.neg }, { id: 'al-many', test: s => s.many }],
+  FlipFlopSim: [{ id: 'ff-hold', test: s => s.hold }, { id: 'ff-reset', test: s => s.reset }, { id: 'ff-keep', test: s => s.keep }],
+  LedSim: [{ id: 'led-on', test: s => s.on }, { id: 'led-exact', test: s => s.exact }, { id: 'led-burn', test: s => s.burnt }],
+  DividerSim: [{ id: 'dv-half', test: s => s.half }, { id: 'dv-third', test: s => s.third }, { id: 'dv-night', test: s => s.night }],
+  TransistorSim: [{ id: 'tr-off', test: s => s.off }, { id: 'tr-act', test: s => s.act }, { id: 'tr-sat', test: s => s.sat }],
+  CapacitorSim: [{ id: 'cp-tau', test: s => s.tau }, { id: 'cp-full', test: s => s.full }, { id: 'cp-empty', test: s => s.empty }],
   // ── Нови опити: съдове, движение, БЖ, магнитно поле, изобретател ──
   VesselsSim: [
     { id: 'cv-equal', test: s => s.equal },

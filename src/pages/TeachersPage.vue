@@ -60,7 +60,7 @@ const hasHome = id => homeChapters.value.has(id)
 const rows = computed(() => {
   const q = (query.value || '').toLowerCase()
   // квантовите глави от „Напреднали“ са по-скоро физика
-  const subj = c => (['photoelectric', 'compton', 'doubleslit', 'qbox', 'uncertainty', 'sterngerlach', 'meissner', 'pairprod', 'annihilation', 'michelson', 'relativity'].includes(c.id) ? 'phys' : SUBJ_OF[c.worldId])
+  const subj = c => (['photoelectric', 'compton', 'doubleslit', 'qbox', 'uncertainty', 'sterngerlach', 'meissner', 'pairprod', 'annihilation', 'michelson', 'relativity', 'led', 'divider', 'transistor', 'capacitor'].includes(c.id) ? 'phys' : SUBJ_OF[c.worldId])
   return ALL_CHAPTERS.map(c => ({ ...c, color: PLAYABLE_WORLDS.find(w => w.id === c.worldId)?.color, subj: subj(c) }))
     .filter(c => (!grade.value || c.grade === grade.value) && (subject.value === 'all' || c.subj === subject.value))
     .filter(c => !q || `${t(`chapters.${c.id}.title`)} ${t(`chapters.${c.id}.idea.title`)}`.toLowerCase().includes(q))

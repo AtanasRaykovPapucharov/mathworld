@@ -2,8 +2,8 @@
 export default {
   world: {
     name: 'The World of Codes',
-    tagline: 'Where secrets are kept with maths and machines learn.',
-    desc: 'An island of lamps, locks and robots. Here numbers keep secrets, fix their own errors, steer machines and even learn like neurons.'
+    tagline: 'Where secrets are kept with maths, current becomes logic and machines learn.',
+    desc: 'An island of lamps, locks and robots. In the Tower Workshop a whole computer is assembled from LEDs, transistors and logic gates. Here numbers keep secrets, fix their own errors, steer machines and even learn like neurons.'
   },
   curiousWorld: 'The word “cybernetics” comes from the Greek kybernētēs, helmsman. Norbert Wiener used it in 1948 for the science of control and communication “in the animal and the machine”: how a living thing or a machine takes in information, compares it with a goal and corrects what it does.',
   boss: { name: 'The Enigma', taunt: 'My ciphers have more keys than there are stars in the sky. You will never read my messages!' },

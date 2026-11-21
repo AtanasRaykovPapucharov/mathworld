@@ -7,6 +7,18 @@ import SimError from 'components/ui/SimError.vue'
 const lazy = loader => defineAsyncComponent({ loader, loadingComponent: SimSkeleton, errorComponent: SimError, delay: 120, timeout: 30000 })
 
 export const SIMS = {
+  AdderSim: lazy(() => import('components/sims/AdderSim.vue')),
+  AluSim: lazy(() => import('components/sims/AluSim.vue')),
+  BooleanSim: lazy(() => import('components/sims/BooleanSim.vue')),
+  CapacitorSim: lazy(() => import('components/sims/CapacitorSim.vue')),
+  DividerSim: lazy(() => import('components/sims/DividerSim.vue')),
+  FlipFlopSim: lazy(() => import('components/sims/FlipFlopSim.vue')),
+  GatesSim: lazy(() => import('components/sims/GatesSim.vue')),
+  LedSim: lazy(() => import('components/sims/LedSim.vue')),
+  NandSim: lazy(() => import('components/sims/NandSim.vue')),
+  SwitchesSim: lazy(() => import('components/sims/SwitchesSim.vue')),
+  TransistorSim: lazy(() => import('components/sims/TransistorSim.vue')),
+  TwosSim: lazy(() => import('components/sims/TwosSim.vue')),
   AnnihilationSim: lazy(() => import('components/sims/AnnihilationSim.vue')),
   AreaSim: lazy(() => import('components/sims/AreaSim.vue')),
   AtomSim: lazy(() => import('components/sims/AtomSim.vue')),
