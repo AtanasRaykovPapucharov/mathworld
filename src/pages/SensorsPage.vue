@@ -5,10 +5,15 @@
       <h2>{{ $t('sens.title') }}</h2>
       <p class="text-soft q-mt-sm" style="max-width:720px">{{ $t('sens.intro') }}</p>
 
-      <q-tabs v-model="tab" dense no-caps align="left" active-color="primary" indicator-color="primary" class="q-mb-md" @update:model-value="stopAll">
+      <q-tabs v-model="tab" dense no-caps outside-arrows mobile-arrows align="left" active-color="primary" indicator-color="primary" class="q-mb-md" @update:model-value="stopAll">
         <q-tab name="motion" icon="vibration" :label="$t('sens.motion')" />
         <q-tab name="sound" icon="graphic_eq" :label="$t('sens.sound')" />
         <q-tab name="compass" icon="explore" :label="$t('sens.compass')" />
+        <q-tab name="level" icon="straighten" :label="$t('sens.level')" />
+        <q-tab name="gyro" icon="360" :label="$t('sens.gyro')" />
+        <q-tab name="light" icon="light_mode" :label="$t('sens.light')" />
+        <q-tab name="gps" icon="satellite_alt" :label="$t('sens.gps')" />
+        <q-tab name="tone" icon="speaker" :label="$t('sens.tone')" />
       </q-tabs>
 
       <div class="row q-col-gutter-lg">
@@ -62,7 +67,7 @@
             </template>
 
             <!-- ── компас ── -->
-            <template v-else>
+            <template v-else-if="tab === 'compass'">
               <div class="row items-center q-gutter-sm q-mb-sm">
                 <q-btn v-if="!compassOn" unelevated rounded no-caps color="primary" text-color="dark" icon="explore" :label="$t('sens.start')" @click="startCompass" />
                 <q-btn v-else outline rounded no-caps color="grey-4" icon="stop" :label="$t('sens.stop')" @click="stopAll" />
@@ -86,6 +91,11 @@
                 </div>
               </div>
             </template>
+            <LevelSensor v-else-if="tab === 'level'" />
+            <GyroSensor v-else-if="tab === 'gyro'" />
+            <LightSensor v-else-if="tab === 'light'" />
+            <GpsSensor v-else-if="tab === 'gps'" />
+            <ToneSensor v-else-if="tab === 'tone'" />
           </div>
         </div>
 
@@ -108,15 +118,21 @@
 
 <script setup>
 import SeriesCard from 'components/ui/SeriesCard.vue'
+import LevelSensor from 'components/sensors/LevelSensor.vue'
+import GyroSensor from 'components/sensors/GyroSensor.vue'
+import LightSensor from 'components/sensors/LightSensor.vue'
+import GpsSensor from 'components/sensors/GpsSensor.vue'
+import ToneSensor from 'components/sensors/ToneSensor.vue'
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ALL_CHAPTERS } from 'src/data/worlds'
 
-// Сензорна лаборатория: телефонът като уред. Датчик за движение (DeviceMotion), микрофон (Web Audio)
-// и компас (DeviceOrientation / Magnetometer). Всичко остава на устройството, нищо не се записва и не се изпраща.
+// Сензорна лаборатория: телефонът като уред. Датчик за движение (DeviceMotion), микрофон (Web Audio),
+// компас (DeviceOrientation / Magnetometer), наклон, жироскоп, светлина (камера), GPS и генератор на тон. Всичко остава на устройството, нищо не се записва и не се изпраща.
 const { t, tm, rt, locale } = useI18n(); const route = useRoute()
-const tab = ref(['motion', 'sound', 'compass'].includes(route.query.tab) ? route.query.tab : 'motion')
+const TABS = ['motion', 'sound', 'compass', 'level', 'gyro', 'light', 'gps', 'tone']
+const tab = ref(TABS.includes(route.query.tab) ? route.query.tab : 'motion')
 const nf = n => { const s = (Math.round(n * 10) / 10).toFixed(1); return locale.value === 'en' ? s : s.replace('.', ',') }
 const chapterLink = id => { const c = ALL_CHAPTERS.find(x => x.id === id); return c ? { name: 'chapter', params: { worldId: c.worldId, chapterId: id } } : { name: 'atlas' } }
 const DIRS = computed(() => (locale.value === 'en' ? ['N', 'E', 'S', 'W'] : ['С', 'И', 'Ю', 'З']))

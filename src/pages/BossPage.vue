@@ -127,6 +127,14 @@ function pick (i) { result(i === q.value.c.answer) }
 .legend { max-width: 640px; font-size: 1.05rem; line-height: 1.6; text-align: left; }
 .legend.freed { font-style: italic; color: var(--gold-hi, #ffe7a3); text-align: center; }
 .arena { border: 1px solid color-mix(in srgb, var(--wc) 45%, transparent); transition: transform .2s; }
+/* телефон: босът отгоре, силата и животите под него на цялата ширина */
+@media (max-width: 599px) {
+  .arena { flex-direction: column; flex-wrap: wrap; padding: 16px !important; }
+  .arena .boss { width: 112px; height: 112px; }
+  .arena > .col { width: 100%; margin: 10px 0 0 !important; }
+  .question { font-size: 1.12rem; }
+  .answer-input { width: 140px; }
+}
 .arena.hit .boss { animation: hurt .45s ease; }
 .arena.win .boss { animation: vanish 1.2s ease forwards; }
 .boss { width: 150px; height: 150px; flex: none; filter: drop-shadow(0 0 20px var(--bc)); animation: hover 3s ease-in-out infinite; }

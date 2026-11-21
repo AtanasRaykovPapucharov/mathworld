@@ -1,0 +1,6 @@
+/* общи елементи на сензорните уреди */
+.s-graph { width: 100%; height: auto; background: #0b0d22; border-radius: 12px; display: block; }
+.s-tiny { font-size: 10px; fill: #c9cbe6; font-weight: 700; }
+.s-big { font-size: 1.4rem; font-weight: 800; }
+.s-warn { padding: 8px 12px; border-radius: 10px; background: rgba(255,184,107,.12); color: #ffd3a0; margin-bottom: 8px; }
+.s-note { font-size: .85rem; color: var(--ink-faint); margin-top: 8px; }

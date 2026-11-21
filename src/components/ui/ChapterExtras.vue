@@ -13,12 +13,12 @@
         <span class="ico">🏠</span>
         <div class="col q-ml-sm">
           <div class="text-overline text-gold">{{ $t('home.kicker') }}</div>
-          <div class="text-weight-bold">{{ $t(`home.items.${chapterId}.t`) }} <span v-if="adult" :title="$t('home.adult')">🧑‍🔬</span></div>
+          <div class="text-weight-bold">{{ $t(`home.items.${homeKey}.t`) }} <q-badge v-if="adult" rounded color="orange-3" text-color="dark" class="q-ml-xs"><q-icon name="supervisor_account" size="14px" class="q-mr-xs" />{{ $t('home.adult') }}</q-badge></div>
         </div>
       </div>
-      <div class="text-faint need"><b>{{ $t('home.need') }}:</b> {{ $t(`home.items.${chapterId}.need`) }}</div>
-      <p class="q-mb-none q-mt-xs">{{ $t(`home.items.${chapterId}.d`) }}</p>
-      <router-link :to="{ name: 'experiments' }" class="more">{{ $t('home.all') }} →</router-link>
+      <div class="text-faint need"><b>{{ $t('home.need') }}:</b> {{ $t(`home.items.${homeKey}.need`) }}</div>
+      <p class="q-mb-none q-mt-xs">{{ $t(`home.items.${homeKey}.d`) }}</p>
+      <router-link :to="{ name: 'experiments', query: { ch: chapterId } }" class="more">{{ moreCount ? $t(moreCount === 1 ? 'home.more1' : 'home.more', { n: moreCount }) : $t('home.all') }} →</router-link>
     </div>
   </div>
 </template>
@@ -30,10 +30,17 @@ import { SENSOR_OF } from 'src/data/extras'
 
 // Под основната идея: връзка към Сензорната лаборатория и опит, който детето може да направи вкъщи.
 const props = defineProps({ chapterId: { type: String, required: true } })
-const { te, tm } = useI18n()
+const { tm, rt } = useI18n()
 const sensor = computed(() => SENSOR_OF[props.chapterId] || null)
-const hasHome = computed(() => te(`home.items.${props.chapterId}.t`))
-const adult = computed(() => hasHome.value && !!tm(`home.items.${props.chapterId}`).adult)
+// всички опити към главата: основният (ключ = главата) и допълнителните (x_…, с поле ch)
+const keys = computed(() => {
+  const items = tm('home.items') || {}
+  return Object.keys(items).filter(k => k === props.chapterId || (items[k]?.ch && rt(items[k].ch) === props.chapterId))
+})
+const homeKey = computed(() => keys.value[0])
+const hasHome = computed(() => !!homeKey.value)
+const moreCount = computed(() => keys.value.length - 1)
+const adult = computed(() => hasHome.value && !!tm(`home.items.${homeKey.value}`).adult)
 </script>
 
 <style scoped>

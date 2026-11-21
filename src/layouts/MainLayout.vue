@@ -187,7 +187,7 @@
         </transition>
       </router-view>
       <q-page-scroller v-if="route.name !== 'chapter'" position="bottom-right" :scroll-offset="900" :offset="[18, 18]">
-        <q-btn round color="primary" text-color="dark" icon="keyboard_arrow_up" :aria-label="$t('ux.toTop')"><q-tooltip>{{ $t('ux.toTop') }}</q-tooltip></q-btn>
+        <q-btn round color="primary" text-color="dark" icon="keyboard_arrow_up" class="to-top" :aria-label="$t('ux.toTop')"><q-tooltip>{{ $t('ux.toTop') }}</q-tooltip></q-btn>
       </q-page-scroller>
     </q-page-container>
 
@@ -331,4 +331,6 @@ function confirmReset () {
 .page-enter-active, .page-leave-active { transition: opacity .35s, transform .35s var(--ease-out); }
 .page-enter-from { opacity: 0; transform: translateY(14px); }
 .page-leave-to { opacity: 0; transform: translateY(-8px); }
+/* бутонът „Нагоре“: по-малък и полупрозрачен на телефон, за да не закрива съдържание */
+@media (max-width: 1023px) { .to-top { width: 40px; height: 40px; min-height: 40px; opacity: .72; } .to-top:hover, .to-top:focus { opacity: 1; } }
 </style>

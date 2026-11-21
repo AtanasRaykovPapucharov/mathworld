@@ -32,11 +32,11 @@
         </div>
         <div class="row no-wrap items-start">
           <p class="question col">{{ $t(`chapters.${chapterId}.challenge.q`, qp) }}</p>
-          <SpeakButton :id="`q-${chapterId}`" :text="$t(`chapters.${chapterId}.challenge.q`, qp)" class="q-ml-sm q-mt-xs" />
+          <SpeakButton :id="`q-${chapterId}`" :text="$t(`chapters.${chapterId}.challenge.q`, qp)" class="q-ml-sm q-mt-xs" :mini="$q.screen.xs" />
         </div>
         <transition-group name="fade-up" tag="div" class="column q-gutter-xs q-mb-sm">
           <div v-if="showHint && !solved" key="h" class="aid"><q-icon name="straighten" class="q-mr-sm" />{{ $t(`chapters.${chapterId}.challenge.hint`, qp) }}</div>
-          <div v-if="showFormula" key="f" class="aid"><q-icon name="architecture" class="q-mr-sm" /><span class="formula" style="font-size:1.05rem;white-space:normal">{{ $t(`chapters.${chapterId}.idea.formula`) }}</span></div>
+          <div v-if="showFormula" key="f" class="aid"><q-icon name="architecture" class="q-mr-sm" /><MathFormula :text="$t(`chapters.${chapterId}.idea.formula`)" :chem="isChem || undefined" style="font-size:1.05rem" /></div>
           <div v-if="showStep && !solved && !showSolution" key="s" class="aid"><q-icon name="science" class="q-mr-sm" /><span class="formula" style="font-size:1.05rem;white-space:normal">{{ firstStep }}</span></div>
         </transition-group>
 
@@ -88,6 +88,8 @@
 </template>
 
 <script setup>
+import MathFormula from 'components/ui/MathFormula.vue'
+import { chapterById } from 'src/composables/journey'
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DiceRoll from './DiceRoll.vue'
@@ -100,6 +102,7 @@ import CalcPad from './CalcPad.vue'
 import SpeakButton from './SpeakButton.vue'
 
 const props = defineProps({ chapterId: { type: String, required: true } })
+const isChem = computed(() => chapterById(props.chapterId)?.worldId === 'chemistry')
 const emit = defineEmits(['solved'])
 const { locale, t } = useI18n()
 // параметри със стойност „t:ключ“ се превеждат (напр. „наредени“ / „ненаредени“)

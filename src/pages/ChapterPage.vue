@@ -26,58 +26,11 @@
                     </div>
                     <h2>{{ $t(`chapters.${chapterId}.title`) }}</h2>
                 </div>
-                <!-- „Откъде идваш / Къде си / Накъде отиваш“ — в изскачащ прозорец -->
-                <q-btn
-                    outline
-                    rounded
-                    no-caps
-                    icon="route"
-                    class="route-btn q-ml-sm"
-                    :style="{ color: world.color }"
-                    :aria-label="$t('chapter.route')"
-                    @click="routeOpen = true"
-                >
-                    <span class="gt-xs q-ml-xs">{{ $t("chapter.route") }}</span>
-                    <q-tooltip class="lt-sm">{{
-                        $t("chapter.route")
-                    }}</q-tooltip>
-                </q-btn>
+                <MyPath ref="pathRef" :color="world.color" class="q-ml-sm">
+                    <RouteMap :chapter-id="chapterId" :finished="stage === 'done'" class="text-left" />
+                </MyPath>
             </div>
 
-            <q-dialog
-                v-model="routeOpen"
-                transition-show="scale"
-                transition-hide="scale"
-            >
-                <q-card class="glass route-dialog">
-                    <q-card-section class="row items-center no-wrap q-pb-none">
-                        <q-icon
-                            name="route"
-                            size="22px"
-                            class="q-mr-sm"
-                            :style="{ color: world.color }"
-                        />
-                        <div class="text-h6 text-weight-bold col">
-                            {{ $t("chapter.route") }}
-                        </div>
-                        <q-btn
-                            flat
-                            round
-                            dense
-                            icon="close"
-                            :aria-label="$t('chapter.close')"
-                            v-close-popup
-                        />
-                    </q-card-section>
-                    <q-card-section>
-                        <RouteMap
-                            :chapter-id="chapterId"
-                            :finished="stage === 'done'"
-                            class="text-left"
-                        />
-                    </q-card-section>
-                </q-card>
-            </q-dialog>
 
             <nav class="steps row no-wrap q-mb-sm">
                 <template v-for="(s, i) in STEPS" :key="s.id">
@@ -126,6 +79,7 @@
                     key="story"
                     class="story-grid"
                 >
+                    <ScientistStrip :chapter-id="chapterId" />
                     <div class="glass q-pa-lg story-card">
                         <div class="row no-wrap items-start">
                             <NulaOrb :size="58" class="q-mr-md gt-xs" />
@@ -146,7 +100,7 @@
                                 </p>
                             </div>
                         </div>
-                        <!-- „Ти как мислиш?“ малко предсказание преди лабораторията -->
+                        <!-- „Ти как мислиш?“: малко предсказание преди лабораторията -->
                         <div class="think q-mt-lg">
                             <div class="row items-center no-wrap q-mb-xs">
                                 <span class="think-ico" aria-hidden="true"
@@ -194,18 +148,9 @@
                                     />
                                 </button>
                             </div>
-                            <!-- <p class="text-soft q-mb-md think-sub">
+                            <p class="text-soft q-mb-md think-sub">
                                 {{ $t("chapter.thinkSub") }}
-                            </p> -->
-                            <q-btn
-                                v-if="!choice"
-                                flat
-                                rounded
-                                no-caps
-                                color="grey-5"
-                                :label="$t('chapter.skipThink')"
-                                @click="next('explore')"
-                            />
+                            </p>
                             <transition name="fade-up">
                                 <div
                                     v-if="choice"
@@ -267,6 +212,15 @@
                             class="row items-center justify-end q-mt-lg q-gutter-sm"
                         >
                             <q-btn
+                                v-if="!choice"
+                                flat
+                                rounded
+                                no-caps
+                                color="grey-5"
+                                :label="$t('chapter.skipThink')"
+                                @click="toLab"
+                            />
+                            <q-btn
                                 unelevated
                                 rounded
                                 color="primary"
@@ -281,26 +235,14 @@
                                 "
                                 :disable="!choice"
                                 :class="{ 'btn-glow': choice }"
-                                @click="next('explore')"
+                                @click="toLab"
                             />
                         </div>
-                    </div>
-                    <br />
-                    <CuriosityCard
-                        class="q-mb-md"
-                        :kicker="$t('curious.kicker')"
-                        :text="$t(`curious.chapters.${chapterId}`)"
-                        :color="world.color"
-                        icon="lightbulb_circle"
-                    />
-
-                    <div class="q-pa-md">
-                        <ScientistStrip :chapter-id="chapterId" />
                     </div>
                 </section>
 
                 <!-- 2. Изследване -->
-                <section v-else-if="stage === 'explore'" key="explore">
+                <section v-else-if="stage === 'explore'" key="explore" class="explore">
                     <p class="lead q-mb-md">
                         <q-icon
                             name="explore"
@@ -437,7 +379,7 @@
                         class="q-mt-sm"
                         :style="{ color: world.color }"
                         :label="$t('chapter.route')"
-                        @click="routeOpen = true"
+                        @click="pathRef?.open()"
                     />
                     <div class="row q-gutter-md justify-center q-mt-lg">
                         <q-btn
@@ -488,7 +430,31 @@
                 </section>
             </transition>
         </div>
-
+        <!-- „Любопитно“: показва се, щом тръгнеш от историята към лабораторията -->
+        <q-dialog v-model="curiousOpen" transition-show="jump-up" transition-hide="fade">
+            <q-card class="curious-dialog" :style="{ '--wc': world.color }">
+                <q-card-section class="q-pb-sm">
+                    <CuriosityCard
+                        :kicker="$t('curious.kicker')"
+                        :text="$t(`curious.chapters.${chapterId}`)"
+                        :color="world.color"
+                        icon="lightbulb_circle"
+                    />
+                </q-card-section>
+                <q-card-actions align="right" class="q-px-md q-pb-md">
+                    <q-btn
+                        unelevated
+                        rounded
+                        no-caps
+                        color="primary"
+                        text-color="dark"
+                        icon-right="science"
+                        :label="$t('chapter.toLab')"
+                        v-close-popup
+                    />
+                </q-card-actions>
+            </q-card>
+        </q-dialog>
         <!-- на по-тесен екран бутонът към изпитанието е винаги под ръка -->
         <q-page-sticky
             v-if="stage === 'explore' && $q.screen.lt.lg"
@@ -530,6 +496,7 @@ import MissionPanel from "components/play/MissionPanel.vue";
 import CuriosityCard from "components/ui/CuriosityCard.vue";
 import ScientistStrip from "components/play/ScientistStrip.vue";
 import RouteMap from "components/ui/RouteMap.vue";
+import MyPath from "components/ui/MyPath.vue";
 import { useJourney, live, chapterById } from "src/composables/journey";
 import ChallengeCard from "components/ui/ChallengeCard.vue";
 import CrystalReward from "components/ui/CrystalReward.vue";
@@ -564,7 +531,7 @@ const stage = ref("story");
 const maxStep = ref(0);
 const choice = ref(null);
 const showOther = ref(false);
-const routeOpen = ref(false);
+const pathRef = ref(null);
 function pick(opt) {
     if (choice.value !== opt) {
         choice.value = opt;
@@ -651,6 +618,7 @@ const idea = computed(() => {
         title: t(`${k}.title`),
         text: t(`${k}.text`),
         formula: t(`${k}.formula`),
+        chem: props.worldId === "chemistry",
         why: te(`${k}.why`) ? t(`${k}.why`) : "",
         essence: te(`essence.chapters.${props.chapterId}`)
             ? t(`essence.chapters.${props.chapterId}`)
@@ -674,6 +642,12 @@ const afterLabel = computed(() => {
 
 function next(s) {
     stage.value = s;
+}
+// от историята към лабораторията: първо малко „Любопитно“ в диалог
+const curiousOpen = ref(false);
+function toLab() {
+    next("explore");
+    if (te(`curious.chapters.${props.chapterId}`)) setTimeout(() => (curiousOpen.value = true), 450);
 }
 function onSolved({ stars }) {
     const prevAt = progress.done[props.chapterId]?.at;
@@ -755,20 +729,17 @@ function replay() {
 .goal .q-icon {
     color: var(--wc);
 }
-.route-btn {
-    flex: none;
-}
-.route-dialog {
-    width: min(720px, 94vw);
-    max-width: 94vw;
-    background: #1b1f48;
-}
 .sticky-cta {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 .stage-nav {
     border-top: 1px solid var(--line);
     padding-top: 10px;
+}
+.curious-dialog {
+    width: min(560px, 94vw);
+    max-width: 94vw;
+    background: #1b1f48;
 }
 .story-card {
     max-width: 820px;
@@ -888,6 +859,23 @@ function replay() {
     to {
         opacity: 1;
         transform: none;
+    }
+}
+/* телефон: по-сбит надпис над заглавието; място под съдържанието за плаващия бутон */
+@media (max-width: 1439px) {
+    .explore {
+        padding-bottom: 72px;
+    }
+}
+@media (max-width: 599px) {
+    .text-overline {
+        font-size: 0.62rem;
+        letter-spacing: 0.06em;
+        line-height: 1.4;
+    }
+    .opt {
+        font-size: 1rem;
+        min-height: 50px;
     }
 }
 </style>

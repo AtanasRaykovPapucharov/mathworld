@@ -24,7 +24,7 @@
           <div v-for="c in byGrade[g]" :key="c.id" class="tr">
             <div><q-icon :name="c.icon" :style="{ color: c.color }" class="q-mr-xs" /><router-link :to="{ name: 'chapter', params: { worldId: c.worldId, chapterId: c.id } }">{{ $t(`chapters.${c.id}.title`) }}</router-link></div>
             <div>{{ $t(`chapters.${c.id}.idea.title`) }}<span v-if="hasHome(c.id)" class="text-faint" :title="$t('home.kicker')"> · 🏠</span></div>
-            <div class="gt-sm formula-cell">{{ $t(`chapters.${c.id}.idea.formula`) }}</div>
+            <div class="gt-sm formula-cell"><MathFormula compact :text="$t(`chapters.${c.id}.idea.formula`)" :chem="c.worldId === 'chemistry' || undefined" /></div>
             <div><span class="wtag" :style="{ '--wc': c.color }">{{ $t(`worlds.${c.worldId}.name`) }}</span></div>
             <div class="no-print row no-wrap">
               <q-btn flat round dense size="sm" icon="science" :to="{ name: 'lab', query: { sim: c.id } }"><q-tooltip>{{ $t('teach.openLab') }}</q-tooltip></q-btn>
@@ -40,6 +40,7 @@
 </template>
 
 <script setup>
+import MathFormula from 'components/ui/MathFormula.vue'
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'

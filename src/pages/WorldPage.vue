@@ -10,7 +10,7 @@
                     class="q-mr-sm"
                     ><q-tooltip>{{ $t("nav.atlas") }}</q-tooltip></q-btn
                 >
-                <div>
+                <div class="col" style="min-width: 0">
                     <div class="text-overline" :style="{ color: world.color }">
                         {{ $t("world.kicker") }} ·
                         {{
@@ -22,6 +22,125 @@
                     </div>
                     <h2>{{ $t(`worlds.${world.id}.name`) }}</h2>
                 </div>
+                <!-- „Моят път“: откъде идваш, къде си, накъде отиваш -->
+                <MyPath :color="world.color" class="q-ml-sm">
+                    <div class="guide" :style="{ '--wc': world.color }">
+                        <router-link
+                            v-if="pWorld"
+                            :to="{ name: 'world', params: { worldId: pWorld.id } }"
+                            class="side prev"
+                        >
+                            <q-icon name="arrow_back" size="18px" />
+                            <div>
+                                <div class="k">{{ $t("journey.worldPrev") }}</div>
+                                <div class="v">
+                                    <q-icon
+                                        :name="pWorld.icon"
+                                        :style="{ color: pWorld.color }"
+                                        class="q-mr-xs"
+                                    />{{ $t(`worlds.${pWorld.id}.name`) }}
+                                </div>
+                            </div>
+                        </router-link>
+                        <router-link v-else :to="{ name: 'atlas' }" class="side prev">
+                            <q-icon name="arrow_back" size="18px" />
+                            <div>
+                                <div class="k">{{ $t("journey.from") }}</div>
+                                <div class="v">
+                                    <q-icon name="map" class="q-mr-xs text-gold" />{{
+                                        $t("journey.atlas")
+                                    }}
+                                </div>
+                            </div>
+                        </router-link>
+                        <div class="center">
+                            <div class="k">
+                                <q-icon
+                                    name="my_location"
+                                    size="15px"
+                                    class="q-mr-xs"
+                                />{{
+                                    here ? $t("journey.here") : $t("journey.worldDone")
+                                }}
+                            </div>
+                            <div class="row no-wrap items-center q-gutter-sm">
+                                <div class="col v ellipsis">
+                                    {{
+                                        here
+                                            ? `${here.index + 1}. ${$t(`chapters.${here.id}.title`)}`
+                                            : $t("journey.bossOpen")
+                                    }}
+                                </div>
+                                <q-btn
+                                    unelevated
+                                    rounded
+                                    no-caps
+                                    dense
+                                    color="primary"
+                                    text-color="dark"
+                                    icon-right="arrow_forward"
+                                    class="q-px-md"
+                                    :label="$t('journey.continue')"
+                                    :to="
+                                        here
+                                            ? {
+                                                  name: 'chapter',
+                                                  params: {
+                                                      worldId: world.id,
+                                                      chapterId: here.id,
+                                                  },
+                                              }
+                                            : {
+                                                  name: 'boss',
+                                                  params: { worldId: world.id },
+                                              }
+                                    "
+                                />
+                            </div>
+                            <q-linear-progress
+                                rounded
+                                size="6px"
+                                class="q-mt-sm"
+                                :value="progress.worldProgress(world.id).ratio"
+                                :style="{ color: world.color }"
+                                track-color="grey-9"
+                            />
+                            <div class="text-faint q-mt-xs" style="font-size: 0.78rem">
+                                {{
+                                    $t("journey.progress", {
+                                        done: progress.worldProgress(world.id).done,
+                                        total: world.chapters.length,
+                                    })
+                                }}
+                            </div>
+                        </div>
+                        <router-link
+                            v-if="nWorld"
+                            :to="{ name: 'world', params: { worldId: nWorld.id } }"
+                            class="side next"
+                        >
+                            <div class="text-right">
+                                <div class="k">{{ $t("journey.worldNext") }}</div>
+                                <div class="v">
+                                    {{ $t(`worlds.${nWorld.id}.name`)
+                                    }}<q-icon
+                                        :name="nWorld.icon"
+                                        :style="{ color: nWorld.color }"
+                                        class="q-ml-xs"
+                                    />
+                                </div>
+                            </div>
+                            <q-icon name="arrow_forward" size="18px" />
+                        </router-link>
+                        <div v-else class="side next disabled">
+                            <div class="text-right">
+                                <div class="k">{{ $t("journey.to") }}</div>
+                                <div class="v">{{ $t("journey.end") }}</div>
+                            </div>
+                            <q-icon name="flag" size="18px" />
+                        </div>
+                    </div>
+                </MyPath>
             </div>
             <p class="text-soft q-mb-md" style="max-width: 720px">
                 {{ $t(`worlds.${world.id}.desc`) }}
@@ -40,124 +159,6 @@
                 :color="world.color"
                 icon="history_edu"
             />
-
-            <!-- Пътеводител: откъде идваш, къде си, накъде отиваш -->
-            <div class="guide q-mb-lg" :style="{ '--wc': world.color }">
-                <router-link
-                    v-if="pWorld"
-                    :to="{ name: 'world', params: { worldId: pWorld.id } }"
-                    class="side prev"
-                >
-                    <q-icon name="arrow_back" size="18px" />
-                    <div>
-                        <div class="k">{{ $t("journey.worldPrev") }}</div>
-                        <div class="v">
-                            <q-icon
-                                :name="pWorld.icon"
-                                :style="{ color: pWorld.color }"
-                                class="q-mr-xs"
-                            />{{ $t(`worlds.${pWorld.id}.name`) }}
-                        </div>
-                    </div>
-                </router-link>
-                <router-link v-else :to="{ name: 'atlas' }" class="side prev">
-                    <q-icon name="arrow_back" size="18px" />
-                    <div>
-                        <div class="k">{{ $t("journey.from") }}</div>
-                        <div class="v">
-                            <q-icon name="map" class="q-mr-xs text-gold" />{{
-                                $t("journey.atlas")
-                            }}
-                        </div>
-                    </div>
-                </router-link>
-                <div class="center">
-                    <div class="k">
-                        <q-icon
-                            name="my_location"
-                            size="15px"
-                            class="q-mr-xs"
-                        />{{
-                            here ? $t("journey.here") : $t("journey.worldDone")
-                        }}
-                    </div>
-                    <div class="row no-wrap items-center q-gutter-sm">
-                        <div class="col v ellipsis">
-                            {{
-                                here
-                                    ? `${here.index + 1}. ${$t(`chapters.${here.id}.title`)}`
-                                    : $t("journey.bossOpen")
-                            }}
-                        </div>
-                        <q-btn
-                            unelevated
-                            rounded
-                            no-caps
-                            dense
-                            color="primary"
-                            text-color="dark"
-                            icon-right="arrow_forward"
-                            class="q-px-md"
-                            :label="$t('journey.continue')"
-                            :to="
-                                here
-                                    ? {
-                                          name: 'chapter',
-                                          params: {
-                                              worldId: world.id,
-                                              chapterId: here.id,
-                                          },
-                                      }
-                                    : {
-                                          name: 'boss',
-                                          params: { worldId: world.id },
-                                      }
-                            "
-                        />
-                    </div>
-                    <q-linear-progress
-                        rounded
-                        size="6px"
-                        class="q-mt-sm"
-                        :value="progress.worldProgress(world.id).ratio"
-                        :style="{ color: world.color }"
-                        track-color="grey-9"
-                    />
-                    <div class="text-faint q-mt-xs" style="font-size: 0.78rem">
-                        {{
-                            $t("journey.progress", {
-                                done: progress.worldProgress(world.id).done,
-                                total: world.chapters.length,
-                            })
-                        }}
-                    </div>
-                </div>
-                <router-link
-                    v-if="nWorld"
-                    :to="{ name: 'world', params: { worldId: nWorld.id } }"
-                    class="side next"
-                >
-                    <div class="text-right">
-                        <div class="k">{{ $t("journey.worldNext") }}</div>
-                        <div class="v">
-                            {{ $t(`worlds.${nWorld.id}.name`)
-                            }}<q-icon
-                                :name="nWorld.icon"
-                                :style="{ color: nWorld.color }"
-                                class="q-ml-xs"
-                            />
-                        </div>
-                    </div>
-                    <q-icon name="arrow_forward" size="18px" />
-                </router-link>
-                <div v-else class="side next disabled">
-                    <div class="text-right">
-                        <div class="k">{{ $t("journey.to") }}</div>
-                        <div class="v">{{ $t("journey.end") }}</div>
-                    </div>
-                    <q-icon name="flag" size="18px" />
-                </div>
-            </div>
 
             <!-- Карта на света -->
             <div
@@ -206,27 +207,15 @@
                         :fill="world.color"
                         :opacity="h.o"
                     />
-                    <!-- пътека -->
-                    <path
-                        :d="trail"
-                        fill="none"
-                        stroke="rgba(255,255,255,.18)"
-                        stroke-width="6"
-                        stroke-dasharray="1 16"
-                        stroke-linecap="round"
-                    />
-                    <path
-                        :d="trail"
-                        fill="none"
-                        :stroke="world.glow"
-                        stroke-width="5"
-                        stroke-linecap="round"
-                        class="trail-done"
-                        :style="{
-                            strokeDasharray: trailLen,
-                            strokeDashoffset: trailLen * (1 - doneRatio),
-                        }"
-                        ref="trailEl"
+                    <!-- пътека от точки: изминатата част свети в цвета на света -->
+                    <circle
+                        v-for="(d, k) in trailDots"
+                        :key="k"
+                        :cx="d.x"
+                        :cy="d.y"
+                        :r="d.r"
+                        :fill="d.done ? world.glow : 'rgba(255,255,255,.22)'"
+                        :class="{ lit: d.done }"
                     />
                 </svg>
 
@@ -318,8 +307,8 @@
                                     />{{ $t("journey.here") }}</q-badge
                                 >
                                 <span v-if="foggy(c)" class="fog-badge q-ml-xs"
-                                    ><q-icon name="cloud" />
-                                    {{ $t("play.fog") }}</span
+                                    ><q-icon name="cloud" /><span class="gt-xs">
+                                    {{ $t("play.fog") }}</span><q-tooltip>{{ $t("play.fog") }}</q-tooltip></span
                                 >
                             </div>
                             <div class="text-soft" style="font-size: 0.92rem">
@@ -332,9 +321,12 @@
                                     }}</q-badge
                                 >
                                 {{ $t(`chapters.${c.id}.idea.title`) }} ·
-                                <span class="text-gold">{{
-                                    $t(`chapters.${c.id}.idea.formula`)
-                                }}</span>
+                                <MathFormula
+                                    compact
+                                    class="text-gold"
+                                    :text="$t(`chapters.${c.id}.idea.formula`)"
+                                    :chem="world.id === 'chemistry' || undefined"
+                                />
                             </div>
                         </div>
                         <q-icon
@@ -431,6 +423,8 @@ import { useProfile } from "stores/profile";
 import { usePlay } from "stores/play";
 import { blobPath } from "src/composables/svg";
 import CuriosityCard from "components/ui/CuriosityCard.vue";
+import MyPath from "components/ui/MyPath.vue";
+import MathFormula from "components/ui/MathFormula.vue";
 import {
     useJourney,
     worldNo,
@@ -476,28 +470,6 @@ const pts = computed(() =>
         (c.node.y / 100) * H.value,
     ]),
 );
-const trail = computed(() => {
-    const p = pts.value;
-    if (p.length < 2) return "";
-    let d = `M${p[0][0]},${p[0][1]}`;
-    for (let i = 0; i < p.length - 1; i++) {
-        const p0 = p[i - 1] || p[i];
-        const p1 = p[i];
-        const p2 = p[i + 1];
-        const p3 = p[i + 2] || p2;
-        const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-        const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-        d += ` C${c1} ${c2} ${p2}`;
-    }
-    return d;
-});
-const trailEl = ref(null);
-const trailLen = ref(2000);
-onMounted(async () => {
-    await nextTick();
-    if (trailEl.value) trailLen.value = trailEl.value.getTotalLength();
-});
-
 // „Ти си тук“: балончето е над главата, но картата е с overflow: hidden и на тесен екран
 // първият ред е съвсем близо до горния ръб, затова там балончето се отрязваше.
 // Измерваме: ако отгоре няма място, обръщаме го под главата; ако излиза встрани, го изместваме.
@@ -535,11 +507,19 @@ function placePin() {
 let ro = null;
 onMounted(() => {
     nextTick(placePin);
+    nextTick(layoutTrail);
+    setTimeout(layoutTrail, 700); // след анимацията и шрифтовете
     if (window.ResizeObserver && mapEl.value) {
-        ro = new ResizeObserver(() => placePin());
+        ro = new ResizeObserver(() => {
+            placePin();
+            layoutTrail();
+        });
         ro.observe(mapEl.value);
     }
-    document.fonts?.ready?.then(placePin); // ширината на надписа зависи от шрифта
+    document.fonts?.ready?.then(() => {
+        placePin();
+        layoutTrail();
+    }); // ширината на надписа зависи от шрифта
 });
 onBeforeUnmount(() => ro?.disconnect());
 watch(
@@ -547,17 +527,129 @@ watch(
     () => nextTick(placePin),
 );
 
-// Колко от пътеката е „осветена“ (до последната завършена глава)
-const doneRatio = computed(() => {
-    const ch = world.value.chapters;
+// Пътеката е от точки. Изминатата част (до последната решена глава) е в цвета на света.
+// Точките не минават под кръгчетата и надписите на главите („x клас“, заглавие, звезди).
+// Мерим кутиите на главите в пиксели и ги превръщаме в единиците на SVG (мащабът е еднакъв по x и y).
+const trailDots = ref([]);
+function bezier(a, b, c, d, t) {
+    const u = 1 - t;
+    return [
+        u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0],
+        u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1],
+    ];
+}
+function layoutTrail() {
+    const map = mapEl.value;
+    if (!map) return;
+    const s = map.clientWidth / 1000 || 1; // пиксели → единици на SVG
+    const Hs = H.value;
+    const step = 17 / s;
+    const r = 3.4 / s;
+    const pad = 6 / s;
+    const nodes = [...map.querySelectorAll(".node")];
+    if (nodes.length < 2) return;
+    // кръгчетата (центрове и радиуси) и препятствията: надписите „x клас“, заглавията, звездите, „Ти си тук“
+    const discs = [];
+    const obst = [];
+    nodes.forEach((n) => {
+        const ox = n.offsetLeft - n.offsetWidth / 2;
+        const oy = n.offsetTop - n.offsetHeight / 2;
+        const box = (el) => {
+            if (!el || !el.offsetWidth) return null;
+            const x = (ox + el.offsetLeft) / s;
+            const y = (oy + el.offsetTop) / s;
+            return [x - pad, y - pad, x + el.offsetWidth / s + pad, y + el.offsetHeight / s + pad];
+        };
+        const d = n.querySelector(".disc");
+        const db = box(d);
+        discs.push({ x: (db[0] + db[2]) / 2, y: (db[1] + db[3]) / 2, r: d.offsetWidth / 2 / s });
+        n.querySelectorAll(".grade, .label, .stars, .pin").forEach((el) => {
+            const b = box(el);
+            if (b) obst.push(b);
+        });
+    });
+    const inBox = (x, y, m = 0) => obst.some((b) => x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m);
+    const inDisc = (x, y, skip) => discs.some((d, k) => !skip.includes(k) && Math.hypot(x - d.x, y - d.y) < d.r + pad);
+    // кандидат-пътища между две кръгчета: права, после заобикаляне отстрани (наляво/надясно) или над/под
+    function candidates(A, B) {
+        const out = [[A, A, B, B]];
+        const dx = B.x - A.x;
+        const dy = B.y - A.y;
+        const L = Math.hypot(dx, dy) || 1;
+        const nx = -dy / L;
+        const ny = dx / L;
+        const vertical = Math.abs(dy) > Math.abs(dx);
+        if (vertical) out.length = 0; // смяна на реда: само отвън, никога през средата
+        for (const off of [50, 80, 110, 150, 200, 260]) {
+            for (const sg of [1, -1]) {
+                const o = (off / s) * sg * 0.5;
+                if (vertical) {
+                    // винаги от външната страна (към по-близкия ръб на картата), покрай надписите
+                    const outward = (A.x + B.x) / 2 > 500 ? 1 : -1;
+                    if (sg !== outward) continue;
+                    const kx = (off / s) * sg;
+                    out.push([A, { x: A.x + kx, y: A.y }, { x: B.x + kx, y: B.y }, B, true]);
+                } else {
+                    out.push([A, { x: A.x + dx / 3 + nx * o, y: A.y + dy / 3 + ny * o }, { x: B.x - dx / 3 + nx * o, y: B.y - dy / 3 + ny * o }, B]);
+                }
+            }
+        }
+        return out;
+    }
+    function sample(c, ia, ib) {
+        const pts = [];
+        let prev = [c[0].x, c[0].y];
+        let len = 0;
+        for (let k = 1; k <= 160; k++) {
+            const q = bezier([c[0].x, c[0].y], [c[1].x, c[1].y], [c[2].x, c[2].y], [c[3].x, c[3].y], k / 160);
+            // заобикалянето отвън не излиза от картата: при ръба точките вървят покрай него
+            if (c[4]) q[0] = Math.max(14 / s, Math.min(1000 - 14 / s, q[0]));
+            len += Math.hypot(q[0] - prev[0], q[1] - prev[1]);
+            prev = q;
+            pts.push({ x: q[0], y: q[1], len });
+        }
+        // частите вътре в двете кръгчета не се рисуват: точките почват от ръба
+        const A = discs[ia];
+        const B = discs[ib];
+        const vis = pts.filter((q) => Math.hypot(q.x - A.x, q.y - A.y) > A.r + 7 / s && Math.hypot(q.x - B.x, q.y - B.y) > B.r + 7 / s);
+        let hits = 0;
+        let outside = 0;
+        for (const q of vis) {
+            if (inBox(q.x, q.y, r) || inDisc(q.x, q.y, [ia, ib])) hits++;
+            if (q.x < 8 / s || q.x > 1000 - 8 / s || q.y < 8 / s || q.y > Hs - 8 / s) outside++;
+        }
+        return { vis, hits, outside, len };
+    }
     let last = -1;
-    ch.forEach((c, i) => {
+    world.value.chapters.forEach((c, i) => {
         if (progress.isDone(c.id)) last = i;
     });
-    return ch.length > 1 && last >= 0
-        ? Math.min(1, (last + 1) / (ch.length - 1))
-        : 0;
-});
+    const out = [];
+    for (let i = 0; i < discs.length - 1; i++) {
+        const best = candidates(discs[i], discs[i + 1])
+            .map((c) => sample(c, i, i + 1))
+            .sort((a, b) => a.hits - b.hits || a.outside - b.outside || a.len - b.len)[0];
+        const vis = best.vis;
+        if (!vis.length) continue;
+        // равни разстояния между точките в рамките на видимата част
+        const L0 = vis[0].len;
+        const L1 = vis[vis.length - 1].len;
+        const n = Math.max(1, Math.round((L1 - L0) / step));
+        let j = 0;
+        for (let k = 0; k <= n; k++) {
+            const target = L0 + ((L1 - L0) * k) / n;
+            while (j < vis.length - 1 && vis[j].len < target) j++;
+            const q = vis[j];
+            if (inBox(q.x, q.y) || inDisc(q.x, q.y, [i, i + 1])) continue;
+            out.push({ x: q.x, y: q.y, r, done: i < last });
+        }
+    }
+    trailDots.value = out;
+}
+watch(
+    () => [props.worldId, progress.worldProgress(props.worldId).done],
+    () => nextTick(layoutTrail),
+);
 
 function state(i) {
     const c = world.value.chapters[i];
@@ -608,9 +700,8 @@ function go(c, i) {
     opacity: 0.12;
     animation: bob 7s ease-in-out infinite alternate;
 }
-.trail-done {
-    transition: stroke-dashoffset 1.6s var(--ease-out);
-    filter: drop-shadow(0 0 6px var(--wg));
+.scene circle.lit {
+    filter: drop-shadow(0 0 4px var(--wg));
 }
 .node {
     position: absolute;

@@ -30,9 +30,9 @@
       </div>
       <div class="sim-controls">
         <div><div class="ctl-label q-mb-xs">{{ $t('sims.buoyancy.body') }}</div>
-          <q-btn-toggle v-model="mi" dense rounded unelevated no-caps toggle-color="primary" toggle-text-color="dark" color="dark" text-color="grey-4" :options="MATS.map((m, i) => ({ label: $t('sims.buoyancy.m.' + m.id), value: i }))" @update:model-value="reset(true)" /></div>
+          <q-btn-toggle v-model="mi" class="wrap-xs" dense rounded unelevated no-caps toggle-color="primary" toggle-text-color="dark" color="dark" text-color="grey-4" :options="MATS.map((m, i) => ({ label: $t('sims.buoyancy.m.' + m.id), value: i }))" @update:model-value="reset(true)" /></div>
         <div><div class="ctl-label q-mb-xs">{{ $t('sims.buoyancy.liquid') }}</div>
-          <q-btn-toggle v-model="li" dense rounded unelevated no-caps toggle-color="info" toggle-text-color="dark" color="dark" text-color="grey-4" :options="LIQ.map((m, i) => ({ label: $t('sims.buoyancy.l.' + m.id), value: i }))" @update:model-value="reset(true)" /></div>
+          <q-btn-toggle v-model="li" class="wrap-xs" dense rounded unelevated no-caps toggle-color="info" toggle-text-color="dark" color="dark" text-color="grey-4" :options="LIQ.map((m, i) => ({ label: $t('sims.buoyancy.l.' + m.id), value: i }))" @update:model-value="reset(true)" /></div>
         <q-btn unelevated rounded color="primary" text-color="dark" no-caps icon="south" :label="$t('sims.buoyancy.drop')" @click="drop" />
       </div>
     </template>

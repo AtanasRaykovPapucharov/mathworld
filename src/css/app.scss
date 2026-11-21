@@ -174,6 +174,10 @@ html.calm *, html.calm *::before, html.calm *::after {
   .q-btn-toggle { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .q-btn-toggle::-webkit-scrollbar { display: none; }
   .q-btn-toggle > .q-btn { flex: none; }
+  // дълъг списък от избори (напр. материали в симулация) се пренася на няколко реда
+  // в симулациите изборите се пренасят на няколко реда, за да се виждат всички (иначе част остава скрита встрани)
+  .sim-frame .q-btn-toggle, .q-btn-toggle.wrap-xs { flex-wrap: wrap; overflow: visible; gap: 4px; box-shadow: none !important; }
+  .sim-frame .q-btn-toggle > .q-btn, .q-btn-toggle.wrap-xs > .q-btn { border-radius: 999px !important; box-shadow: inset 0 0 0 1px rgba(245, 196, 81, .2); }
   // големият отстъп между колоните е твърде широк за телефон
   .q-col-gutter-lg { margin-left: -16px; margin-top: -16px; }
   .q-col-gutter-lg > * { padding-left: 16px; padding-top: 16px; }
@@ -277,8 +281,11 @@ html, body { overflow-x: clip; } // clip (не hidden), не чупи position: 
 // Плъзгачи
 .q-slider__track { background: rgba(255, 255, 255, .12); border-radius: 99px; }
 .q-slider__selection { border-radius: 99px; }
-.q-slider__thumb { filter: drop-shadow(0 0 6px rgba(245, 196, 81, .45)); transition: transform .15s var(--ease-spring); }
-.q-slider--active .q-slider__thumb, .q-slider:hover .q-slider__thumb { transform: scale(1.12); }
+// бележка: дръжката се позиционира от Quasar с transform: translate(-50%, -50%), затова тук не се пипа transform
+// (иначе при посочване тя „слиза“ надолу). Уголемява се вътрешната форма, а не самата дръжка.
+.q-slider__thumb { filter: drop-shadow(0 0 6px rgba(245, 196, 81, .45)); }
+.q-slider:hover .q-slider__thumb-shape { scale: 1.12; }
+.q-slider__thumb-shape { transition: transform .28s, scale .15s; }
 .q-slider__pin { font-weight: 800; }
 
 // Групи от бутони, значки, раздели, напредък

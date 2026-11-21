@@ -98,8 +98,14 @@ export default {
     nav: 'Sensors',
     kicker: 'Your phone as an instrument',
     title: 'Sensor Lab',
-    intro: 'Your phone contains real physics instruments: an acceleration sensor, a microphone and a magnetic compass. Here you use them for live measurements. Nothing is recorded or sent, everything stays on the device.',
+    intro: 'Your phone contains real physics instruments: motion and rotation sensors, a microphone and a speaker, a magnetic compass, a camera and GPS. Here you use them for live measurements. Nothing is recorded or sent, everything stays on the device.',
     motion: 'Motion', sound: 'Sound', compass: 'Compass & magnet',
+    level: 'Tilt', gyro: 'Rotation', light: 'Light', gps: 'GPS', tone: 'Tone',
+    lv: { zero: 'Zero here', unzero: 'True horizontal', fb: 'Front–back', lr: 'Left–right', flat: 'Level!', hint: 'Lay the phone flat. The bubble runs uphill, like in a builder\'s spirit level. The big number is the total tilt α from the horizontal.' },
+    gy: { rpm: 'Revolutions per minute', turns: 'Turns', hint: 'The gyroscope measures how many degrees per second the phone turns. The counter adds up the angle: 1 = a full circle (360°).', none: 'This device gives no rotation data (gyroscope). Try a phone.' },
+    li: { start: 'Turn on the camera', front: 'Front', back: 'Back', bright: 'Brightness', noCam: 'This browser gives no access to the camera.', hint: 'The camera averages the colour and brightness of what it sees. Most phones adjust exposure by themselves, so brightness is only for comparison, while colour is reliable.', hintManual: 'Automatic exposure is off: brightness can be compared fairly between measurements.', c: { dark: 'dark', white: 'white', grey: 'grey', red: 'red', orange: 'orange', yellow: 'yellow', green: 'green', cyan: 'cyan', blue: 'blue', violet: 'violet', pink: 'pink' } },
+    gp: { start: 'Turn on GPS', speed: 'Speed', dist: 'Distance', time: 'Time', alt: 'Altitude', acc: 'Accuracy', none: 'This device gives no location.', weak: 'No satellite signal. Go outside and wait a little.', hint: 'GPS works best outdoors, away from tall buildings. Its accuracy is a few metres, so measure longer distances (over 50 m). Your location is not recorded or sent.' },
+    tn: { play: 'Play a tone', freq: 'Frequency f', vol: 'Volume', beats: 'Two tones (beats)', diff: 'Frequency difference', beatRate: 'Beats', w: { sine: 'sine', square: 'square', triangle: 'triangle', sawtooth: 'sawtooth' }, hint: 'The speaker as an instrument. Keep it quiet and do not hold the phone to your ear. Small speakers play high frequencies more weakly.' },
     start: 'Start', stop: 'Stop', startMic: 'Turn on the microphone', resetMax: 'Reset', withG: 'Include gravity',
     last10: 'last 10 seconds', max: 'Highest', min: 'Lowest',
     freeze: 'Freeze', resume: 'Resume', note: 'Note', loud: 'Loudness',
@@ -127,20 +133,63 @@ export default {
         { t: 'A magnet near the phone', d: 'Press “Remember direction” and slowly bring a magnet near the phone. The needle swings, the magnetometer feels the field.', ch: 'bfield' },
         { t: 'Points of the compass', d: 'Stand by the window and find north. Compare with the compass in the middle of the room, iron objects nearby confuse it.', ch: 'bfield' },
         { t: 'Current and compass', d: 'With an adult: connect a wire to a 1.5 V battery for 1–2 seconds next to the phone. The needle twitches, Ørsted’s experiment.', ch: 'bfield' }
+      ],
+      level: [
+        { t: 'How steep is the ramp?', d: 'Prop up a board or a big book to make a ramp. Put the phone on it and read the angle α. Then sin α shows what part of the weight pulls an object down the ramp.', ch: 'incline' },
+        { t: 'The angle at which it slides', d: 'Put an eraser on a book and slowly lift one end until the eraser starts to slide. Read the angle with the phone. The rougher the surface, the bigger the angle.', ch: 'incline' },
+        { t: 'Is the table level?', d: 'Put the phone on the table, a shelf or a windowsill. A green bubble means less than 1° of tilt.', ch: 'lever' }
+      ],
+      gyro: [
+        { t: 'The spinning chair', d: 'With an adult: sit on a swivel chair holding the phone, arms out. Let someone spin you, then pull your arms in. The angular speed ω grows, just like a figure skater\'s.', ch: 'circular' },
+        { t: 'How many turns?', d: 'Put the phone (in a case) on the table and spin it. The counter shows how many full circles it made, and the graph how the spin dies away.', ch: 'circular' }
+      ],
+      light: [
+        { t: 'The colours of light', d: 'Point the camera at a red, a green and a blue object and watch the R, G, B bars. White has all three almost equally.', ch: 'prism' },
+        { t: 'Further away, darker', d: 'In the dark, shine a torch from 25, 50 and 100 cm. When the distance doubles, the light drops about 4 times (if the phone turned off automatic exposure).', ch: 'lens' },
+        { t: 'Sunset in a glass', d: 'Add a little milk to a glass of water and shine a torch from the side. From the side the water looks bluish, through the glass the light is orange. Compare the colour with the camera.', ch: 'skyblue' }
+      ],
+      gps: [
+        { t: 'How fast do you walk?', d: 'Outside, press “Reset” and walk about 100 m. The average speed is v = s / t. Then try fast walking and running.', ch: 'speedlaw' },
+        { t: 'By bike or by car', d: 'As a passenger (not the driver!), watch the speed. How many km/h are 10 m/s? Multiply by 3.6.', ch: 'kinematics' },
+        { t: 'Up the hill', d: 'Climb a hill or many floors and watch the altitude. GPS is not very precise in height, so compare big differences.', ch: 'pressure' }
+      ],
+      tone: [
+        { t: 'How high can you hear?', d: 'Play a quiet tone and slowly raise the frequency. Most children hear up to about 17–20 kHz, and the upper limit falls with age.', ch: 'waves' },
+        { t: 'Beats', d: 'Turn on “Two tones” and set a 2 Hz difference. The sound starts to pulse twice a second: the two waves add up, then cancel out.', ch: 'interference' },
+        { t: 'Salt on a drum', d: 'Stretch cling film over a bowl and sprinkle a little salt. Hold the phone next to the bowl and look for a frequency between 100 and 400 Hz at which the salt jumps.', ch: 'chladni' }
       ]
     }
   },
   home: {
     kicker: 'Try at home',
     title: 'Experiments at home',
-    intro: 'Safe experiments with things you have at home. Where you see 🧑‍🔬, ask an adult to help.',
+    intro: 'Safe experiments with things you have at home. Where you see the “With an adult” sign, ask an adult to help.',
     nav: 'Home experiments',
     need: 'You need',
     adult: 'With an adult',
     all: 'All experiments',
+    more: '{n} more experiments for this chapter',
+    more1: '1 more experiment for this chapter',
     toChapter: 'Go to the chapter',
     filterAll: 'All',
     items: {
+      x_potato: { ch: 'ohm', t: 'Potato battery', need: '2–4 potatoes, galvanised nails, copper coins or copper wire, crocodile-clip leads, an LED or a multimeter', d: 'Push a nail and a copper coin into each potato without letting them touch. Connect the potatoes in series: the copper of one to the nail of the next. One potato gives about 0.5–0.9 V, and three or four together can light a red LED (long leg to the copper). Chemical energy turns into electrical energy. Do not eat the potatoes afterwards.', adult: true },
+      x_spintop: { ch: 'faraday', t: 'Magnetic spinning top', need: 'a 1.5 V (AA) battery, a small round neodymium magnet, a steel screw, a piece of copper wire', d: 'Stick the magnet to the head of the screw and touch the tip of the screw to the battery\'s plus end: the magnet holds it hanging. Touch one end of the wire to the minus end and the other lightly to the edge of the magnet. The screw spins fast like a top: a current in a magnetic field feels a force. Touch only for seconds, the wire gets hot. Keep magnets away from small children.', adult: true },
+      x_electromagnet: { ch: 'bfield', t: 'Nail electromagnet', need: 'an iron nail, 1–2 m of insulated copper wire, a 1.5 V battery, paper clips', d: 'Wind the wire tightly around the nail (at least 30 turns) and touch the ends to the battery. The nail picks up paper clips. More turns make a stronger magnet. Disconnect the battery and the clips fall. Do not keep it connected for more than a few seconds.', adult: true },
+      x_needle: { ch: 'bfield', t: 'Needle compass', need: 'a sewing needle, a magnet, a cork or a piece of paper, a bowl of water', d: 'Stroke the needle 30 times with the magnet, always in the same direction. Lay it on the cork and float it on the water. The needle turns to point north–south. Check with the compass in Sensors.' },
+      x_coincard: { ch: 'newton', t: 'The coin and the card', need: 'a glass, a card, a coin', d: 'Put the card on the glass and the coin on top. Flick the card sideways: the coin drops straight into the glass. It “wants” to stay where it is. That is inertia (Newton\'s first law).' },
+      x_rocket: { ch: 'collisions', t: 'Balloon rocket on a string', need: 'a balloon, a straw, a long string, tape', d: 'Thread the string through the straw and stretch it between two chairs. Tape a blown-up but untied balloon to the straw and let go. The air rushes backwards and the balloon flies forwards: momentum is conserved.' },
+      x_balls: { ch: 'collisions', t: 'The double ball', need: 'a tennis ball and a basketball (or football), a place outside', d: 'Put the tennis ball on top of the big ball and drop them together from waist height. The small one bounces far higher than when dropped alone: the big ball passes on momentum. Do it outside, away from windows.' },
+      x_diver: { ch: 'archimedes', t: 'The Cartesian diver', need: 'a plastic bottle of water with a cap, a pipette or a ketchup sachet', d: 'Fill the pipette with a little water so that it barely floats, drop it into the full bottle and close it. Squeeze the bottle: the diver sinks. Let go: it rises. The pressure squeezes the air in the pipette and its average density grows.' },
+      x_helicopter: { ch: 'galileo', t: 'Paper helicopter', need: 'a sheet of paper, scissors, a paper clip', d: 'Cut a strip, split the top half into two blades and fold them in opposite directions, with a paper clip at the bottom. Drop it from high up: it spins and falls slowly, because the air holds it back. Compare it with a crumpled ball made from the same paper.' },
+      x_cups: { ch: 'waves', t: 'Cup telephone', need: '2 paper or plastic cups, 5–10 m of string', d: 'Make a hole in the bottom of each cup and tie the string. Pull it tight, talk into one cup and listen at the other. Sound travels along the tight string as a wave. If the string is slack or someone holds it, nothing is heard.' },
+      x_glass: { ch: 'chladni', t: 'The singing glass', need: 'a thin-walled wine glass, water', d: 'Wet a finger and slowly circle the rim of the glass. It starts to sing. With more water the note is lower. Measure the frequency in Sensors → Sound. This is resonance.', adult: true },
+      x_pinhole: { ch: 'lens', t: 'Pinhole camera', need: 'a shoebox, aluminium foil, a pin, baking paper, tape', d: 'Cut a hole at the front and cover it with foil with a tiny pinhole. Tape baking paper at the back as a screen. Point the box at a bright window: you see an upside-down image on the screen. Light travels in straight lines.' },
+      x_mirror: { ch: 'prism', t: 'Rainbow with a mirror', need: 'a dish of water, a small mirror, a torch or sunlight, a white sheet', d: 'Put the mirror into the water at a slant and shine sunlight or a torch on it. A rainbow appears on the white sheet: water bends different colours by different amounts.' },
+      x_forks: { ch: 'lever', t: 'The balancing forks', need: '2 forks, a toothpick, a glass', d: 'Interlock the prongs of the forks, push the toothpick between them and rest its end on the rim of the glass. Everything balances, because the centre of mass is right under the point of support.' },
+      x_sheets: { ch: 'magnus', t: 'Sheets that pull together', need: 'two sheets of paper', d: 'Hold the two sheets parallel, 3–4 cm apart, and blow hard between them. Instead of moving apart, they come together! The fast air between them has lower pressure (Bernoulli\'s law).' },
+      x_convection: { ch: 'heat', t: 'Coloured currents', need: 'a clear glass of warm water, an ice cube with food colouring', d: 'Drop the coloured ice cube into the warm water. The cold coloured water sinks in streaks because it is denser, while the warm water rises. This is convection.' },
+      x_pendlong: { ch: 'pendulum', t: 'Two pendulums', need: 'two strings (30 cm and 120 cm), two nuts', d: 'Hang the nuts and release them together. The long pendulum swings twice as slowly: when the length becomes 4 times bigger, the period doubles (T = 2π√(L/g)).' },
       vessels: { t: 'Two bottles and a straw', need: '2 plastic bottles, a bendy straw or tube, modelling clay', d: 'Make holes low down in both bottles (with an adult), join them with the straw and seal with clay. Pour water into one only, the levels even out.', adult: true },
       pressure: { t: 'Three jets', need: 'an empty bottle, a needle or nail', d: 'Make three holes at different heights (with an adult). Fill the bottle over a sink: the lowest jet squirts furthest, the pressure is highest there.', adult: true },
       archimedes: { t: 'The floating egg', need: 'a glass of water, an egg, salt', d: 'Put the egg in the water, it sinks. Stir in a few spoonfuls of salt, the egg floats up, because salty water is denser.' },

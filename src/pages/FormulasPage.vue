@@ -18,7 +18,7 @@
             <div v-for="c in w.chapters" :key="c.id" class="col-12 col-sm-6 col-md-4">
               <router-link :to="{ name: 'chapter', params: { worldId: w.id, chapterId: c.id } }" class="fcard glass column" :style="{ '--wc': w.color }">
                 <span class="ft">{{ $t(`chapters.${c.id}.idea.title`) }} <span class="text-faint">· {{ $t('ui.grade', { n: c.grade }) }}</span></span>
-                <span class="formula fx">{{ $t(`chapters.${c.id}.idea.formula`) }}</span>
+                <MathFormula class="fx" :text="$t(`chapters.${c.id}.idea.formula`)" :chem="w.id === 'chemistry' || undefined" />
               </router-link>
             </div>
           </div>
@@ -29,6 +29,7 @@
 </template>
 
 <script setup>
+import MathFormula from 'components/ui/MathFormula.vue'
 import { PLAYABLE_WORLDS } from 'src/data/worlds'
 import { useProfile } from 'stores/profile'
 const profile = useProfile()
