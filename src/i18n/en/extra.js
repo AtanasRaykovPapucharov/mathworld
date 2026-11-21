@@ -1,7 +1,7 @@
 // Extra chapters (inspired by PhET) + settings and sound. The characters { } @ $ | are special in vue-i18n.
 export default {
   nav: { home: 'Home', menu: 'Menu', worlds: 'Worlds', formulas: 'Formulas' },
-  search: { title: 'Search', placeholder: 'Search a topic, formula or idea… (e.g. pythagoras, pH, fractions)', tip: 'Searches all worlds and chapters. Shortcut: Ctrl+K or /', count: 'Found: {n}', none: 'No topics found.' },
+  search: { title: 'Search', placeholder: 'Search everywhere… (e.g. potato, pythagoras, Curie, gold)', tip: 'Searches chapters, home experiments, sensors, games, scientists, Nobel laureates, elements, films and pages. Shortcut: Ctrl+K or /', count: 'Found: {n}', none: 'Nothing found.', more: '{n} more…', kind: { page: 'Pages', chapter: 'Chapters', home: 'Home experiments', sensor: 'Sensors', game: 'Games', scientist: 'Scientists', nobel: 'Nobel laureates', element: 'Elements', film: 'Films', series: 'More from the series' } },
   settings: {
     title: 'Settings',
     mute: 'Sound on/off',

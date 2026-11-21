@@ -91,8 +91,9 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { LAUREATES, MOTIVATION, keyOf } from 'src/data/nobel'
 import { SCIENTISTS } from 'src/data/scientists'
 import { usePlay } from 'stores/play'
@@ -105,7 +106,9 @@ import { sfx } from 'src/composables/sound'
 const { t, locale } = useI18n()
 const play = usePlay()
 const FILTERS = ['all', 'p', 'c', 'women', 'gallery']
-const filter = ref('all'); const q = ref(''); const newest = ref(true)
+const route = useRoute()
+const filter = ref('all'); const q = ref(String(route.query.q || '')); const newest = ref(true)
+watch(() => route.query.q, v => { if (v) q.value = String(v) })
 const cur = ref(null); const dialog = ref(false)
 
 const sciOf = id => SCIENTISTS.find(s => s.id === id)

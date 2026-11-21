@@ -184,7 +184,7 @@
     </q-drawer>
 
     <!-- десен панел, огледален на левия: „Личен“ и „Други от поредицата“ -->
-    <q-drawer v-model="drawerR" side="right" show-if-above :width="248" :breakpoint="1024" class="side-nav side-nav-r">
+    <q-drawer v-model="drawerR" side="right" :width="248" :breakpoint="1024" class="side-nav side-nav-r">
       <nav class="column no-wrap full-height q-py-md">
         <template v-for="(sec, si) in SECTIONS_R" :key="sec">
           <div class="nav-sec text-overline text-faint q-px-lg" :class="{ 'q-mt-sm': si }">{{ $t('ux.sections.' + sec) }}</div>
@@ -301,11 +301,11 @@ const links = [
   { sec: 'collections', name: 'nobel', icon: 'military_tech', label: 'nobel.nav' },
   { sec: 'collections', name: 'map', icon: 'travel_explore', label: 'map.nav' },
   { sec: 'collections', name: 'films', icon: 'movie', label: 'films.nav' },
-  { sec: 'me', name: 'shop', icon: 'storefront', label: 'nav.shop' },
   { sec: 'me', name: 'formulas', icon: 'menu_book', label: 'nav.formulas', owned: 'formulas' },
   { sec: 'me', name: 'profile', icon: 'person', label: 'nav.profile' },
   { sec: 'me', name: 'report', icon: 'summarize', label: 'rep.nav' },
-  { sec: 'me', name: 'teachers', icon: 'cast_for_education', label: 'teach.nav' }
+  { sec: 'me', name: 'teachers', icon: 'cast_for_education', label: 'teach.nav' },
+  { sec: 'me', name: 'shop', icon: 'storefront', label: 'nav.shop' }
 ]
 // долна лента на телефон: най-честите места
 const TABS = [

@@ -33,7 +33,8 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { PERIODIC } from 'src/data/periodic'
 import { usePlay, rarityOf, RARITY_COLOR } from 'stores/play'
 import ElementCard from 'components/play/ElementCard.vue'
@@ -44,7 +45,9 @@ import { usePurchase } from 'src/composables/purchase'
 const play = usePlay()
 const profile = useProfile()
 const { buyElement, elementPrice } = usePurchase()
-const sel = ref(0)
+const route = useRoute()
+const sel = ref(+route.query.z || 0)
+watch(() => route.query.z, v => { if (+v) sel.value = +v })
 const open = computed({ get: () => sel.value > 0, set: v => { if (!v) sel.value = 0 } })
 const ownedList = computed(() => PERIODIC.filter(e => play.cards[e.Z]).map(e => e.Z))
 const totalBy = r => PERIODIC.filter(e => rarityOf(e) === r).length

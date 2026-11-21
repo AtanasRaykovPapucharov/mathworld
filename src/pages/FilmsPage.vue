@@ -61,8 +61,9 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { FILMS, AL_KHALILI, links } from 'src/data/films'
 import { SCIENTISTS } from 'src/data/scientists'
 import { ALL_CHAPTERS } from 'src/data/worlds'
@@ -74,7 +75,9 @@ const play = usePlay()
 const FILTERS = ['all', 'khalili', 'math', 'phys', 'chem', 'astro', 'film']
 const COLORS = { math: '#f5c451', phys: '#62b6ff', chem: '#ffb86b', astro: '#9d8cff' }
 const ICON = { math: 'functions', phys: 'bolt', chem: 'science', astro: 'auto_awesome' }
-const filter = ref('all'); const q = ref('')
+const route = useRoute()
+const filter = ref('all'); const q = ref(String(route.query.q || ''))
+watch(() => route.query.q, v => { if (v) q.value = String(v) })
 
 const sciOf = id => SCIENTISTS.find(s => s.id === id)
 const BY_CH = Object.fromEntries(ALL_CHAPTERS.map(c => [c.id, c]))
