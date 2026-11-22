@@ -161,7 +161,7 @@ export default {
       add: 'Add:', part: { plank: 'Plank', bouncer: 'Spring', fan: 'Fan', conveyor: 'Conveyor', domino: 'Domino', ball2: 'Ball', weight: 'Weight', bucket: 'Bucket' },
       share: 'Share', load: 'Open a code', copied: 'Link to your machine copied, send it to a friend!', badCode: 'This code is not from the Workshop.',
       del: 'Remove', clear: 'Clear all', start: 'Start', edit: 'Edit', rotL: 'Rotate left', rotR: 'Rotate right', showHint: 'Hint',
-      how: 'Drag the part and rotate it with the buttons or the mouse wheel.',
+      how: 'Grab a part with your finger or mouse and drag it. Rotate it by the green ↻ handle, with two fingers, with a double tap (+15°), with the buttons or the wheel. Keys: arrows, Q and E, Delete.',
       what: { plank: 'guides', bouncer: 'bounces', fan: 'blows along the arrow', conveyor: 'carries along the chevrons' }
     }
   },

@@ -14,7 +14,7 @@
       <q-icon :name="lv === FREE ? 'construction' : 'flag'" class="q-mr-xs" />{{ lv === FREE ? $t('sims.inventor.freeGoal') : $t(`sims.inventor.goal.${level().name}`) }}
     </div>
     <div class="canvas-wrap">
-      <canvas ref="cv" class="cv" :class="{ edit: state === 'edit' }" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @wheel.prevent="wheel" />
+      <canvas ref="cv" class="cv" tabindex="0" :aria-label="$t('sims.inventor.how')" :style="{ cursor: ed.cursor() }" v-bind="ed.events" @wheel.prevent="wheel" />
     </div>
     <template #controls>
       <div v-if="lv === FREE && state === 'edit'" class="row items-center q-gutter-sm q-mb-md palette">
@@ -51,6 +51,7 @@ import { LEVELS } from 'src/data/inventorLevels'
 import { buildWorld, step, goalReached, overlapping, STYLE, W, H, TOOL_SIZE } from 'src/data/inventorWorld'
 import { sfx } from 'src/composables/sound'
 import { useReport } from 'src/composables/report'
+import { usePieceEditor } from 'src/composables/pieceEditor'
 
 // „Работилницата на изобретателя“: четири нива с нови части (домино, вентилатор, конвейер, люлка)
 // и свободен режим, в който сам строиш машина от всички части.
@@ -61,7 +62,7 @@ const ICON = { plank: 'horizontal_rule', bouncer: 'waves', fan: 'air', conveyor:
 const cv = ref(null)
 const lv = ref(0); const state = ref('edit'); const sel = ref(null); const bad = ref([]); const showHint = ref(false)
 const won = ref({}); const freeRuns = ref(0); const freeKinds = ref(0); const freeWins = ref(0)
-let items = []; let world = null; let raf = 0; let dragOff = null; let runSteps = 0; let still = 0; let ctx = null; let uid = 1; let beltPhase = 0
+let items = []; let world = null; let raf = 0; let runSteps = 0; let still = 0; let ctx = null; let uid = 1; let beltPhase = 0
 const freeItems = [] // свободният режим помни своята машина, докато сменяш нивата
 
 const level = () => LEVELS[lv.value] || { name: 'free' }
@@ -128,28 +129,26 @@ function askCode () {
 }
 
 // ── редактор ──
-function pt (e) { const r = cv.value.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H } }
-function hit (p) {
-  const bodies = [...world.all, ...(world.sensor ? [world.sensor] : [])].filter(b => b.plugin.uid && items.some(t => t.uid === b.plugin.uid))
-  const b = bodies.reverse().find(b => Matter.Vertices.contains(b.vertices, p) || (b.circleRadius && Math.hypot(b.position.x - p.x, b.position.y - p.y) < b.circleRadius + 6))
-  return b ? b.plugin.uid : null
-}
-function down (e) {
-  if (state.value !== 'edit') return
-  const p = pt(e); sel.value = hit(p)
-  const t = selItem()
-  if (t) { dragOff = { x: p.x - t.x, y: p.y - t.y }; cv.value.setPointerCapture(e.pointerId) }
-}
-function move (e) {
-  const t = selItem(); if (!dragOff || !t) return
-  const p = pt(e)
-  t.x = Math.max(20, Math.min(W - 20, Math.round((p.x - dragOff.x) / 10) * 10))
-  t.y = Math.max(20, Math.min(H - 20, Math.round((p.y - dragOff.y) / 10) * 10))
-  rebuild()
-}
-function up () { dragOff = null }
-function rotate (dir) { const t = selItem(); if (!t || t.kind === 'ball2' || t.kind === 'weight' || t.kind === 'bucket') return; t.deg = ((t.deg || 0) + dir * 15) % 360; t.a = (t.deg * Math.PI) / 180; rebuild() }
+const NOROT = ['ball2', 'weight', 'bucket']
+function rotate (dir) { ed.rotate(dir) }
 function wheel (e) { if (state.value === 'edit' && sel.value !== null) rotate(e.deltaY > 0 ? 1 : -1) }
+const ed = usePieceEditor(cv, {
+  W, H, none: null, rotSnap: 15, selected: sel,
+  editing: () => state.value === 'edit',
+  pieces: () => {
+    if (!world) return []
+    const bodies = [...world.all, ...(world.sensor ? [world.sensor] : [])]
+    const out = []
+    for (const t of items) {
+      const bs = bodies.filter(x => x.plugin?.uid === t.uid)
+      if (bs.length) out.push({ id: t.uid, body: bs[0], bodies: bs, rotatable: !NOROT.includes(t.kind) })
+    }
+    return out
+  },
+  item: id => items.find(t => t.uid === id),
+  changed: () => { rebuild(); const [L, tl] = buildArgs(); bad.value = overlapping(L, tl).map(i => tl[i].uid) },
+  remove: () => delPart()
+})
 // приблизителен „радиус“ на частта, за да слагаме новите части на свободно място
 const RAD = { plank: 100, conveyor: 100, bouncer: 55, fan: 33, domino: 30, ball2: 14, weight: 20, bucket: 60 }
 function freeSpot (kind) {
@@ -243,6 +242,7 @@ function draw () {
       poly(b.vertices); c.stroke()
     }
   }
+  ed.drawOverlay(c)
 }
 function loop () {
   beltPhase += state.value === 'run' ? 1.2 : 0
@@ -275,7 +275,7 @@ useReport('InventorSim', () => ({ won: Object.keys(won.value).length, domino: !!
 <style scoped>
 .canvas-wrap { position: relative; padding: 8px 12px 0; }
 .cv { width: 100%; aspect-ratio: 8 / 5; display: block; border-radius: 12px; background: #0f1230; touch-action: none; }
-.cv.edit { cursor: grab; }
+.cv:focus-visible { outline: 2px solid var(--q-primary); outline-offset: -2px; }
 .goal-line { font-size: .95rem; }
 .legend { font-size: .82rem; }
 .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }

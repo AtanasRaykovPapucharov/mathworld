@@ -351,6 +351,7 @@ function confirmReset () {
 </script>
 
 <style scoped>
+@media (max-width: 599px) { .topbar > .q-toolbar { padding-left: 8px !important; } }
 .topbar { background: rgba(11, 13, 34, .72); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .brand { color: var(--gold-hi); text-decoration: none; font-size: 1.2rem; }
 .crystals { text-decoration: none; color: inherit; padding: 4px 12px; border-radius: 999px; background: rgba(245,196,81,.08); border: 1px solid rgba(245,196,81,.2); }
