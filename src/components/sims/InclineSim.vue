@@ -21,7 +21,7 @@
       <g transform="translate(440 196)">
         <rect x="0" y="0" width="240" height="160" rx="10" fill="#0b0d22" fill-opacity=".6" />
         <line x1="30" y1="135" x2="230" y2="135" stroke="#6f73b8" /><line x1="30" y1="12" x2="30" y2="135" stroke="#6f73b8" />
-        <text x="226" y="152" text-anchor="end" class="lbl tiny">t, s</text><text x="6" y="14" class="lbl tiny">v</text>
+        <text x="226" y="152" text-anchor="end" class="lbl tiny">t, s</text><text x="6" y="14" class="lbl tiny">v, m/s</text>
         <polyline v-for="(tr, i) in traces" :key="i" :points="tr.pts" fill="none" :stroke="tr.color" stroke-width="2" :stroke-opacity="i === traces.length - 1 ? 1 : 0.45" />
         <text x="130" y="28" text-anchor="middle" class="lbl small" style="fill:#ffe7a3">a = Δv / Δt</text>
       </g>

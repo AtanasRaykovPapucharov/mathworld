@@ -24,7 +24,7 @@
     </svg>
     <template #controls>
       <div class="row justify-center q-gutter-md q-mb-md">
-        <div class="readout formula" style="font-size:1.15rem">F = k · x = {{ k }} · {{ nf(x) }} = {{ nf(k * x) }} N</div>
+        <div class="readout formula" style="font-size:1.15rem">F = k · x = {{ k }} N/m · {{ nf3(x) }} m = {{ nf(k * x) }} N</div>
         <div class="readout formula" style="font-size:1.05rem">T = 2π√(m/k) = {{ nf(2 * Math.PI * Math.sqrt(m / k)) }} s</div>
       </div>
       <div class="sim-controls">
@@ -43,6 +43,7 @@ import SimFrame from 'components/ui/SimFrame.vue'
 import { useSvgDrag, clamp } from 'src/composables/svg'
 
 const { locale } = useI18n()
+const nf3 = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 3 }).format(v)
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(v)
 const svg = ref(null); const drag = useSvgDrag(svg)
 const TOP = 28; const L0 = 110; const PX = 200; const FMAX = 84

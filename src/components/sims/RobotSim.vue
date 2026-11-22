@@ -24,12 +24,12 @@
     <template #controls>
       <div class="row justify-center q-gutter-md q-mb-md">
         <div class="readout">ω = K<sub>p</sub>·e + K<sub>d</sub>·Δe/Δt</div>
-        <div class="readout">{{ $t('sims.robot.mean') }}: <b>{{ meanErr.toFixed(1) }} px</b></div>
+        <div class="readout">{{ $t('sims.robot.mean') }}: <b>{{ fx(meanErr, 1) }} px</b></div>
       </div>
       <div class="sim-controls">
-        <div class="ctl"><div class="ctl-label">K<sub>p</sub> <b>{{ kp.toFixed(2) }}</b></div><q-slider v-model="kp" :min="0" :max="1" :step="0.05" color="amber" /></div>
-        <div class="ctl"><div class="ctl-label">K<sub>d</sub> <b>{{ kd.toFixed(3) }}</b></div><q-slider v-model="kd" :min="0" :max="0.05" :step="0.005" color="teal" /></div>
-        <div class="ctl"><div class="ctl-label">{{ $t('sims.robot.speed') }} <b>{{ speed }}</b></div><q-slider v-model="speed" :min="80" :max="260" :step="10" color="primary" /></div>
+        <div class="ctl"><div class="ctl-label">K<sub>p</sub> <b>{{ fx(kp, 2) }}</b></div><q-slider v-model="kp" :min="0" :max="1" :step="0.05" color="amber" /></div>
+        <div class="ctl"><div class="ctl-label">K<sub>d</sub> <b>{{ fx(kd, 3) }}</b></div><q-slider v-model="kd" :min="0" :max="0.05" :step="0.005" color="teal" /></div>
+        <div class="ctl"><div class="ctl-label">{{ $t('sims.robot.speed') }} <b>{{ speed }} px/s</b></div><q-slider v-model="speed" :min="80" :max="260" :step="10" color="primary" /></div>
         <q-btn unelevated rounded no-caps color="primary" text-color="dark" :icon="running ? 'pause' : 'play_arrow'" :label="running ? $t('sims.robot.pause') : $t('sims.robot.go')" @click="running = !running" />
       </div>
     </template>
@@ -37,11 +37,13 @@
 </template>
 
 <script setup>
+import { useNum } from 'src/composables/num'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { sfx } from 'src/composables/sound'
 import { useReport } from 'src/composables/report'
+const { fx } = useNum()
 
 // Робот, който следва линия: датчикът отпред мери колко е встрани от линията (грешката e).
 // Регулаторът завива с ω = Kp·e + Kd·Δe/Δt (най-много 4 rad/s). Малко Kp, роботът изостава на завоите;

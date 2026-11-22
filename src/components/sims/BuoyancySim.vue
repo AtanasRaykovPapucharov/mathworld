@@ -9,10 +9,11 @@
       <!-- тяло -->
       <g :transform="`translate(${BX}, ${y})`">
         <rect x="-40" y="0" width="80" height="80" rx="4" :fill="mat.color" stroke="#141731" stroke-width="2" />
-        <text x="0" y="46" text-anchor="middle" class="mat">{{ nf(mat.rho) }}</text>
+        <text x="0" y="40" text-anchor="middle" class="mat">{{ nf(mat.rho) }}</text>
+        <text x="0" y="60" text-anchor="middle" class="mat-u">g/cm³</text>
       </g>
       <!-- сили -->
-      <g v-if="started">
+      <g v-if="started && vec">
         <line :x1="BX - 14" :x2="BX - 14" :y1="y + 80" :y2="y + 80 + Math.min(Fw, 20) * 6" stroke="#ff6b81" stroke-width="5" marker-end="url(#ar-r)" />
         <line v-if="Fa > 0.05" :x1="BX + 14" :x2="BX + 14" :y1="y" :y2="y - Fa * 6" stroke="#62b6ff" stroke-width="5" marker-end="url(#ar-b)" />
         <text :x="BX - 24" :y="y + 92 + Math.min(Fw, 20) * 6" text-anchor="end" class="force" style="fill:#ff8fa0">mg = {{ nf(Fw) }} N</text>
@@ -35,15 +36,19 @@
           <q-btn-toggle v-model="li" class="wrap-xs" dense rounded unelevated no-caps toggle-color="info" toggle-text-color="dark" color="dark" text-color="grey-4" :options="LIQ.map((m, i) => ({ label: $t('sims.buoyancy.l.' + m.id), value: i }))" @update:model-value="reset(true)" /></div>
         <q-btn unelevated rounded color="primary" text-color="dark" no-caps icon="south" :label="$t('sims.buoyancy.drop')" @click="drop" />
       </div>
+      <div class="row justify-center q-mt-sm"><VectorToggle forces /></div>
     </template>
   </SimFrame>
 </template>
 
 <script setup>
+import VectorToggle from 'components/ui/VectorToggle.vue'
+import { useVectors } from 'src/composables/vectors'
 import { useReport } from 'src/composables/report'
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
+const vec = useVectors()
 
 const { locale } = useI18n()
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(v)
@@ -80,6 +85,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
 </script>
 
 <style scoped>
+.mat-u { font-size: 12px; font-weight: 700; fill: #141731; opacity: .75; }
 .ax { font-size: 12px; fill: #a9a6d6; }
 .mat { font-size: 15px; font-weight: 800; fill: #141731; }
 .force { font-size: 13px; font-weight: 800; }

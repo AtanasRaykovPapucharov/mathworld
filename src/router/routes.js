@@ -17,6 +17,7 @@ const routes = [
       { path: 'path', name: 'path', component: () => import('pages/PathPage.vue') },
       { path: 'profile', name: 'profile', component: () => import('pages/ProfilePage.vue') },
       { path: 'shop', name: 'shop', component: () => import('pages/ShopPage.vue') },
+      { path: 'units', name: 'units', component: () => import('pages/UnitsPage.vue') },
       { path: 'formulas', name: 'formulas', component: () => import('pages/FormulasPage.vue') },
       { path: 'lab', name: 'lab', component: () => import('pages/LabPage.vue') },
       { path: 'sensors', name: 'sensors', component: () => import('pages/SensorsPage.vue') },

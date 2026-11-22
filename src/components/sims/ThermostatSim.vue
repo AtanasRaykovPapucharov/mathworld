@@ -14,12 +14,12 @@
         <rect v-for="k in 5" :key="k" :x="6 + (k - 1) * 15" y="6" width="10" height="32" rx="3" :fill="`rgba(255,${120 - power * 60},60,${0.25 + power * 0.75})`" />
         <text x="40" y="-8" text-anchor="middle" class="lbl tiny">{{ $t('sims.thermo.heater') }} {{ Math.round(power * 100) }}%</text>
       </g>
-      <text x="120" y="110" text-anchor="middle" class="temp">{{ T.toFixed(1).replace('.', sep) }}°</text>
+      <text x="82" y="112" text-anchor="middle" class="temp">{{ T.toFixed(1).replace('.', sep) }} °C</text>
       <!-- диаграма на обратната връзка -->
       <g transform="translate(20 268)" class="lbl tiny">
-        <text x="0" y="12">🎯 {{ target }}°</text><text x="44" y="12">→ ⊖ →</text><text x="96" y="12">{{ $t('sims.thermo.brain') }}</text>
-        <text x="96" y="30">→ 🔥 → 🏠 → 🌡️</text>
-        <path v-if="mode !== 'open'" d="M196 26 C 230 50, 30 60, 50 18" fill="none" stroke="#7fe0a8" stroke-dasharray="4 4" />
+        <text x="0" y="12">🎯 {{ target }} °C</text><text x="64" y="12">→ ⊖ →</text><text x="116" y="12">{{ $t('sims.thermo.brain') }}</text>
+        <text x="116" y="30">→ 🔥 → 🏠 → 🌡️</text>
+        <path v-if="mode !== 'open'" d="M216 26 C 250 50, 30 60, 50 18" fill="none" stroke="#7fe0a8" stroke-dasharray="4 4" />
         <text v-if="mode !== 'open'" x="110" y="58" style="fill:#7fe0a8">{{ $t('sims.thermo.loop') }}</text>
       </g>
       <!-- графика T(t) -->
@@ -30,7 +30,7 @@
         <text v-for="v in [10, 15, 20, 25, 30]" :key="v" x="24" :y="gy(v) + 4" text-anchor="end" class="lbl tiny">{{ v }}</text>
         <polyline :points="tLine" fill="none" stroke="#ff9f5a" stroke-width="2" />
         <polyline :points="pLine" fill="none" stroke="#ff6b81" stroke-opacity=".5" stroke-width="1.5" />
-        <text x="420" y="18" text-anchor="end" class="lbl tiny">T(t) · <tspan style="fill:#ff6b81">{{ $t('sims.thermo.heater') }}</tspan></text>
+        <text x="420" y="18" text-anchor="end" class="lbl tiny">T(t), °C · <tspan style="fill:#ff6b81">{{ $t('sims.thermo.heater') }}</tspan></text>
       </g>
     </svg>
     <template #controls>
@@ -94,6 +94,6 @@ useReport('ThermostatSim', () => ({ ...seen.value }))
 </script>
 
 <style scoped>
-.temp { font-size: 40px; font-weight: 800; fill: #fff; }
+.temp { font-size: 30px; font-weight: 800; fill: #fff; }
 .tiny { font-size: 11px; }
 </style>

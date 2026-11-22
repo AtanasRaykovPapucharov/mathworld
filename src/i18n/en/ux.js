@@ -1,5 +1,6 @@
 // Comfort: accessibility, navigation, loading. The characters { } @ $ | are special.
 export default {
+  vectors: { forces: 'Show forces', all: 'Show vectors', tip: 'Hides or shows the arrows in all simulations.' },
   language: 'Language',
   view: 'Display',
   bigText: 'Larger text',

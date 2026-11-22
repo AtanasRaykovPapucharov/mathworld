@@ -259,6 +259,7 @@ import DailyMissions from 'components/play/DailyMissions.vue'
 import VoiceSettings from 'components/ui/VoiceSettings.vue'
 import { stopSpeaking } from 'src/composables/speech'
 import { usePlay } from 'stores/play'
+import { useUnits } from 'stores/units'
 import { PLAYABLE_WORLDS, ALL_CHAPTERS } from 'src/data/worlds'
 
 const { locale, t } = useI18n()
@@ -302,6 +303,7 @@ const links = [
   { sec: 'journey', name: 'atlas', icon: 'map', label: 'nav.atlas' },
   { sec: 'journey', name: 'path', icon: 'route', label: 'nav.path' },
   { sec: 'journey', name: 'finale', icon: 'auto_awesome', label: 'fin.nav' },
+  { sec: 'games', name: 'units', icon: 'straighten', label: 'un.nav' },
   { sec: 'games', name: 'lab', icon: 'science', label: 'nav.lab' },
   { sec: 'games', name: 'notebook', icon: 'edit_note', label: 'nb.nav', lock: ['page', 'notebook'] },
   { sec: 'games', name: 'sensors', icon: 'sensors', label: 'sens.nav' },
@@ -321,7 +323,7 @@ const links = [
 const TABS = [
   { name: 'atlas', icon: 'map', label: 'ux.short.atlas', match: ['atlas', 'world', 'chapter', 'boss', 'finale'] },
   { name: 'path', icon: 'route', label: 'ux.short.path', match: ['path'] },
-  { name: 'lab', icon: 'science', label: 'ux.short.lab', match: ['lab', 'sensors', 'experiments', 'notebook'] },
+  { name: 'lab', icon: 'science', label: 'ux.short.lab', match: ['lab', 'sensors', 'experiments', 'notebook', 'units'] },
   { name: 'arcade', icon: 'sports_esports', label: 'ux.short.arcade', match: ['arcade', 'quick', 'album', 'scientists', 'nobel', 'films'] },
   { name: 'profile', icon: 'person', label: 'ux.short.profile', match: ['profile', 'shop', 'formulas', 'report', 'teachers'] }
 ]
@@ -344,7 +346,7 @@ onMounted(() => initSound(settings))
 
 function confirmReset () {
   $q.dialog({ title: t('nav.reset'), message: t('nav.resetConfirm'), cancel: { flat: true, label: t('ui.cancel') }, ok: { color: 'negative', label: t('ui.yes') }, dark: true })
-    .onOk(() => { progress.reset(); profile.reset(); play.reset(); router.push({ name: 'cover' }) })
+    .onOk(() => { progress.reset(); profile.reset(); play.reset(); useUnits().reset(); router.push({ name: 'cover' }) })
 }
 </script>
 

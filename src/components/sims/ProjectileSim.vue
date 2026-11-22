@@ -17,8 +17,8 @@
       </g>
       <g v-if="ball">
         <circle :cx="X(ball.x)" :cy="Y(ball.y)" r="8" fill="#ffe7a3" />
-        <line :x1="X(ball.x)" :y1="Y(ball.y)" :x2="X(ball.x) + ball.vx * 3" :y2="Y(ball.y)" stroke="#3dd6c6" stroke-width="3" />
-        <line :x1="X(ball.x)" :y1="Y(ball.y)" :x2="X(ball.x)" :y2="Y(ball.y) - ball.vy * 3" stroke="#f5c451" stroke-width="3" />
+        <line v-if="vec" :x1="X(ball.x)" :y1="Y(ball.y)" :x2="X(ball.x) + ball.vx * 3" :y2="Y(ball.y)" stroke="#3dd6c6" stroke-width="3" />
+        <line v-if="vec" :x1="X(ball.x)" :y1="Y(ball.y)" :x2="X(ball.x)" :y2="Y(ball.y) - ball.vy * 3" stroke="#f5c451" stroke-width="3" />
       </g>
       <text v-if="hit" x="390" y="60" text-anchor="middle" class="hit pop-in">{{ $t('sims.projectile.hit') }}</text>
     </svg>
@@ -34,15 +34,19 @@
         <q-btn unelevated rounded color="negative" no-caps icon="rocket_launch" :label="$t('sims.projectile.fire')" :disable="flying" @click="fire" />
         <q-btn flat rounded color="grey-5" no-caps icon="flag" :label="$t('sims.projectile.newTarget')" :disable="flying" @click="newTarget" />
       </div>
+      <div class="row justify-center q-mt-sm"><VectorToggle /></div>
     </template>
   </SimFrame>
 </template>
 
 <script setup>
+import VectorToggle from 'components/ui/VectorToggle.vue'
+import { useVectors } from 'src/composables/vectors'
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { sfx } from 'src/composables/sound'
+const vec = useVectors()
 
 const { locale } = useI18n()
 const nf = val => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 1 }).format(val)

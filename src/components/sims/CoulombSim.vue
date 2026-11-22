@@ -7,7 +7,7 @@
       </g>
       <line x1="40" x2="720" y1="180" y2="180" stroke="#a9a6d6" stroke-opacity=".3" />
       <g v-for="(c, i) in charges" :key="i">
-        <line :x1="c.x" y1="180" :x2="c.x + c.fx" y2="180" :stroke="attract ? '#5be39b' : '#ff8fa0'" stroke-width="6" marker-end="url(#cou-ar)" v-if="Math.abs(c.fx) > 3" />
+        <line :x1="c.x" y1="180" :x2="c.x + c.fx" y2="180" :stroke="attract ? '#5be39b' : '#ff8fa0'" stroke-width="6" marker-end="url(#cou-ar)" v-if="vec && Math.abs(c.fx) > 3" />
         <g class="handle" @pointerdown="drag.begin($event, p => move(i, p))">
           <circle class="halo" :cx="c.x" cy="180" r="34" :fill="c.q >= 0 ? '#ff6b81' : '#62b6ff'" />
           <circle :cx="c.x" cy="180" :r="14 + Math.abs(c.q) * 3" :fill="c.q > 0 ? '#ff6b81' : c.q < 0 ? '#62b6ff' : '#6f6ca3'" stroke="#fff" stroke-width="2" />
@@ -28,15 +28,19 @@
         <div class="ctl"><div class="ctl-label">q₂ <b>{{ q2 }} μC</b></div><q-slider v-model="q2" :min="-5" :max="5" markers color="info" /></div>
         <q-toggle v-model="field" color="primary" :label="$t('sims.coulomb.field')" />
       </div>
+      <div class="row justify-center q-mt-sm"><VectorToggle forces /></div>
     </template>
   </SimFrame>
 </template>
 
 <script setup>
+import VectorToggle from 'components/ui/VectorToggle.vue'
+import { useVectors } from 'src/composables/vectors'
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { useSvgDrag, clamp } from 'src/composables/svg'
+const vec = useVectors()
 
 const { locale } = useI18n()
 const nf = val => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(val)

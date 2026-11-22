@@ -8,8 +8,8 @@
         <rect v-for="i in m" :key="i" :x="-44 + ((i - 1) % 5) * 18" :y="78 - Math.floor((i - 1) / 5) * 16" width="15" height="15" rx="3" fill="#ffe7a3" stroke="#141731" />
         <circle cx="-28" cy="150" r="10" fill="#141731" stroke="#a9a6d6" stroke-width="3" />
         <circle cx="28" cy="150" r="10" fill="#141731" stroke="#a9a6d6" stroke-width="3" />
-        <line v-if="F > 0" x1="52" y1="121" :x2="52 + F * 5" y2="121" stroke="#ff6b81" stroke-width="6" marker-end="url(#nw-ar)" />
-        <text v-if="F > 0" :x="58 + F * 5" y="112" class="lbl" style="fill:#ff8fa0">F = {{ F }} N</text>
+        <line v-if="vec && F > 0" x1="52" y1="121" :x2="52 + F * 5" y2="121" stroke="#ff6b81" stroke-width="6" marker-end="url(#nw-ar)" />
+        <text v-if="vec && F > 0" :x="58 + F * 5" y="112" class="lbl" style="fill:#ff8fa0">F = {{ F }} N</text>
       </g>
       <defs><marker id="nw-ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b81" /></marker></defs>
       <!-- графика v(t) -->
@@ -32,14 +32,18 @@
         <q-toggle v-model="fric" color="warning" :label="$t('sims.newton.friction')" :disable="running" />
         <q-btn unelevated rounded color="primary" text-color="dark" no-caps icon="play_arrow" :label="$t('sims.newton.go')" :disable="running" @click="go" />
       </div>
+      <div class="row justify-center q-mt-sm"><VectorToggle forces /></div>
     </template>
   </SimFrame>
 </template>
 
 <script setup>
+import VectorToggle from 'components/ui/VectorToggle.vue'
+import { useVectors } from 'src/composables/vectors'
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
+const vec = useVectors()
 
 const { locale } = useI18n()
 const nf = val => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(val)

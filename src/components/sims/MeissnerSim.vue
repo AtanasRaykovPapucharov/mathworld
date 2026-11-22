@@ -43,16 +43,16 @@
     </svg>
     <template #controls>
       <div class="row justify-center q-gutter-md q-mb-md">
-        <div class="readout">T = <b>{{ T.toFixed(T < 20 ? 1 : 0) }} K ≈ {{ Math.round(T - 273.15) }} °C</b></div>
-        <div class="readout">{{ $t('sims.meissner.resistanceShort') }}: <b>{{ sc ? '0 Ω' : (r(T) * 10).toFixed(1) + ' mΩ' }}</b></div>
-        <div class="readout">{{ $t('sims.meissner.height') }}: <b>{{ (gapPx / 10).toFixed(1) }} mm</b></div>
+        <div class="readout">T = <b>{{ fx(T, T < 20 ? 1 : 0) }} K ≈ {{ Math.round(T - 273.15) }} °C</b></div>
+        <div class="readout">{{ $t('sims.meissner.resistanceShort') }}: <b>{{ sc ? '0 Ω' : fx(r(T) * 10, 1) + ' mΩ' }}</b></div>
+        <div class="readout">{{ $t('sims.meissner.height') }}: <b>{{ fx(gapPx / 10, 1) }} mm</b></div>
       </div>
       <div class="sim-controls">
         <div class="ctl"><div class="ctl-label">{{ $t('sims.meissner.material') }}</div>
           <q-btn-toggle v-model="mat" dense rounded unelevated no-caps toggle-color="primary" toggle-text-color="dark" color="grey-10" text-color="grey-4"
             :options="Object.keys(MATS).map(k => ({ label: MATS[k].f, value: k }))" />
         </div>
-        <div class="ctl"><div class="ctl-label">{{ $t('sims.meissner.temp') }} <b>{{ T.toFixed(T < 20 ? 1 : 0) }} K</b></div><q-slider v-model="u" :min="0" :max="100" :step="0.5" color="light-blue-3" /></div>
+        <div class="ctl"><div class="ctl-label">{{ $t('sims.meissner.temp') }} <b>{{ fx(T, T < 20 ? 1 : 0) }} K</b></div><q-slider v-model="u" :min="0" :max="100" :step="0.5" color="light-blue-3" /></div>
         <div class="row q-gutter-sm">
           <q-btn rounded outline no-caps size="sm" color="orange-3" icon="wb_sunny" :label="$t('sims.meissner.room')" @click="setT(293)" />
           <q-btn rounded outline no-caps size="sm" color="light-blue-3" icon="water_drop" :label="$t('sims.meissner.n2')" @click="setT(77)" />
@@ -64,10 +64,12 @@
 </template>
 
 <script setup>
+import { useNum } from 'src/composables/num'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { sfx } from 'src/composables/sound'
 import { useReport } from 'src/composables/report'
+const { fx } = useNum()
 
 // Ефект на Майснер: под критичната температура свръхпроводникът изтласква магнитното поле от себе си.
 // Полето отгоре се изчислява като поле на магнита + „огледален“ магнит с обратна посока под повърхността

@@ -26,7 +26,7 @@
         <path :d="outline(i)" fill="none" stroke="#c9cbe6" stroke-width="3" stroke-linejoin="round" />
         <rect :x="XS[i] - 22" :y="TOP - 44" width="44" height="26" rx="13" class="pour" role="button" tabindex="0" :aria-label="$t('sims.vessels.pour')" @click="pour(i)" @keydown.enter="pour(i)" />
         <text :x="XS[i]" :y="TOP - 26" text-anchor="middle" class="lbl" style="fill:#141731; pointer-events:none">+💧</text>
-        <text :x="XS[i]" :y="BASE + 70" text-anchor="middle" class="lbl small">{{ (h[i] / 10).toFixed(1) }} cm</text>
+        <text :x="XS[i]" :y="BASE + 70" text-anchor="middle" class="lbl small">{{ fx(h[i] / 10, 1) }} cm</text>
         <line v-if="pouring[i] > 0" :x1="XS[i]" :y1="TOP - 16" :x2="XS[i]" :y2="BASE - h[i]" stroke="#7cc8ff" stroke-width="4" stroke-dasharray="6 4" class="stream" />
       </g>
       <!-- общото ниво -->
@@ -47,12 +47,12 @@
         <line :x1="UL - UW / 2 - 30" :y1="yIface" :x2="UR + UW / 2 + 30" :y2="yIface" stroke="#f5c451" stroke-dasharray="5 5" />
         <text :x="UL - UW / 2 - 34" :y="yIface + 4" text-anchor="end" style="fill:#f5c451">{{ $t('sims.vessels.iface') }}</text>
         <line :x1="UL - UW / 2 - 14" :y1="yIface" :x2="UL - UW / 2 - 14" :y2="yLeft" stroke="#7cc8ff" stroke-width="3" />
-        <text :x="UL - UW / 2 - 20" :y="(yIface + yLeft) / 2 + 4" text-anchor="end" style="fill:#7cc8ff">h₁ = {{ (hW / 10).toFixed(1) }} cm</text>
+        <text :x="UL - UW / 2 - 20" :y="(yIface + yLeft) / 2 + 4" text-anchor="end" style="fill:#7cc8ff">h₁ = {{ fx(hW / 10, 1) }} cm</text>
         <line v-if="oil > 0" :x1="UR + UW / 2 + 14" :y1="yIface" :x2="UR + UW / 2 + 14" :y2="yIface - oil" :stroke="LIQ[liq].color" stroke-width="3" />
-        <text v-if="oil > 0" :x="UR + UW / 2 + 20" :y="yIface - oil / 2 + 4" :style="{ fill: LIQ[liq].color }">h₂ = {{ (oil / 10).toFixed(1) }} cm</text>
+        <text v-if="oil > 0" :x="UR + UW / 2 + 20" :y="yIface - oil / 2 + 4" :style="{ fill: LIQ[liq].color }">h₂ = {{ fx(oil / 10, 1) }} cm</text>
       </g>
       <text x="350" y="30" text-anchor="middle" class="lbl">ρ₁ · h₁ = ρ₂ · h₂</text>
-      <text x="350" y="54" text-anchor="middle" class="lbl small">1000 · {{ (hW / 10).toFixed(1) }} ≈ {{ LIQ[liq].rho }} · {{ (oil / 10).toFixed(1) }}</text>
+      <text x="350" y="54" text-anchor="middle" class="lbl small">1000 · {{ fx(hW / 10, 1) }} ≈ {{ LIQ[liq].rho }} · {{ fx(oil / 10, 1) }}</text>
     </svg>
 
     <template #controls>
@@ -66,18 +66,20 @@
           <q-btn-toggle v-model="liq" dense rounded unelevated no-caps toggle-color="primary" toggle-text-color="dark" color="grey-10" text-color="grey-4"
             :options="Object.keys(LIQ).map(k => ({ label: `${$t('sims.vessels.liq.' + k)} (${LIQ[k].rho})`, value: k }))" />
         </div>
-        <div class="ctl"><div class="ctl-label">{{ $t('sims.vessels.pourOil') }} <b>{{ (oil / 10).toFixed(1) }} cm</b></div><q-slider v-model="oilT" :min="0" :max="160" :step="5" color="amber" /></div>
-        <div class="readout">{{ $t('sims.vessels.diff') }}: <b>{{ ((oil - hW) / 10).toFixed(1) }} cm</b></div>
+        <div class="ctl"><div class="ctl-label">{{ $t('sims.vessels.pourOil') }} <b>{{ fx(oil / 10, 1) }} cm</b></div><q-slider v-model="oilT" :min="0" :max="160" :step="5" color="amber" /></div>
+        <div class="readout">{{ $t('sims.vessels.diff') }}: <b>{{ fx((oil - hW) / 10, 1) }} cm</b></div>
       </div>
     </template>
   </SimFrame>
 </template>
 
 <script setup>
+import { useNum } from 'src/composables/num'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { sfx } from 'src/composables/sound'
 import { useReport } from 'src/composables/report'
+const { fx } = useNum()
 
 // Скачени съдове: съдовете са свързани отдолу; когато кранът е отворен, водата тече от по-високото ниво
 // към по-ниското (налягането на дъното е ρ·g·h), докато нивата се изравнят, независимо от формата.

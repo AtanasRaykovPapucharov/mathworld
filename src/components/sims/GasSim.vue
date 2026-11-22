@@ -16,17 +16,17 @@
           <rect width="200" height="130" fill="rgba(255,255,255,.03)" />
           <line x1="0" y1="130" x2="200" y2="130" stroke="#a9a6d6" /><line x1="0" y1="0" x2="0" y2="130" stroke="#a9a6d6" />
           <circle v-for="(q, i) in history" :key="i" :cx="(q.V / 100) * 190" :cy="130 - Math.min(125, q.p * 0.5)" r="3" fill="#ffb86b" />
-          <text x="196" y="145" text-anchor="end" style="fill:#a9a6d6;font-size:11px">V</text><text x="4" y="10" style="fill:#a9a6d6;font-size:11px">p</text>
+          <text x="196" y="145" text-anchor="end" style="fill:#a9a6d6;font-size:11px">V, l</text><text x="4" y="10" style="fill:#a9a6d6;font-size:11px">p, kPa</text>
         </svg>
       </div>
     </div>
     <template #controls>
       <div class="row justify-center q-gutter-md q-mb-md">
         <div class="readout formula" style="font-size:1.15rem">p · V = n · R · T</div>
-        <div class="readout text-soft">p · V / (N · T) ≈ {{ nf((pMeas * V) / (N * T) * 10) }}</div>
+        <div class="readout text-soft">p · V / (N · T) ≈ {{ nf((pMeas * V / 50) / (N * T) * 1000) }} · 10⁻³ kPa·l/K</div>
       </div>
       <div class="sim-controls">
-        <div class="ctl"><div class="ctl-label">{{ $t('sims.gas.volume') }} V <b>{{ V }}%</b></div><q-slider v-model="V" :min="30" :max="100" color="info" @change="record" /></div>
+        <div class="ctl"><div class="ctl-label">{{ $t('sims.gas.volume') }} V <b>{{ nf(V / 50) }} l</b></div><q-slider v-model="V" :min="30" :max="100" color="info" @change="record" /></div>
         <div class="ctl"><div class="ctl-label">{{ $t('sims.gas.temp') }} T <b>{{ T }} K</b></div><q-slider v-model="T" :min="100" :max="600" :step="25" color="warning" @change="record" /></div>
         <div class="ctl"><div class="ctl-label">{{ $t('sims.gas.particles') }} N <b>{{ N }}</b></div><q-slider v-model="N" :min="10" :max="120" :step="10" color="positive" @change="record" /></div>
       </div>

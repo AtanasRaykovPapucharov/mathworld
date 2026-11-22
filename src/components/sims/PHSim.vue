@@ -5,12 +5,12 @@
       <rect x="148" y="20" width="24" height="190" rx="4" fill="rgba(255,255,255,.05)" stroke="#a9a6d6" />
       <rect x="150" :y="22 + (V / 100) * 186" width="20" :height="186 - (V / 100) * 186" fill="#62b6ff" fill-opacity=".5" />
       <path d="M156 210 h8 l-2 22 h-4 z" fill="#a9a6d6" />
-      <text x="180" y="40" class="ax">NaOH 0,1 M</text>
+      <text x="180" y="40" class="ax">NaOH 0,1 mol/l</text>
       <circle v-for="d in drops" :key="d.id" cx="160" :cy="d.y" r="4" fill="#62b6ff" />
       <!-- колба -->
       <path :d="`M100 270 V384 Q100 396 112 396 H208 Q220 396 220 384 V270`" fill="none" stroke="#cfe8ff" stroke-width="3" />
       <rect x="102" :y="liqTop" width="116" :height="394 - liqTop" rx="8" :fill="color" class="liq" />
-      <text x="160" y="414" text-anchor="middle" class="ax">HCl 0,1 M · 50 ml</text>
+      <text x="160" y="414" text-anchor="middle" class="ax">HCl 0,1 mol/l · 50 ml</text>
       <!-- графика -->
       <g transform="translate(300, 20)">
         <rect width="430" height="300" fill="rgba(255,255,255,.02)" />

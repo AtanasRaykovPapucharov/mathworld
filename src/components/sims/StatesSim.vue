@@ -28,7 +28,7 @@
           :label="`${$t('sims.states.subs.' + s.k)} (${s.mp}° / ${s.bp}°)`" @click="si = i" />
       </div>
       <div class="sim-controls">
-        <div class="ctl"><div class="ctl-label">{{ $t('sims.states.heat') }} <b>{{ Q }}</b></div><q-slider v-model="Q" :min="0" :max="100" color="warning" /></div>
+        <div class="ctl"><div class="ctl-label">{{ $t('sims.states.heat') }} <b>{{ Q }} {{ $t('un.au') }}</b></div><q-slider v-model="Q" :min="0" :max="100" color="warning" /></div>
         <q-btn unelevated rounded color="warning" text-color="dark" no-caps :icon="auto ? 'pause' : 'local_fire_department'" :label="$t('sims.states.heatUp')" @click="toggle" />
         <q-btn outline rounded color="info" no-caps icon="ac_unit" :label="$t('sims.states.cool')" @click="Q = 0" />
       </div>

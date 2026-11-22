@@ -4,7 +4,7 @@
       <polygon :points="`${PX},${PY + 8} ${PX - 34},${PY + 80} ${PX + 34},${PY + 80}`" fill="#62b6ff" />
       <rect x="250" :y="PY + 80" width="260" height="12" rx="6" fill="#4a4f8a" />
       <!-- силите: тегло на товарите (надолу) и реакция в опората (нагоре), тънко и полупрозрачно -->
-      <g class="forces" pointer-events="none">
+      <g v-if="vec" class="forces" pointer-events="none">
         <g v-for="f in forces" :key="f.id" :style="{ color: f.color }">
           <line :x1="f.x" :y1="f.y1" :x2="f.x" :y2="f.y2 - f.dir * 7" stroke="currentColor" stroke-width="2" />
           <polygon :points="`${f.x},${f.y2} ${f.x - 5},${f.y2 - f.dir * 9} ${f.x + 5},${f.y2 - f.dir * 9}`" fill="currentColor" />
@@ -17,6 +17,7 @@
           <line :x1="PX + (k - 7) * U" :x2="PX + (k - 7) * U" :y1="PY + 6" :y2="PY + 14" stroke="#141731" stroke-width="2" />
           <text :x="PX + (k - 7) * U" :y="PY + 28" text-anchor="middle" class="ax">{{ Math.abs(k - 7) }}</text>
         </g>
+        <text :x="PX + 322" :y="PY + 28" class="ax">m</text>
         <g v-for="s in sides" :key="s.id" class="handle" @pointerdown="drag.begin($event, p => moveW(s.id, p))">
           <rect v-for="i in s.m" :key="i" :x="PX + s.sign * s.d * U - 18" :y="PY - 6 - i * 16" width="36" height="15" rx="3" :fill="s.color" stroke="#141731" />
           <text :x="PX + s.sign * s.d * U" :y="PY - 14 - s.m * 16" text-anchor="middle" class="lbl" :style="{ fill: s.color }">{{ s.m }} kg</text>
@@ -28,23 +29,27 @@
     <template #controls>
       <div class="row justify-center q-mb-md">
         <div class="readout formula" style="font-size:1.35rem">
-          <span style="color:#f5c451">{{ L.m }} · {{ L.d }} = {{ L.m * L.d }}</span>
+          <span style="color:#f5c451">{{ L.m }} kg · {{ L.d }} m = {{ L.m * L.d }} kg·m</span>
           <span class="q-mx-md" :class="balanced ? 'text-positive' : 'text-negative'">{{ L.m * L.d === R.m * R.d ? '=' : L.m * L.d > R.m * R.d ? '>' : '<' }}</span>
-          <span style="color:#3dd6c6">{{ R.m }} · {{ R.d }} = {{ R.m * R.d }}</span>
+          <span style="color:#3dd6c6">{{ R.m }} kg · {{ R.d }} m = {{ R.m * R.d }} kg·m</span>
         </div>
       </div>
       <div class="sim-controls">
         <div class="ctl"><div class="ctl-label">{{ $t('sims.lever.leftMass') }} <b>{{ L.m }} kg</b></div><q-slider v-model="L.m" :min="1" :max="8" markers color="primary" /></div>
         <div class="ctl"><div class="ctl-label">{{ $t('sims.lever.rightMass') }} <b style="color:#3dd6c6">{{ R.m }} kg</b></div><q-slider v-model="R.m" :min="1" :max="8" markers color="accent" /></div>
       </div>
+      <div class="row justify-center q-mt-sm"><VectorToggle forces /></div>
     </template>
   </SimFrame>
 </template>
 
 <script setup>
+import VectorToggle from 'components/ui/VectorToggle.vue'
+import { useVectors } from 'src/composables/vectors'
 import { ref, reactive, computed, watch, onBeforeUnmount } from 'vue'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { useSvgDrag, clamp } from 'src/composables/svg'
+const vec = useVectors()
 
 const svg = ref(null); const drag = useSvgDrag(svg)
 const PX = 380; const PY = 200; const U = 50

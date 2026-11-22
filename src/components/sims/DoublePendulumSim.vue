@@ -2,7 +2,7 @@
   <SimFrame :title="$t('sims.dpend.title')" :hint="$t('sims.dpend.hint')" @reset="reset">
     <div class="wrap">
       <canvas ref="cv" width="700" height="420" class="cv" />
-      <div class="badge">t = {{ t.toFixed(1) }} s · {{ $t('sims.dpend.gap') }}: <b :style="{ color: gap > 0.5 ? '#ff8fa0' : '#5be39b' }">{{ gap.toFixed(3) }}</b></div>
+      <div class="badge">t = {{ fx(t, 1) }} s · {{ $t('sims.dpend.gap') }}: <b :style="{ color: gap > 0.5 ? '#ff8fa0' : '#5be39b' }">{{ fx(gap, 3) }} m</b></div>
     </div>
     <template #controls>
       <div class="row q-gutter-sm justify-center q-mb-md">
@@ -11,7 +11,7 @@
         <q-toggle v-model="trails" color="accent" :label="$t('sims.dpend.trails')" />
       </div>
       <div class="sim-controls">
-        <div class="ctl"><div class="ctl-label">{{ $t('sims.dpend.diff') }} <b>{{ diff.toFixed(3) }}°</b></div><q-slider v-model="diff" :min="0.001" :max="1" :step="0.001" color="pink-3" :disable="running" /></div>
+        <div class="ctl"><div class="ctl-label">{{ $t('sims.dpend.diff') }} <b>{{ fx(diff, 3) }}°</b></div><q-slider v-model="diff" :min="0.001" :max="1" :step="0.001" color="pink-3" :disable="running" /></div>
         <div class="ctl"><div class="ctl-label">{{ $t('sims.dpend.start1') }} <b>{{ a0 }}°</b></div><q-slider v-model="a0" :min="10" :max="170" color="amber" :disable="running" /></div>
       </div>
     </template>
@@ -19,10 +19,12 @@
 </template>
 
 <script setup>
+import { useNum } from 'src/composables/num'
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { sfx } from 'src/composables/sound'
 import { useReport } from 'src/composables/report'
+const { fx } = useNum()
 
 // Двойно махало: две махала с почти еднакво начало. Отначало се движат заедно, после, съвсем различно.
 const G = 9.81; const L1 = 1; const L2 = 1; const M1 = 1; const M2 = 1; const SC = 95

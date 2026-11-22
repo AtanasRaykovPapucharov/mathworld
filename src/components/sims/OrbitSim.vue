@@ -24,8 +24,8 @@
       <polyline v-if="trail.length > 1" :points="trail.join(' ')" fill="none" stroke="#62b6ff" stroke-opacity=".5" stroke-width="2" />
       <circle :cx="CX" :cy="CY" r="26" fill="url(#sunG)" />
       <defs><radialGradient id="sunG"><stop offset="0" stop-color="#fff6d5" /><stop offset=".6" stop-color="#f5c451" /><stop offset="1" stop-color="#ff8a3d" /></radialGradient></defs>
-      <line :x1="P.x" :y1="P.y" :x2="P.x + V.x * 0.35" :y2="P.y + V.y * 0.35" stroke="#5be39b" stroke-width="3" />
-      <line :x1="P.x" :y1="P.y" :x2="P.x + Fd.x * 40" :y2="P.y + Fd.y * 40" stroke="#ff6b81" stroke-width="3" />
+      <line v-if="vec" :x1="P.x" :y1="P.y" :x2="P.x + V.x * 0.35" :y2="P.y + V.y * 0.35" stroke="#5be39b" stroke-width="3" />
+      <line v-if="vec" :x1="P.x" :y1="P.y" :x2="P.x + Fd.x * 40" :y2="P.y + Fd.y * 40" stroke="#ff6b81" stroke-width="3" />
       <circle :cx="P.x" :cy="P.y" r="9" fill="#62b6ff" stroke="#fff" stroke-width="2" />
       <text x="20" y="30" class="ax" style="fill:#5be39b">v = {{ nf(speed * 0.25) }} km/s</text>
       <text x="20" y="50" class="ax" style="fill:#ff6b81">F ~ 1/r² · r = {{ nf(r / 150) }} AU</text>
@@ -61,15 +61,19 @@
         <q-toggle v-model="areas" color="warning" :label="$t('sims.orbit.areas')" />
       </div>
       </template>
+      <div class="row justify-center q-mt-sm"><VectorToggle /></div>
     </template>
   </SimFrame>
 </template>
 
 <script setup>
+import VectorToggle from 'components/ui/VectorToggle.vue'
+import { useVectors } from 'src/composables/vectors'
 import { useReport } from 'src/composables/report'
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
+const vec = useVectors()
 
 const { locale } = useI18n()
 const nf = val => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(val)

@@ -41,7 +41,7 @@
           <rect :x="gx(i)" :y="gy(p)" :width="gx(1) - gx(0)" :height="170 - gy(p)" fill="#62b6ff" fill-opacity=".25" stroke="#62b6ff" />
         </g>
         <circle :cx="gx(t)" :cy="gy(v)" r="5" fill="#ffe7a3" />
-        <text x="250" y="24" text-anchor="middle" class="lbl" style="fill:#f5c451">v = {{ fmt(v0) }} {{ a < 0 ? '−' : '+' }} {{ fmt(Math.abs(a)) }} · t</text>
+        <text x="250" y="24" text-anchor="middle" class="lbl" style="fill:#f5c451">v = {{ fmt(v0) }} m/s {{ a < 0 ? '−' : '+' }} {{ fmt(Math.abs(a)) }} m/s² · t</text>
       </g>
     </svg>
     <template #controls>

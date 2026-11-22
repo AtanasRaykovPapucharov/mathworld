@@ -123,7 +123,7 @@ export default {
         formula: 'P = K · (goal − current)'
       },
       challenge: {
-        q: 'The desired temperature is {a} °C and the room is at {b} °C. A proportional controller gives power P = {k} · (desired − current). What is P?',
+        q: 'The desired temperature is {a} °C and the room is at {b} °C. A proportional controller gives power P = {k} %/°C · (desired − current). What is P in percent?',
         hint: 'First find the error {a} − {b}, then multiply it by {k}.'
       },
       outro: 'The room is exactly 21 °C, even with the window open. Norbo hands you a crystal in which a tiny needle always returns to the middle.'

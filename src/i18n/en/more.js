@@ -141,7 +141,7 @@ export default {
         formula: 'y = k·x  and  x·y = k'
       },
       challenge: {
-        q: '3 kg of apples cost {c} coins. How many coins do {x} kg cost?',
+        q: '3 kg of apples cost €{c}. How many euros do {x} kg cost?',
         hint: 'Find the price of 1 kg, then multiply by {x}.'
       },
       outro: 'The dish is just right, no more, no less. Chef Measure hands you a crystal.'
@@ -481,8 +481,8 @@ export default {
         formula: 'm₁ · d₁ = m₂ · d₂'
       },
       challenge: {
-        q: 'On the left there is {m1} kg at distance {d1}. On the right we place {m2} kg. At what distance must it be for balance?',
-        hint: '{m1} · {d1} = {m2} · d₂.'
+        q: 'On the left there is {m1} kg at {d1} m from the pivot. On the right we place {m2} kg. At what distance (m) must it be for balance?',
+        hint: '{m1} kg · {d1} m = {m2} kg · d₂.'
       },
       outro: 'The seesaws straighten. Archimedes smiles and hands you a crystal, and a place to stand.'
     },
@@ -710,7 +710,7 @@ export default {
     division: { title: 'Share equally', hint: 'Candies go one per bag, round after round.', pile: 'Pile', rest: 'remainder', candies: 'Candies', bags: 'Bags', deal: 'Deal' },
     gears: { title: 'Gears: LCM and GCD', hint: 'The marks meet at the top after LCM teeth.', teethShort: 'teeth', turns: 'turns', passed: 'teeth passed', lcm: 'LCM', gcd: 'GCD', teethA: 'Teeth (yellow)', teethB: 'Teeth (green)', run: 'Turn', step: '1 tooth' },
     percent: { title: 'A hundred squares', hint: 'Each square is 1% of the whole.', of: 'of', percent: 'Percent', whole: 'Whole' },
-    proportion: { title: 'Direct and inverse proportion', hintDirect: 'Price grows with the amount.', hintInverse: 'The rectangle’s area (x · y) stays the same.', direct: 'Direct', inverse: 'Inverse', kg: 'kg', price: 'coins', perKg: 'Price per kg' },
+    proportion: { title: 'Direct and inverse proportion', hintDirect: 'Price grows with the amount.', hintInverse: 'The rectangle’s area (x · y) stays the same.', direct: 'Direct', inverse: 'Inverse', kg: 'kg', price: '€', perKg: 'Price per kg' },
     powers: { title: 'Doubling', hint: 'Each fold doubles the layers.', layers: 'layers', folds: 'Folds n', log: 'Log scale', linear: 'Compare with 2n', moon: 'to the Moon!', everest: 'higher than Everest', tower: 'as tall as the Eiffel Tower', human: 'taller than a person' },
     system: { title: 'Two lines, one solution?', hint: 'Move the slopes and intercepts.', one: 'One solution', none: 'No solution', parallel: 'The lines are parallel.', inf: 'Infinitely many solutions', same: 'The lines coincide.' },
     parabola: { title: 'Parabola y = ax² + bx + c', hint: 'Move a, b and c.', two: 'Two roots (D > 0)', one: 'One root (D = 0)', none: 'No real roots (D < 0)', vertex: 'Vertex', fountain: 'Fountain' },

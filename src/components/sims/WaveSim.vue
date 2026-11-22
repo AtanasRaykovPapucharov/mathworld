@@ -15,13 +15,13 @@
     </svg>
     <template #controls>
       <div class="row justify-center q-gutter-md q-mb-md">
-        <div class="readout formula" style="font-size:1.2rem">λ = v / f = {{ nf(vel) }} / {{ nf(f) }} = {{ nf(lambda) }} m</div>
+        <div class="readout formula" style="font-size:1.2rem">λ = v / f = {{ nf(vel) }} m/s / {{ nf(f) }} Hz = {{ nf(lambda) }} m</div>
       </div>
       <div class="sim-controls">
         <q-btn-toggle v-model="mode" rounded unelevated no-caps toggle-color="primary" toggle-text-color="dark" color="dark" text-color="grey-4"
           :options="[{ label: $t('sims.wave.travel'), value: 'travel' }, { label: $t('sims.wave.standing'), value: 'standing' }]" @update:model-value="restart" />
         <div class="ctl"><div class="ctl-label">{{ $t('sims.wave.freq') }} f <b>{{ nf(f) }} Hz</b></div><q-slider v-model="f" :min="0.5" :max="3" :step="0.25" color="primary" /></div>
-        <div class="ctl"><div class="ctl-label">{{ $t('sims.wave.amp') }} <b>{{ A }}</b></div><q-slider v-model="A" :min="10" :max="70" color="secondary" /></div>
+        <div class="ctl"><div class="ctl-label">{{ $t('sims.wave.amp') }} <b>{{ Math.round(A / PXM * 100) }} cm</b></div><q-slider v-model="A" :min="10" :max="70" color="secondary" /></div>
         <div class="ctl"><div class="ctl-label">{{ $t('sims.wave.speed') }} v <b>{{ nf(vel) }} m/s</b></div><q-slider v-model="vel" :min="1" :max="4" :step="0.5" color="accent" /></div>
         <q-toggle v-model="slow" color="warning" :label="$t('sims.wave.slow')" />
       </div>

@@ -35,7 +35,7 @@
         <line x1="0" y1="140" x2="200" y2="140" stroke="#6f6ca3" /><line x1="0" y1="0" x2="0" y2="140" stroke="#6f6ca3" />
         <line x1="0" y1="140" :x2="200" :y2="140 - (12 / R) * 140 / 3" stroke="#3dd6c6" stroke-width="2" stroke-dasharray="5 4" />
         <circle :cx="(U / 12) * 200" :cy="140 - (I / 3) * 140" r="6" fill="#3dd6c6" />
-        <text x="196" y="156" text-anchor="end" class="ax">U</text><text x="6" y="10" class="ax">I</text>
+        <text x="196" y="156" text-anchor="end" class="ax">U, V</text><text x="6" y="10" class="ax">I, A</text>
       </g>
     </svg>
     <template #controls>

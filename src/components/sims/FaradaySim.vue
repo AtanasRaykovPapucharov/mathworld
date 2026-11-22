@@ -40,7 +40,7 @@
     <template #controls>
       <div class="row justify-center q-gutter-md q-mb-md">
         <div class="readout formula" style="font-size:1.1rem">ε = −N · ΔΦ / Δt</div>
-        <div class="readout">ε ≈ <b class="q-ml-xs text-negative">{{ nf(emf) }}</b></div>
+        <div class="readout">ε ≈ <b class="q-ml-xs text-negative">{{ nf(emf) }} mV</b></div>
       </div>
       <div class="sim-controls">
         <div class="ctl"><div class="ctl-label"><span><i class="sym">N</i></span> <b>{{ N }}</b></div><q-slider v-model="N" :min="10" :max="40" :step="5" markers color="warning" /></div>

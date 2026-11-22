@@ -44,7 +44,7 @@
       </div>
       <div class="sim-controls">
         <div class="ctl"><div class="ctl-label">x <b>{{ nf(x) }}</b></div><q-slider v-model="x" :min="mode === 'direct' ? 0 : 1" :max="10" :step="0.5" color="primary" /></div>
-        <div v-if="mode === 'direct'" class="ctl"><div class="ctl-label">{{ $t('sims.proportion.perKg') }} <b>{{ p }}</b></div><q-slider v-model="p" :min="1" :max="5" markers color="primary" /></div>
+        <div v-if="mode === 'direct'" class="ctl"><div class="ctl-label">{{ $t('sims.proportion.perKg') }} <b>{{ p }} €</b></div><q-slider v-model="p" :min="1" :max="5" markers color="primary" /></div>
         <div v-else class="ctl"><div class="ctl-label">x · y <b style="color:#ff8fa0">{{ k }}</b></div><q-slider v-model="k" :min="6" :max="30" :step="6" markers color="pink-3" /></div>
       </div>
     </template>

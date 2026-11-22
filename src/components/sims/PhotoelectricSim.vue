@@ -20,7 +20,7 @@
       <line x1="364" y1="360" x2="364" y2="384" stroke="#fff" stroke-width="3" /><line x1="372" y1="366" x2="372" y2="378" stroke="#fff" stroke-width="3" />
       <circle cx="390" cy="372" r="13" fill="#1b1f3f" stroke="#f5c451" stroke-width="2" /><text x="390" y="377" text-anchor="middle" class="em" style="fill:#f5c451">A</text>
       <text x="384" y="352" text-anchor="middle" class="tk">U = {{ nf(U) }} V</text>
-      <text x="457" y="140" text-anchor="middle" class="tk">I = {{ current }}</text>
+      <text x="457" y="140" text-anchor="middle" class="tk">I = {{ current }} e⁻/s</text>
       <!-- електрони -->
       <circle v-for="(e, i) in electrons" :key="'e' + i" :cx="e.x" :cy="e.y" r="6" fill="#62b6ff" stroke="#fff" stroke-width="1.5" />
       <text v-for="(e, i) in electrons" :key="'m' + i" :x="e.x" :y="e.y + 4" text-anchor="middle" class="em">−</text>

@@ -42,6 +42,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { ALL_CHAPTERS, PLAYABLE_WORLDS, getWorld } from 'src/data/worlds'
 import { SERIES } from 'src/data/series'
+import { QUANTITIES, UNITS } from 'src/data/units'
 import { useProgress } from 'stores/progress'
 
 // Търсене из целия Атлас: страници, глави, опити вкъщи, сензори, учени, Нобелови лауреати, елементи, филми, игри.
@@ -53,7 +54,7 @@ const progress = useProgress()
 const q = ref(''); const inp = ref(null); const only = ref('')
 const KINDS = {
   page: { icon: 'web' }, chapter: { icon: 'auto_stories' }, home: { icon: 'home_work' }, sensor: { icon: 'sensors' },
-  game: { icon: 'sports_esports' }, scientist: { icon: 'school' }, nobel: { icon: 'military_tech' }, element: { icon: 'science' }, film: { icon: 'movie' }, series: { icon: 'auto_stories' }
+  game: { icon: 'sports_esports' }, scientist: { icon: 'school' }, nobel: { icon: 'military_tech' }, element: { icon: 'science' }, film: { icon: 'movie' }, series: { icon: 'auto_stories' }, unit: { icon: 'straighten' }
 }
 const ORDER = Object.keys(KINDS)
 const LIMIT = { chapter: 8, home: 6, nobel: 6, element: 5 }
@@ -64,7 +65,7 @@ const tt = (k, d = '') => (te(k) ? t(k) : d)
 
 const PAGES = [
   ['cover', 'home', 'nav.home'], ['atlas', 'map', 'nav.atlas'], ['path', 'route', 'nav.path'], ['finale', 'auto_awesome', 'fin.nav'],
-  ['lab', 'science', 'nav.lab'], ['sensors', 'sensors', 'sens.nav'], ['experiments', 'home_work', 'home.nav'], ['notebook', 'edit_note', 'nb.nav'],
+  ['lab', 'science', 'nav.lab'], ['sensors', 'sensors', 'sens.nav'], ['experiments', 'home_work', 'home.nav'], ['notebook', 'edit_note', 'nb.nav'], ['units', 'straighten', 'un.nav'],
   ['arcade', 'sports_esports', 'play.arcade.title'], ['quick', 'timer', 'quick.title'], ['album', 'collections_bookmark', 'play.album.title'], ['scientists', 'school', 'sci.nav'],
   ['nobel', 'military_tech', 'nobel.nav'], ['map', 'travel_explore', 'map.nav'], ['films', 'movie', 'films.nav'], ['series', 'auto_stories', 'series.title'],
   ['shop', 'storefront', 'nav.shop'], ['profile', 'person', 'nav.profile'], ['report', 'summarize', 'rep.nav'], ['teachers', 'cast_for_education', 'teach.nav']
@@ -96,6 +97,11 @@ const index = computed(() => {
       extra: [t(`${k}.idea.text`), t(`${k}.sim`), story, tt(`essence.chapters.${c.id}`), c.id].join(' '), icon: c.icon, color: w.color, chapter: c,
       lock: progress.isDone(c.id) ? 'diamond' : progress.isUnlocked(c.worldId, c.index) ? 'arrow_forward' : 'lock'
     })
+  }
+  // мерни единици
+  for (const x of QUANTITIES) {
+    const us = [x.si, ...x.u].filter(u => UNITS[u])
+    add('unit', { key: 'u' + x.id, title: t('un.q.' + x.id), sub: `${UNITS[x.si].s} · ${t('un.u.' + x.si)}`, meta: x.sym, extra: us.map(u => `${UNITS[u].s} ${UNITS[u].s.replace(/[·/]/g, '')} ${t('un.u.' + u)}`).join(' '), color: '#3dd6c6', to: { name: 'units', query: { tab: 'ref', q: x.id } } })
   }
   // опити вкъщи
   const items = tm('home.items') || {}

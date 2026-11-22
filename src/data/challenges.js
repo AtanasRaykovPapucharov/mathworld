@@ -206,7 +206,7 @@ export const CHALLENGES = {
     const m1 = d1 + 1; const d1v = d2 % 3 + 2; const P = m1 * d1v
     const divs = [1, 2, 3, 4, 6, 8, 12].filter(m => P % m === 0 && m !== m1 && P / m <= 6)
     const m2 = divs.length ? divs[(d1 + d2) % divs.length] : m1
-    return { type: 'number', params: { m1, d1: d1v, m2 }, answer: P / m2, solution: `${m1} · ${d1v} = ${m2} · d₂  →  d₂ = ${P} / ${m2} = ${P / m2}` }
+    return { type: 'number', params: { m1, d1: d1v, m2 }, answer: P / m2, solution: `${m1} kg · ${d1v} m = ${m2} kg · d₂  →  d₂ = ${P} kg·m / ${m2} kg = ${P / m2} m` }
   },
   archimedes (d1) {
     const V = d1
@@ -522,7 +522,7 @@ export const CHALLENGES = {
     const i = (d1 - 1) % 4; const j = 1 + (d2 % 3)
     const days = [7, 15, 22][j - 1]
     const choices = KEYS.map(k => ({ key: 'sims.moon.phases.' + k }))
-    return { type: 'choice', params: { from: 't:sims.moon.phases.' + KEYS[i], k: days }, choices, answer: (i + j) % 4, solution: `29,5 : 4 ≈ 7,4;  ${days} ≈ ${j} · 7,4` }
+    return { type: 'choice', params: { from: 't:sims.moon.phases.' + KEYS[i], k: days }, choices, answer: (i + j) % 4, solution: `29,5 d : 4 ≈ 7,4 d;  ${days} d ≈ ${j} · 7,4 d` }
   },
   seasons (d1, d2) {
     const phi = [36, 40, 42, 43, 45, 50][d1 - 1]
@@ -666,7 +666,7 @@ export const CHALLENGES = {
   },
   thermostat (d1, d2) {
     const a = 20 + (d1 % 4); const b = a - (1 + (d2 % 4)); const k = [2, 3, 5][(d1 + d2) % 3]; const ans = k * (a - b)
-    return { type: 'number', params: { a, b, k }, answer: ans, solution: `P = ${k} · (${a} ${M} ${b}) = ${k} · ${a - b} = ${ans}` }
+    return { type: 'number', params: { a, b, k }, answer: ans, solution: `P = ${k} %/°C · (${a} °C ${M} ${b} °C) = ${k} %/°C · ${a - b} °C = ${ans} %` }
   },
   life (d1, d2) {
     const alive = d1 % 2 === 1; const n = (d1 + d2 + (alive ? 0 : 1)) % 9

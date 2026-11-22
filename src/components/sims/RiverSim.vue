@@ -11,7 +11,7 @@
         <path d="M0 -22 L10 0 L8 18 L-8 18 L-10 0 Z" fill="#ffb86b" stroke="#141731" stroke-width="2" />
       </g>
       <!-- вектори -->
-      <g :transform="`translate(${bx}, ${by})`">
+      <g v-if="vec" :transform="`translate(${bx}, ${by})`">
         <line x1="0" y1="0" :x2="vbx * SC" :y2="-vby * SC" stroke="#ffb86b" stroke-width="4" marker-end="url(#rv-a)" />
         <line x1="0" y1="0" :x2="vc * SC" y2="0" stroke="#62b6ff" stroke-width="4" marker-end="url(#rv-b)" />
         <line x1="0" y1="0" :x2="(vbx + vc) * SC" :y2="-vby * SC" stroke="#5be39b" stroke-width="4" marker-end="url(#rv-c)" />
@@ -34,15 +34,19 @@
         <div class="ctl"><div class="ctl-label"><span>{{ $t('sims.river.current') }}</span> <b>{{ vc }} m/s</b></div><q-slider v-model="vc" :min="0" :max="4" color="info" :disable="running" /></div>
         <q-btn unelevated rounded no-caps color="primary" text-color="dark" icon="sailing" :label="$t('sims.river.go')" :disable="running" @click="go" />
       </div>
+      <div class="row justify-center q-mt-sm"><VectorToggle /></div>
     </template>
   </SimFrame>
 </template>
 
 <script setup>
+import VectorToggle from 'components/ui/VectorToggle.vue'
+import { useVectors } from 'src/composables/vectors'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { sfx } from 'src/composables/sound'
+const vec = useVectors()
 
 const { locale } = useI18n()
 const nf = v => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 1 }).format(v)

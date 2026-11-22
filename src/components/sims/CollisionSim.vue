@@ -5,7 +5,7 @@
       <g v-for="c in carts" :key="c.id" :transform="`translate(${X(c.x)}, 0)`">
         <rect :x="-c.w / 2" :y="146 - 40" :width="c.w" height="40" rx="8" :fill="c.color" stroke="#141731" stroke-width="2" />
         <text x="0" y="132" text-anchor="middle" class="m">{{ c.m }} kg</text>
-        <line v-if="Math.abs(c.v) > 0.01" x1="0" y1="90" :x2="c.v * 30" y2="90" :stroke="c.color" stroke-width="4" marker-end="url(#cl-ar)" />
+        <line v-if="vec && Math.abs(c.v) > 0.01" x1="0" y1="90" :x2="c.v * 30" y2="90" :stroke="c.color" stroke-width="4" marker-end="url(#cl-ar)" />
         <text x="0" y="80" text-anchor="middle" class="v" :style="{ fill: c.color }">{{ nf(c.v) }} m/s</text>
       </g>
       <defs><marker id="cl-ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fff" /></marker></defs>
@@ -17,7 +17,7 @@
           <line x1="340" x2="340" y1="0" y2="28" stroke="#a9a6d6" />
           <rect :x="340 + Math.min(0, row.p1) * 12" y="2" :width="Math.abs(row.p1) * 12" height="11" fill="#f5c451" />
           <rect :x="340 + Math.min(0, row.p2) * 12" y="15" :width="Math.abs(row.p2) * 12" height="11" fill="#3dd6c6" />
-          <text x="680" y="18" text-anchor="end" class="sum">Σp = {{ nf(row.p1 + row.p2) }}</text>
+          <text x="680" y="18" text-anchor="end" class="sum">Σp = {{ nf(row.p1 + row.p2) }} kg·m/s</text>
         </g>
         <text y="118" class="ax">{{ $t('sims.collision.energy') }}: {{ nf(ke0) }} J → {{ nf(ke1) }} J</text>
       </g>
@@ -38,15 +38,19 @@
           :options="[{ label: $t('sims.collision.elastic'), value: 1 }, { label: $t('sims.collision.inelastic'), value: 0 }]" />
         <q-btn unelevated rounded color="primary" text-color="dark" no-caps icon="play_arrow" :label="$t('sims.collision.go')" :disable="running" @click="go" />
       </div>
+      <div class="row justify-center q-mt-sm"><VectorToggle /></div>
     </template>
   </SimFrame>
 </template>
 
 <script setup>
+import VectorToggle from 'components/ui/VectorToggle.vue'
+import { useVectors } from 'src/composables/vectors'
 import { ref, reactive, computed, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { sfx } from 'src/composables/sound'
+const vec = useVectors()
 
 const { t, locale } = useI18n()
 const nf = val => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(val)

@@ -31,7 +31,7 @@
         <!-- по-бърз въздух → по-ниско налягане (по-дебела линия) -->
         <path d="M40 -26 H-40" stroke="#62b6ff" :stroke-width="spin < 0 ? 3.5 : spin > 0 ? 1 : 2" stroke-opacity=".85" />
         <path d="M40 26 H-40" stroke="#62b6ff" :stroke-width="spin > 0 ? 3.5 : spin < 0 ? 1 : 2" stroke-opacity=".85" />
-        <path v-if="spin" :d="spin > 0 ? 'M0 22 V38' : 'M0 -22 V-38'" stroke="#7fe0a8" stroke-width="3" marker-end="url(#mg-ar2)" />
+        <path v-if="vec && spin" :d="spin > 0 ? 'M0 22 V38' : 'M0 -22 V-38'" stroke="#7fe0a8" stroke-width="3" marker-end="url(#mg-ar2)" />
         <text y="58" text-anchor="middle" class="lbl tiny">{{ $t('sims.magnus.force') }}</text>
       </g>
       <defs>
@@ -42,7 +42,7 @@
     <template #controls>
       <div class="row justify-center q-gutter-md q-mb-md">
         <div class="readout">{{ $t('sims.magnus.shots') }}: <b>{{ shots }}</b> · {{ $t('sims.magnus.goals') }}: <b>{{ goals }}</b></div>
-        <div class="readout">{{ $t('sims.magnus.curve') }}: <b>{{ (Math.abs(K * spin * speed)).toFixed(1) }} m/s²</b></div>
+        <div class="readout">{{ $t('sims.magnus.curve') }}: <b>{{ fx(Math.abs(K * spin * speed), 1) }} m/s²</b></div>
       </div>
       <div class="sim-controls">
         <div class="ctl"><div class="ctl-label">{{ $t('sims.magnus.speed') }} <b>{{ speed }} m/s</b></div><q-slider v-model="speed" :min="15" :max="35" color="primary" :disable="flying" /></div>
@@ -50,15 +50,21 @@
         <div class="ctl"><div class="ctl-label">{{ $t('sims.magnus.spin') }} <b>{{ spin > 0 ? '↻' : spin < 0 ? '↺' : '' }} {{ Math.abs(spin) }} {{ $t('sims.magnus.rps') }}</b></div><q-slider v-model="spin" :min="-10" :max="10" markers color="red-4" :disable="flying" /></div>
         <q-btn rounded unelevated no-caps color="primary" text-color="dark" icon="sports_soccer" :label="$t('sims.magnus.kick')" :disable="flying" @click="kick" />
       </div>
+      <div class="row justify-center q-mt-sm"><VectorToggle forces /></div>
     </template>
   </SimFrame>
 </template>
 
 <script setup>
+import VectorToggle from 'components/ui/VectorToggle.vue'
+import { useVectors } from 'src/composables/vectors'
+import { useNum } from 'src/composables/num'
 import { ref, computed, onBeforeUnmount } from 'vue'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { sfx } from 'src/composables/sound'
 import { useReport } from 'src/composables/report'
+const vec = useVectors()
+const { fx } = useNum()
 
 // Ефект на Магнус: въртящата се топка завлича въздуха около себе си. От едната страна въздухът тече по-бързо,
 // налягането там е по-ниско и топката завива. Поглед отгоре, метри; y расте надолу.

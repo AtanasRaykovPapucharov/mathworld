@@ -7,8 +7,8 @@
         <div class="readout text-soft">{{ $t('sims.interference.note') }}</div>
       </div>
       <div class="sim-controls">
-        <div class="ctl"><div class="ctl-label"><span>{{ $t('sims.interference.sep') }} <i class="sym">d</i></span> <b>{{ d }}</b></div><q-slider v-model="d" :min="20" :max="140" :step="10" color="primary" /></div>
-        <div class="ctl"><div class="ctl-label"><span>{{ $t('sims.interference.lambda') }} <i class="sym">λ</i></span> <b>{{ lam }}</b></div><q-slider v-model="lam" :min="12" :max="40" :step="2" color="info" /></div>
+        <div class="ctl"><div class="ctl-label"><span>{{ $t('sims.interference.sep') }} <i class="sym">d</i></span> <b>{{ d / 2 }} mm</b></div><q-slider v-model="d" :min="20" :max="140" :step="10" color="primary" /></div>
+        <div class="ctl"><div class="ctl-label"><span>{{ $t('sims.interference.lambda') }} <i class="sym">λ</i></span> <b>{{ lam / 2 }} mm</b></div><q-slider v-model="lam" :min="12" :max="40" :step="2" color="info" /></div>
         <q-toggle v-model="intensity" color="warning" :label="$t('sims.interference.intensity')" />
       </div>
     </template>

@@ -5,8 +5,8 @@
       <circle :cx="CX" :cy="CY" r="6" fill="#fff" />
       <line v-if="!free" :x1="CX" :y1="CY" :x2="P.x" :y2="P.y" stroke="#a9a6d6" stroke-width="2" />
       <polyline v-if="trail.length > 1" :points="trail.join(' ')" fill="none" stroke="#f5c451" stroke-opacity=".5" stroke-width="2" />
-      <line :x1="P.x" :y1="P.y" :x2="P.x + V.x * 16" :y2="P.y + V.y * 16" stroke="#5be39b" stroke-width="4" marker-end="url(#cm-v)" />
-      <line v-if="!free" :x1="P.x" :y1="P.y" :x2="P.x + A.x * 9" :y2="P.y + A.y * 9" stroke="#ff6b81" stroke-width="4" marker-end="url(#cm-a)" />
+      <line v-if="vec" :x1="P.x" :y1="P.y" :x2="P.x + V.x * 16" :y2="P.y + V.y * 16" stroke="#5be39b" stroke-width="4" marker-end="url(#cm-v)" />
+      <line v-if="vec && !free" :x1="P.x" :y1="P.y" :x2="P.x + A.x * 9" :y2="P.y + A.y * 9" stroke="#ff6b81" stroke-width="4" marker-end="url(#cm-a)" />
       <circle :cx="P.x" :cy="P.y" r="13" fill="#62b6ff" stroke="#fff" stroke-width="2" />
       <defs>
         <marker id="cm-v" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5be39b" /></marker>
@@ -26,15 +26,19 @@
         <q-btn unelevated rounded no-caps color="negative" icon="content_cut" :label="$t('sims.circular.cut')" :disable="free" @click="cut" />
         <q-btn outline rounded no-caps color="grey-4" icon="replay" :label="$t('sims.circular.again')" @click="restart" />
       </div>
+      <div class="row justify-center q-mt-sm"><VectorToggle /></div>
     </template>
   </SimFrame>
 </template>
 
 <script setup>
+import VectorToggle from 'components/ui/VectorToggle.vue'
+import { useVectors } from 'src/composables/vectors'
 import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { sfx } from 'src/composables/sound'
+const vec = useVectors()
 
 const { locale } = useI18n()
 const nf = val => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: 2 }).format(val)

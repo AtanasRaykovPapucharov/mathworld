@@ -33,7 +33,7 @@
         <div class="row q-gutter-xs">
           <q-btn v-for="s in SUBS" :key="s" dense outline rounded no-caps :color="s === typed ? 'primary' : 'grey-5'" class="q-px-sm" :label="sub(s)" @click="typed = s" />
         </div>
-        <div class="ctl"><div class="ctl-label">n (mol) <b>{{ nf(n) }}</b></div><q-slider v-model="n" :min="0.5" :max="5" :step="0.5" markers color="positive" /></div>
+        <div class="ctl"><div class="ctl-label">n <b>{{ nf(n) }} mol</b></div><q-slider v-model="n" :min="0.5" :max="5" :step="0.5" markers color="positive" /></div>
         <div class="text-soft">{{ $t('sims.mole.note') }}</div>
       </div>
     </template>

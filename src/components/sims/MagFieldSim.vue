@@ -33,7 +33,7 @@
       <!-- сондата -->
       <g :transform="`translate(${probe.x} ${probe.y})`" class="probe">
         <circle r="10" fill="none" stroke="#7fe0a8" stroke-width="2.5" />
-        <line :x2="arrow.x" :y2="arrow.y" stroke="#7fe0a8" stroke-width="3" marker-end="url(#bf-ar)" />
+        <line v-if="vec" :x2="arrow.x" :y2="arrow.y" stroke="#7fe0a8" stroke-width="3" marker-end="url(#bf-ar)" />
         <rect x="14" y="-30" width="118" height="24" rx="8" fill="#0b0d22" fill-opacity=".85" />
         <text x="73" y="-13" text-anchor="middle" class="lbl small" style="fill:#7fe0a8">B = {{ fmtB(Bp.m) }}</text>
       </g>
@@ -55,7 +55,7 @@
         <circle r="14" fill="#e0a060" stroke="#fff" stroke-width="2" />
         <circle v-if="I > 0" r="4" fill="#141731" />
         <path v-else-if="I < 0" d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="#141731" stroke-width="3" />
-        <line v-if="F !== 0" x1="0" y1="0" :x2="Math.sign(F) * Math.min(120, 20 + Math.abs(F) * 400)" y2="0" stroke="#7fe0a8" stroke-width="4" marker-end="url(#bf-ar2)" />
+        <line v-if="vec && F !== 0" x1="0" y1="0" :x2="Math.sign(F) * Math.min(120, 20 + Math.abs(F) * 400)" y2="0" stroke="#7fe0a8" stroke-width="4" marker-end="url(#bf-ar2)" />
       </g>
       <text x="16" y="28" class="lbl">F = B · I · ℓ</text>
       <text x="16" y="52" class="lbl small">{{ fmt(Bm * 1000) }} mT · {{ fmt(Math.abs(I)) }} A · {{ fmt(ell * 100) }} cm = {{ fmt(Math.abs(F) * 1000) }} mN</text>
@@ -74,15 +74,19 @@
         <q-toggle v-if="mode !== 'force'" v-model="earth" color="light-blue-3" :label="$t('sims.bfield.earth')" />
         <q-btn outline rounded no-caps color="grey-4" icon="swap_vert" :label="$t('sims.bfield.flip')" @click="I = -I" />
       </div>
+      <div class="row justify-center q-mt-sm"><VectorToggle /></div>
     </template>
   </SimFrame>
 </template>
 
 <script setup>
+import VectorToggle from 'components/ui/VectorToggle.vue'
+import { useVectors } from 'src/composables/vectors'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SimFrame from 'components/ui/SimFrame.vue'
 import { useReport } from 'src/composables/report'
+const vec = useVectors()
 
 // Магнитна индукция B. Прав проводник: B = μ₀I/(2πr), линиите са окръжности (правило на дясната ръка).
 // Соленоид (разрез): сбор от полетата на навивките, вътре почти еднородно, B ≈ μ₀·N·I/ℓ.
