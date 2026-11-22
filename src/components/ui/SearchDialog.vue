@@ -2,7 +2,7 @@
   <q-dialog v-model="open" position="top" @show="focus">
     <q-card class="search-card glass">
       <q-card-section class="q-pb-sm">
-        <q-input ref="inp" v-model="q" dark outlined rounded clearable autofocus color="primary" debounce="120" :placeholder="$t('search.placeholder')" @keyup.enter="go(flat[0])">
+        <q-input v-live="v => (q = v)" ref="inp" v-model="q" dark outlined rounded clearable autofocus color="primary" debounce="120" :placeholder="$t('search.placeholder')" @keyup.enter="go(flat[0])">
           <template #prepend><q-icon name="search" /></template>
         </q-input>
         <div class="text-faint q-mt-xs q-ml-sm" style="font-size:.8rem">{{ q ? $t('search.count', { n: total }) : $t('search.tip') }}</div>
@@ -37,6 +37,7 @@
 </template>
 
 <script setup>
+import { vLive } from 'src/composables/liveInput'
 import { ref, computed, watch, shallowRef, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'

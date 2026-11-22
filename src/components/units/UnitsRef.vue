@@ -31,7 +31,7 @@
 
     <!-- търсене и групи -->
     <section>
-      <q-input v-model="q" dense outlined dark clearable color="primary" :placeholder="$t('un.ref.search')" class="q-mb-sm">
+      <q-input v-live="v => (q = v)" v-model="q" dense outlined dark clearable color="primary" :placeholder="$t('un.ref.search')" class="q-mb-sm">
         <template #prepend><q-icon name="search" /></template>
       </q-input>
       <div class="row q-gutter-xs q-mb-md">
@@ -69,6 +69,7 @@
 </template>
 
 <script setup>
+import { vLive } from 'src/composables/liveInput'
 import { ref, computed, watch, nextTick, onMounted } from 'vue'
 import { BASE_UNITS, PREFIXES, SCHOOL_PREFIXES, QUANTITIES, GROUPS, NAMED, UNITS, sup } from 'src/data/units'
 import { useUnitText } from 'src/composables/unitText'

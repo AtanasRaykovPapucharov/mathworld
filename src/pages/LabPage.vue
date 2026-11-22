@@ -35,7 +35,7 @@
     </div>
 
     <!-- изборът на симулация е в диалог, отворен от бутона горе вдясно -->
-    <q-dialog v-model="picker" :position="$q.screen.lt.sm ? 'bottom' : 'right'" :maximized="$q.screen.lt.sm" @show="scrollToCurrent">
+    <q-dialog v-model="picker" :position="$q.screen.lt.sm ? 'bottom' : 'right'" :maximized="$q.screen.lt.sm" @show="onShow">
       <q-card class="picker">
         <q-card-section class="row items-center no-wrap q-pb-sm">
           <q-icon name="science" color="accent" size="24px" class="q-mr-sm" />
@@ -43,7 +43,7 @@
           <q-btn flat round dense icon="close" v-close-popup />
         </q-card-section>
         <q-card-section class="q-pt-none">
-          <q-input v-model="q" outlined dense clearable autofocus :placeholder="$t('lab.search')">
+          <q-input v-live="v => (q = v)" ref="inp" v-model="q" outlined dense clearable autofocus type="search" enterkeyhint="search" :placeholder="$t('lab.search')" @keyup.enter="pickFirst">
             <template #prepend><q-icon name="search" /></template>
           </q-input>
         </q-card-section>
@@ -66,16 +66,18 @@
 </template>
 
 <script setup>
+import { vLive } from 'src/composables/liveInput'
 import { ref, computed, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { PLAYABLE_WORLDS } from 'src/data/worlds'
 import { SIMS } from 'src/data/sims'
+import { SIM_TITLES } from 'src/data/simTitles'
 import SimHost from 'components/ui/SimHost.vue'
 import KeyIdea from 'components/ui/KeyIdea.vue'
 import MissionPanel from 'components/play/MissionPanel.vue'
 
-const { t } = useI18n(); const route = useRoute(); const router = useRouter()
+const { t, te, locale } = useI18n(); const route = useRoute(); const router = useRouter()
 const ALL = PLAYABLE_WORLDS.flatMap(w => w.chapters.map(c => ({ ...c, worldId: w.id })))
 const LAST = 'atlas.lab.last'
 const worldOf = c => PLAYABLE_WORLDS.find(w => w.id === c.worldId) || PLAYABLE_WORLDS[0]
@@ -89,11 +91,25 @@ watch(current, c => { try { localStorage.setItem(LAST, c.id) } catch {} }, { imm
 watch(() => route.query.sim, id => { const c = ALL.find(x => x.id === id); if (c) current.value = c })
 
 const picker = ref(false); const q = ref(''); const listEl = ref(null)
-const norm = s => String(s || '').toLowerCase()
-const filtered = computed(() => {
-  const n = norm(q.value).trim()
-  return PLAYABLE_WORLDS.map(w => ({ ...w, list: ALL.filter(c => c.worldId === w.id).filter(c => !n || norm(t(`chapters.${c.id}.idea.title`)).includes(n) || norm(t(`chapters.${c.id}.title`)).includes(n)) })).filter(w => w.list.length)
+// без главни букви и ударения, „ё“ = „е“; търси по всички думи (в произволен ред)
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/ё/g, 'е').replace(/[₀-₉]/g, d => '0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(d)])
+const tt = k => (te(k) ? t(k) : '')
+// текстът, в който се търси: заглавието на идеята, на главата и на симулацията, формулата, светът, класът
+const hay = computed(() => {
+  void locale.value
+  return Object.fromEntries(ALL.map(c => [c.id, norm([
+    tt(`chapters.${c.id}.idea.title`), tt(`chapters.${c.id}.title`), SIM_TITLES[c.sim] ? tt(SIM_TITLES[c.sim]) : '',
+    tt(`chapters.${c.id}.idea.formula`), tt(`chapters.${c.id}.sim`), tt(`worlds.${c.worldId}.name`), c.id, c.sim.replace(/Sim$/, ''), String(c.grade)
+  ].join(' '))]))
 })
+const filtered = computed(() => {
+  const words = norm(q.value).split(/\s+/).filter(Boolean)
+  return PLAYABLE_WORLDS.map(w => ({ ...w, list: ALL.filter(c => c.worldId === w.id).filter(c => !words.length || words.every(x => hay.value[c.id].includes(x))) })).filter(w => w.list.length)
+})
+const inp = ref(null)
+function onShow () { if (!q.value) scrollToCurrent() }
+watch(q, () => { if (listEl.value) listEl.value.scrollTop = 0 })
+function pickFirst () { const f = filtered.value[0]?.list[0]; if (f) select(f) }
 function openPicker () { q.value = ''; picker.value = true }
 async function scrollToCurrent () {
   await nextTick()
@@ -111,6 +127,7 @@ function select (c) {
 .pick-btn { flex: none; margin-top: 18px; }
 .cur { padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.03); border: 1px solid var(--line); border-left: 4px solid var(--wc); }
 .picker { width: 380px; max-width: 100vw; height: 100%; max-height: 100vh; display: flex; flex-direction: column; background: #161a3e; }
+@media (max-width: 599px) { .picker { width: 100vw; height: 100vh; height: 100dvh; } }
 .plist { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }
 .active-sim { background: rgba(245,196,81,.12); color: var(--gold-hi); }
 </style>

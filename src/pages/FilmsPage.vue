@@ -8,7 +8,7 @@
       <div class="row items-center q-gutter-sm q-mb-md">
         <q-btn-toggle v-model="filter" unelevated rounded no-caps dense toggle-color="primary" toggle-text-color="dark" color="grey-10" text-color="grey-4" class="filters"
           :options="FILTERS.map(x => ({ value: x, label: $t('films.filters.' + x) }))" />
-        <q-input v-model="q" dense outlined rounded clearable :placeholder="$t('films.search')" class="search">
+        <q-input v-live="v => (q = v)" v-model="q" dense outlined rounded clearable :placeholder="$t('films.search')" class="search">
           <template #prepend><q-icon name="search" /></template>
         </q-input>
         <q-space />
@@ -61,6 +61,7 @@
 </template>
 
 <script setup>
+import { vLive } from 'src/composables/liveInput'
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
