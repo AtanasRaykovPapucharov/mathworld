@@ -469,7 +469,7 @@
         <!-- скрива се, когато долният бутон „Готов съм за изпитанието“ се вижда, за да няма два -->
         <transition name="fade">
         <q-page-sticky
-            v-if="stage === 'explore' && $q.screen.lt.lg && !ctaVisible"
+            v-if="stage === 'explore' && $q.screen.gt.xs && $q.screen.lt.lg && !ctaVisible"
             position="bottom"
             :offset="[0, 16]"
         >
