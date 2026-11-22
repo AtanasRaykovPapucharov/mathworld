@@ -27,9 +27,12 @@
           &nbsp;=&nbsp; <span style="color:#f5c451">{{ h }}·100</span> + <span style="color:#b8abff">{{ t }}·10</span> + <span style="color:#3dd6c6">{{ u }}</span>
         </div>
       </div>
-      <div class="row q-gutter-sm justify-center">
-        <q-btn v-for="b in [1, 10, 100]" :key="b" unelevated rounded :color="b === 1 ? 'accent' : b === 10 ? 'secondary' : 'primary'" text-color="dark" no-caps :label="'+' + b" :disable="busy || value + b > 999" @click="add(b)" />
-        <q-btn outline rounded color="grey-4" no-caps label="−1" :disable="busy || value === 0" @click="minus" />
+      <!-- първи ред: +100, +10, +1, −1, −10, −100; втори ред: броене и случайно число -->
+      <div class="row q-gutter-sm justify-center no-wrap pv-row">
+        <q-btn v-for="b in [100, 10, 1]" :key="'p' + b" unelevated rounded :color="b === 1 ? 'accent' : b === 10 ? 'secondary' : 'primary'" text-color="dark" no-caps :label="'+' + b" :disable="busy || value + b > 999" class="pv-btn" @click="add(b)" />
+        <q-btn v-for="b in [1, 10, 100]" :key="'m' + b" outline rounded :color="b === 1 ? 'accent' : b === 10 ? 'secondary' : 'primary'" no-caps :label="'−' + b" :disable="busy || value < b" class="pv-btn" @click="minus(b)" />
+      </div>
+      <div class="row q-gutter-sm justify-center q-mt-xs">
         <q-btn flat rounded color="primary" no-caps :icon="auto ? 'pause' : 'play_arrow'" :label="$t('sims.placeValue.count')" @click="toggleAuto" />
         <q-btn flat rounded color="grey-5" no-caps icon="casino" :label="$t('sims.placeValue.random')" :disable="busy" @click="setN(Math.floor(Math.random() * 1000))" />
       </div>
@@ -75,10 +78,10 @@ async function add (b) {
   if (b === 1) u.value++; else if (b === 10) t.value++; else h.value++
   await carry(); busy.value = false
 }
-function minus () {
-  if (u.value > 0) { u.value--; return }
-  if (t.value > 0) { t.value--; u.value = 9; return }
-  h.value--; t.value = 9; u.value = 9
+// изваждане на 1, 10 или 100 (със заемане от по-горния ред)
+function minus (b = 1) {
+  const n = value.value - b; if (n < 0) return
+  h.value = Math.floor(n / 100); t.value = Math.floor(n / 10) % 10; u.value = n % 10
 }
 function setN (n) { stopAuto(); h.value = Math.floor(n / 100); t.value = Math.floor(n / 10) % 10; u.value = n % 10 }
 function toggleAuto () {
@@ -96,4 +99,9 @@ onBeforeUnmount(stopAuto)
 .hdr { font-size: 15px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .big { font-size: 2.2rem; letter-spacing: .05em; }
 @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@media (max-width: 599px) {
+  .pv-row { margin-left: -4px; }
+  .pv-row > * { margin-left: 4px !important; }
+  .pv-btn { padding: 4px 8px; min-width: 0; font-size: .85rem; }
+}
 </style>

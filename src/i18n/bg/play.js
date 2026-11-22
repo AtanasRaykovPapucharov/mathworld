@@ -67,7 +67,7 @@ export default {
   },
   arcade: {
     kicker: 'Мини игри',
-    title: 'Аркада',
+    title: 'Мини-игри',
     best: 'Рекорд: {n}',
     points: 'Точки',
     next: 'Следваща',

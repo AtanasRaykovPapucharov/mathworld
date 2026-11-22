@@ -5,6 +5,8 @@
       <h2>{{ $t('nb.title') }}</h2>
       <p class="text-soft q-mt-sm" style="max-width: 680px">{{ $t('nb.intro') }}</p>
 
+      <LockedPanel v-if="!un.isOpen('page', 'notebook')" :item="un.unlockOf('page', 'notebook')" />
+      <template v-else>
       <div class="glass q-pa-md row items-center q-col-gutter-md q-mb-lg">
         <div class="col-12 col-sm">
           <div class="text-weight-bold">{{ $t('nb.count', { n: nb.entries.length }) }}</div>
@@ -58,6 +60,7 @@
           </div>
         </div>
       </template>
+      </template>
     </div>
   </q-page>
 </template>
@@ -67,6 +70,9 @@ import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
 import { useNotebook, NOTE_EVERY } from 'stores/notebook'
+import LockedPanel from 'components/ui/LockedPanel.vue'
+import { useUnlocks } from 'src/composables/unlocks'
+const un = useUnlocks()
 import { nbField, nbFmt, nbSrcLabel } from 'src/composables/notebook'
 
 const { t, te, locale } = useI18n(); const $q = useQuasar(); const nb = useNotebook()

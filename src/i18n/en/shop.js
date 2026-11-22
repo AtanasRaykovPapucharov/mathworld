@@ -4,10 +4,21 @@ export default {
   ui: { close: 'Close' },
   shop: {
     kicker: 'Nula’s Shop',
-    title: 'School supplies, books and surprises',
+    title: 'Tools and surprises',
     intro: 'You pay with diamonds: {star} for every star in the challenges and {world} for every completed world. Buying never takes away your progress.',
     balance: 'diamonds',
     cats: { tools: 'Supplies', books: 'Books', avatars: 'Colours for Nula', boosts: 'Jokers' },
+    unlock: {
+      sensor: 'Unlocks one more sensor in "Sensors": live measurements with your phone.',
+      game: 'Unlocks one more mini-game.',
+      page: 'Unlocks the Lab notebook: save measurements and experiments, compare them and download a table.',
+      earn: 'It also unlocks by itself when you collect {n} crystals.',
+      locked: 'This tool is still locked. Buy it with diamonds or keep on travelling.',
+      buy: 'Unlock for {n}',
+      orEarn: 'or collect {n} crystals (you have {have})',
+      earned: 'Earned',
+      new: 'New tool: {name}!'
+    },
     useful: 'useful',
     owned: 'Yours',
     have: 'You have: {n}',

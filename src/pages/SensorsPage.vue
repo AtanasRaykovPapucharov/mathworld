@@ -9,13 +9,13 @@
         <q-tab name="motion" icon="vibration" :label="$t('sens.motion')" />
         <q-tab name="sound" icon="graphic_eq" :label="$t('sens.sound')" />
         <q-tab name="compass" icon="explore" :label="$t('sens.compass')" />
-        <q-tab name="level" icon="straighten" :label="$t('sens.level')" />
-        <q-tab name="gyro" icon="360" :label="$t('sens.gyro')" />
-        <q-tab name="light" icon="light_mode" :label="$t('sens.light')" />
-        <q-tab name="gps" icon="satellite_alt" :label="$t('sens.gps')" />
-        <q-tab name="tone" icon="speaker" :label="$t('sens.tone')" />
-        <q-tab name="pend" icon="timer" :label="$t('sens.pend')" />
-        <q-tab name="sky" icon="nights_stay" :label="$t('sens.sky')" />
+        <q-tab name="level" :icon="un.isOpen('sensor', 'level') ? 'straighten' : 'lock'" :label="$t('sens.level')" :class="{ 'tab-locked': !un.isOpen('sensor', 'level') }" />
+        <q-tab name="gyro" :icon="un.isOpen('sensor', 'gyro') ? '360' : 'lock'" :label="$t('sens.gyro')" :class="{ 'tab-locked': !un.isOpen('sensor', 'gyro') }" />
+        <q-tab name="light" :icon="un.isOpen('sensor', 'light') ? 'light_mode' : 'lock'" :label="$t('sens.light')" :class="{ 'tab-locked': !un.isOpen('sensor', 'light') }" />
+        <q-tab name="gps" :icon="un.isOpen('sensor', 'gps') ? 'satellite_alt' : 'lock'" :label="$t('sens.gps')" :class="{ 'tab-locked': !un.isOpen('sensor', 'gps') }" />
+        <q-tab name="tone" :icon="un.isOpen('sensor', 'tone') ? 'speaker' : 'lock'" :label="$t('sens.tone')" :class="{ 'tab-locked': !un.isOpen('sensor', 'tone') }" />
+        <q-tab name="pend" :icon="un.isOpen('sensor', 'pend') ? 'timer' : 'lock'" :label="$t('sens.pend')" :class="{ 'tab-locked': !un.isOpen('sensor', 'pend') }" />
+        <q-tab name="sky" :icon="un.isOpen('sensor', 'sky') ? 'nights_stay' : 'lock'" :label="$t('sens.sky')" :class="{ 'tab-locked': !un.isOpen('sensor', 'sky') }" />
       </q-tabs>
 
       <div class="row q-col-gutter-lg">
@@ -93,6 +93,7 @@
                 </div>
               </div>
             </template>
+            <LockedPanel v-else-if="!un.isOpen('sensor', tab)" :item="un.unlockOf('sensor', tab)" class="q-ma-sm" />
             <LevelSensor v-else-if="tab === 'level'" ref="devRef" />
             <GyroSensor v-else-if="tab === 'gyro'" ref="devRef" />
             <LightSensor v-else-if="tab === 'light'" ref="devRef" />
@@ -100,7 +101,7 @@
             <ToneSensor v-else-if="tab === 'tone'" ref="devRef" />
             <PendulumSensor v-else-if="tab === 'pend'" ref="devRef" />
             <SkySensor v-else-if="tab === 'sky'" ref="devRef" />
-            <div class="row justify-end q-mt-sm">
+            <div v-if="un.isOpen('sensor', tab) && un.isOpen('page', 'notebook')" class="row justify-end q-mt-sm">
               <NoteButton :key="tab" :src="tab" :reading="reading" />
             </div>
           </div>
@@ -131,6 +132,9 @@ import LightSensor from 'components/sensors/LightSensor.vue'
 import GpsSensor from 'components/sensors/GpsSensor.vue'
 import ToneSensor from 'components/sensors/ToneSensor.vue'
 import NoteButton from 'components/ui/NoteButton.vue'
+import LockedPanel from 'components/ui/LockedPanel.vue'
+import { useUnlocks } from 'src/composables/unlocks'
+const un = useUnlocks()
 import { defineAsyncComponent } from 'vue'
 import SimSkeleton from 'components/ui/SimSkeleton.vue'
 const PendulumSensor = defineAsyncComponent(() => import('components/sensors/PendulumSensor.vue'))
@@ -281,4 +285,5 @@ onBeforeUnmount(stopAll)
 .exp:last-of-type { border-bottom: 0; }
 .ch-link { font-size: .85rem; color: var(--gold-hi, #ffe7a3); text-decoration: none; }
 .safety { font-size: .85rem; padding: 8px 10px; border-radius: 10px; background: rgba(127,224,168,.08); color: #bff0d3; }
+.tab-locked { opacity: .6; }
 </style>

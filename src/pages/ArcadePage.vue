@@ -7,14 +7,16 @@
       <!-- избор на игра -->
       <div v-if="!game" class="row q-col-gutter-lg q-mt-sm">
         <div v-for="g in GAMES" :key="g.id" class="col-12 col-sm-6 col-md-4">
-          <div class="glass game q-pa-lg column" :style="{ '--gc': g.color }" @click="open(g.id)">
+          <div class="glass game q-pa-lg column" :class="{ locked: !un.isOpen('game', g.id) }" :style="{ '--gc': g.color }" @click="open(g.id)">
             <div class="row items-center no-wrap">
               <q-icon :name="g.icon" size="44px" :style="{ color: g.color }" />
+              <q-chip v-if="!un.isOpen('game', g.id)" dense icon="lock" color="grey-9" text-color="grey-4" class="q-ml-sm">{{ un.unlockOf('game', g.id).price }} 💎</q-chip>
               <q-badge v-if="g.isNew" rounded color="accent" text-color="dark" class="q-ml-sm" :label="$t('play.arcade.new')" />
             </div>
             <div class="font-title q-mt-sm" style="font-size:1.5rem">{{ $t(g.key ? `${g.key}.name` : `play.arcade.${g.id}.name`) }}</div>
             <p class="text-soft col q-mt-xs">{{ $t(g.key ? `${g.key}.desc` : `play.arcade.${g.id}.desc`) }}</p>
-            <div v-if="g.id === 'quick'" class="text-faint">{{ $t('quick.best', { n: play.quick.best }) }}</div>
+            <div v-if="!un.isOpen('game', g.id)" class="text-faint">{{ $t('shop.unlock.orEarn', { n: un.unlockOf('game', g.id).crystals, have: progress.crystals }) }}</div>
+            <div v-else-if="g.id === 'quick'" class="text-faint">{{ $t('quick.best', { n: play.quick.best }) }}</div>
             <div v-else-if="g.id === 'conquest'" class="text-faint">{{ $t('cq.best', { n: play.arcade.conquest || 0 }) }}</div>
             <div v-else-if="g.id !== 'duel'" class="text-faint">{{ $t('play.arcade.best', { n: play.arcade[g.id] || 0 }) }}</div>
           </div>
@@ -85,12 +87,18 @@
         </div>
       </div>
     </div>
+    <q-dialog :model-value="!!lockedItem" @update:model-value="v => { if (!v) lockedItem = null }">
+      <div style="width:min(460px,94vw)"><LockedPanel v-if="lockedItem" :item="lockedItem" /></div>
+    </q-dialog>
   </q-page>
 </template>
 
 <script setup>
 import ConquestGame from 'components/arcade/ConquestGame.vue'
 import PairsGame from 'components/arcade/PairsGame.vue'
+import LockedPanel from 'components/ui/LockedPanel.vue'
+import { useUnlocks } from 'src/composables/unlocks'
+import { useProgress } from 'stores/progress'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePlay } from 'stores/play'
@@ -169,7 +177,10 @@ function onKey (e) {
 }
 
 function finish (mode, sc, dia) { reward.value = dia; play.arcadeScore(mode, sc, dia) }
+const un = useUnlocks(); const progress = useProgress()
+const lockedItem = ref(null)
 function open (id) {
+  if (!un.isOpen('game', id)) { lockedItem.value = un.unlockOf('game', id); return }
   if (id === 'geo') { router.push({ name: 'map', query: { quiz: '1' } }); return }
   if (id === 'quick') { router.push({ name: 'quick' }); return }
   clearInterval(timer); game.value = id; score.value = 0; reward.value = 0
@@ -198,4 +209,5 @@ onBeforeUnmount(() => { clearInterval(timer); window.removeEventListener('keydow
 .opt { min-width: 80px; font-weight: 900; font-size: 1.3rem; }
 .shake { animation: shakeX .4s; }
 @keyframes shakeX { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.game.locked { opacity: .72; filter: saturate(.6); }
 </style>

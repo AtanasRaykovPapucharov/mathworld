@@ -26,7 +26,7 @@
                 <q-icon name="arrow_forward" size="14px" /> {{ $t('home.toChapter') }}: {{ $t(`chapters.${e.id}.title`) }}
               </router-link>
               <q-icon v-if="doneKeys.has(e.key)" name="task_alt" color="positive" size="20px"><q-tooltip>{{ $t('nb.didIt') }}</q-tooltip></q-icon>
-              <NoteButton kind="home" :src="e.key" flat dense :label="$t('nb.did')" class="did" />
+              <NoteButton v-if="un.isOpen('page', 'notebook')" kind="home" :src="e.key" flat dense :label="$t('nb.did')" class="did" />
             </div>
           </div>
         </div>
@@ -42,6 +42,8 @@ import { useRoute } from 'vue-router'
 import { ALL_CHAPTERS, PLAYABLE_WORLDS } from 'src/data/worlds'
 import { useNotebook } from 'stores/notebook'
 import NoteButton from 'components/ui/NoteButton.vue'
+import { useUnlocks } from 'src/composables/unlocks'
+const un = useUnlocks()
 
 // Всички опити „Опитай вкъщи“, подредени по светове. Текстовете са в i18n (home.items.<глава>).
 const { tm, rt } = useI18n(); const route = useRoute()

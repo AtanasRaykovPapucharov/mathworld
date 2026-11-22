@@ -30,7 +30,7 @@
           <span class="q-ml-xs text-weight-bold">{{ profile.diamonds }}</span>
           <q-tooltip>{{ $t('nav.diamonds') }} · {{ $t('nav.crystals') }}: {{ progress.crystals }}/{{ progress.totalCrystals }}</q-tooltip>
         </router-link>
-        <q-btn flat round dense :to="{ name: 'profile' }" class="q-mr-sm">
+        <q-btn flat round dense :to="{ name: 'profile' }" class="q-mr-sm gt-xs">
           <UserAvatar :size="32" :alt="$t('nav.profile')" />
           <q-tooltip>{{ $t('nav.profile') }}</q-tooltip>
         </q-btn>
@@ -143,6 +143,7 @@
             <q-item v-for="l in links.filter(x => x.sec === sec && (!x.owned || profile.has(x.owned)))" :key="l.name" clickable v-ripple dense :to="{ name: l.name }" exact active-class="nav-active" class="nav-item">
               <q-item-section avatar><q-icon :name="l.icon" size="20px" /></q-item-section>
               <q-item-section>{{ $t(l.label) }}</q-item-section>
+              <q-item-section v-if="l.lock && !un.isOpen(...l.lock)" side><q-icon name="lock" size="16px" class="text-faint" /></q-item-section>
             </q-item>
           </q-list>
         </template>
@@ -195,16 +196,17 @@
             </q-item>
           </q-list>
         </template>
-        <!-- други книги-игри от поредицата -->
+        <!-- други: книгите от поредицата, за учителите, за родителите -->
         <q-separator dark class="q-my-md q-mx-md" />
-        <div class="nav-sec text-overline text-faint q-px-lg">{{ $t('series.kicker') }}</div>
+        <div class="nav-sec text-overline text-faint q-px-lg">{{ $t('ux.sections.other') }}</div>
         <q-list dense class="q-px-sm">
           <q-item clickable v-ripple :to="{ name: 'series' }" active-class="nav-active" class="nav-item">
             <q-item-section avatar><q-icon name="auto_stories" size="20px" /></q-item-section>
-            <q-item-section>
-              <q-item-label>{{ $t('series.title') }}</q-item-label>
-              <q-item-label caption class="text-faint ellipsis">{{ SERIES.map(b => $t(`series.items.${b.id}.title`)).join(' · ') }}</q-item-label>
-            </q-item-section>
+            <q-item-section>{{ $t('series.title') }}</q-item-section>
+          </q-item>
+          <q-item v-for="l in links.filter(x => x.sec === 'other')" :key="l.name" clickable v-ripple :to="{ name: l.name }" exact active-class="nav-active" class="nav-item">
+            <q-item-section avatar><q-icon :name="l.icon" size="20px" /></q-item-section>
+            <q-item-section>{{ $t(l.label) }}</q-item-section>
           </q-item>
         </q-list>
       </nav>
@@ -236,6 +238,8 @@
 </template>
 
 <script setup>
+import { useUnlocks } from 'src/composables/unlocks'
+import { UNLOCKS } from 'src/data/shop'
 import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
 import { useRouter, useRoute } from 'vue-router'
@@ -245,7 +249,7 @@ import { useSettings } from 'stores/settings'
 import { useProfile } from 'stores/profile'
 import { installPrompt, promptInstall } from 'boot/pwa'
 import { initSound, sfx } from 'src/composables/sound'
-import { onMounted, ref, computed, watchEffect } from 'vue'
+import { onMounted, ref, computed, watch, watchEffect } from 'vue'
 import StarField from 'components/ui/StarField.vue'
 import UserAvatar from 'components/avatar/UserAvatar.vue'
 import SearchDialog from 'components/ui/SearchDialog.vue'
@@ -254,7 +258,6 @@ import CardDropDialog from 'components/play/CardDropDialog.vue'
 import DailyMissions from 'components/play/DailyMissions.vue'
 import VoiceSettings from 'components/ui/VoiceSettings.vue'
 import { stopSpeaking } from 'src/composables/speech'
-import { SERIES } from 'src/data/series'
 import { usePlay } from 'stores/play'
 import { PLAYABLE_WORLDS, ALL_CHAPTERS } from 'src/data/worlds'
 
@@ -283,6 +286,14 @@ function randomChapter () {
   goChapter(open[Math.floor(Math.random() * open.length)])
 }
 const SECTIONS = ['journey', 'games', 'collections']
+// известие, когато помагало се отключи само (събрани кристали)
+const un = useUnlocks()
+let seenOpen = null
+try { seenOpen = JSON.parse(localStorage.getItem('atlas.unlocks.seen') || 'null') } catch { seenOpen = null }
+watch(un.openIds, ids => {
+  if (seenOpen) for (const id of ids) if (!seenOpen.includes(id)) { const it = UNLOCKS.find(u => u.id === id); if (it && !settings.lesson) $q.notify({ message: t('shop.unlock.new', { name: un.nameOf(it) }), icon: 'lock_open', color: 'positive', textColor: 'dark', timeout: 3500 }) }
+  seenOpen = ids; try { localStorage.setItem('atlas.unlocks.seen', JSON.stringify(ids)) } catch {}
+}, { immediate: true })
 const SECTIONS_R = ['me']
 // в менюто „Светът на Числата“ → „Числата“ (заглавието „Светове“ стои отгоре)
 const shortWorld = id => t(`worlds.${id}.name`).replace(/^(Светът на|The World of|World of)\s+/, '').replace(/^./, c => c.toUpperCase())
@@ -294,18 +305,17 @@ const links = [
   { sec: 'games', name: 'lab', icon: 'science', label: 'nav.lab' },
   { sec: 'games', name: 'sensors', icon: 'sensors', label: 'sens.nav' },
   { sec: 'games', name: 'experiments', icon: 'home_work', label: 'home.nav' },
-  { sec: 'games', name: 'notebook', icon: 'edit_note', label: 'nb.nav' },
+  { sec: 'games', name: 'notebook', icon: 'edit_note', label: 'nb.nav', lock: ['page', 'notebook'] },
   { sec: 'games', name: 'arcade', icon: 'sports_esports', label: 'play.arcade.title' },
   { sec: 'collections', name: 'album', icon: 'collections_bookmark', label: 'play.album.title' },
   { sec: 'collections', name: 'scientists', icon: 'school', label: 'sci.nav' },
   { sec: 'collections', name: 'nobel', icon: 'military_tech', label: 'nobel.nav' },
   { sec: 'collections', name: 'map', icon: 'travel_explore', label: 'map.nav' },
   { sec: 'collections', name: 'films', icon: 'movie', label: 'films.nav' },
-  { sec: 'me', name: 'formulas', icon: 'menu_book', label: 'nav.formulas', owned: 'formulas' },
   { sec: 'me', name: 'profile', icon: 'person', label: 'nav.profile' },
-  { sec: 'me', name: 'report', icon: 'summarize', label: 'rep.nav' },
-  { sec: 'me', name: 'teachers', icon: 'cast_for_education', label: 'teach.nav' },
-  { sec: 'me', name: 'shop', icon: 'storefront', label: 'nav.shop' }
+  { sec: 'me', name: 'shop', icon: 'storefront', label: 'nav.shop' },
+  { sec: 'other', name: 'teachers', icon: 'cast_for_education', label: 'ux.forTeachers' },
+  { sec: 'other', name: 'report', icon: 'summarize', label: 'ux.forParents' }
 ]
 // долна лента на телефон: най-честите места
 const TABS = [

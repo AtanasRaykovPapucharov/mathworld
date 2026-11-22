@@ -132,7 +132,9 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { useQuasar } from 'quasar'
+import { useUnlocks } from 'src/composables/unlocks'
 import { loadLeaflet } from 'src/composables/leaflet'
 import { useI18n } from 'vue-i18n'
 import 'leaflet/dist/leaflet.css'
@@ -145,6 +147,7 @@ import ScientistPortrait from 'components/play/ScientistPortrait.vue'
 import { sfx } from 'src/composables/sound'
 
 const { t, locale } = useI18n()
+const unl = useUnlocks(); const router = useRouter(); const $q = useQuasar()
 const route = useRoute()
 const play = usePlay()
 const mapEl = ref(null); const listEl = ref(null); const quizEl = ref(null)
@@ -294,6 +297,8 @@ function haversine (a, b) {
 }
 function startQuiz () {
   if (!map) return
+  // мини-играта „Къде се е случило?“ се отключва от Магазина или с кристали
+  if (!unl.isOpen('game', 'geo')) { $q.notify({ message: t('shop.unlock.locked'), icon: 'lock', color: 'dark', actions: [{ label: t('nav.shop'), color: 'primary', handler: () => router.push({ name: 'shop' }) }] }); return }
   playing.value = false; sel.value = null; mobileTab.value = 'map'
   if (prevMarker) { prevMarker.m.setIcon(iconFor(prevMarker.ev, false)); prevMarker = null }
   const pool = [...EVENTS].sort(() => Math.random() - 0.5).slice(0, ROUNDS)

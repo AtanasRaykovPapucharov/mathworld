@@ -67,7 +67,7 @@ export default {
   },
   arcade: {
     kicker: 'Mini games',
-    title: 'Arcade',
+    title: 'Mini-games',
     best: 'Record: {n}',
     points: 'Points',
     next: 'Next',

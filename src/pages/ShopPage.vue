@@ -40,18 +40,19 @@
             <div class="pic" :class="{ rainbow: it.color === 'rainbow' }">
               <NulaOrb v-if="it.effect === 'avatar'" :size="72" :color="it.color" still />
               <q-icon v-else :name="it.icon" size="54px" />
-              <q-badge v-if="it.effect && it.effect !== 'avatar' && it.effect !== 'book'" class="fx" color="positive" text-color="dark" :label="$t('shop.useful')" />
+              <q-icon v-if="it.effect === 'unlock' && !owned(it)" name="lock" size="20px" class="fx lockfx" />
             </div>
             <div class="q-pa-md col column">
-              <div class="text-weight-bold">{{ $t(`shop.items.${it.id}.name`) }}</div>
+              <div class="text-weight-bold">{{ it.effect === 'unlock' ? un.nameOf(it) : $t(`shop.items.${it.id}.name`) }}</div>
               <div v-if="it.cat === 'books'" class="text-faint" style="font-size:.8rem">{{ $t(`shop.items.${it.id}.author`) }} · {{ $t(`shop.items.${it.id}.year`) }}</div>
-              <div class="text-soft q-mt-xs col" style="font-size:.88rem">{{ $t(`shop.items.${it.id}.desc`) }}</div>
+              <div class="text-soft q-mt-xs col" style="font-size:.88rem">{{ it.effect === 'unlock' ? un.descOf(it) : $t(`shop.items.${it.id}.desc`) }}</div>
               <div class="row items-center q-mt-md">
                 <span v-if="it.consumable && profile.owned[it.id]" class="text-faint" style="font-size:.85rem">{{ $t('shop.have', { n: profile.owned[it.id] }) }}</span>
                 <q-space />
                 <q-btn v-if="owned(it) && it.effect === 'book'" unelevated rounded no-caps color="primary" text-color="dark" icon="auto_stories" :label="$t('shop.read')" @click="openBook(it.id)" />
                 <q-btn v-else-if="owned(it) && it.effect === 'avatar'" :disable="profile.avatar === it.id" unelevated rounded no-caps color="secondary" :label="profile.avatar === it.id ? $t('shop.wearing') : $t('shop.wear')" @click="profile.avatar = it.id" />
                 <q-btn v-else-if="owned(it) && it.effect === 'formulas'" unelevated rounded no-caps color="primary" text-color="dark" icon="menu_book" :label="$t('shop.open')" :to="{ name: 'formulas' }" />
+                <q-chip v-else-if="owned(it) && it.effect === 'unlock' && !profile.has(it.id)" dense color="primary" text-color="dark" icon="emoji_events">{{ $t('shop.unlock.earned') }}</q-chip>
                 <q-chip v-else-if="owned(it)" dense color="positive" text-color="dark" icon="check">{{ $t('shop.owned') }}</q-chip>
                 <q-btn v-else unelevated rounded no-caps :color="profile.diamonds >= it.price ? 'accent' : 'grey-8'" :text-color="profile.diamonds >= it.price ? 'dark' : 'grey-5'" icon="diamond" :label="String(it.price)" @click="buy(it)" />
               </div>
@@ -69,6 +70,7 @@ import { ref, computed } from 'vue'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { SHOP, CATS } from 'src/data/shop'
+import { useUnlocks } from 'src/composables/unlocks'
 import { useProfile, PER_STAR, PER_WORLD } from 'stores/profile'
 import { sfx } from 'src/composables/sound'
 import NulaOrb from 'components/ui/NulaOrb.vue'
@@ -89,14 +91,15 @@ const COLLECT = [
   { id: 'pack', icon: 'style', color: '#f5c451', meta: () => t('buy.progress', { n: play.cardCount, m: 118 }) }
 ]
 const items = computed(() => SHOP.filter(i => i.cat === cat.value))
-const owned = it => !it.consumable && profile.has(it.id)
+const un = useUnlocks()
+const owned = it => !it.consumable && (profile.has(it.id) || (it.effect === 'unlock' && un.isOpenItem(it)))
 const bookOpen = ref(false); const bookId = ref('')
 function openBook (id) { bookId.value = id; bookOpen.value = true }
 function buy (it) {
   if (profile.diamonds < it.price) { sfx('error'); $q.notify({ message: t('shop.notEnough', { n: it.price - profile.diamonds }), color: 'dark', icon: 'diamond' }); return }
   if (profile.buy(it.id)) {
     sfx('win')
-    $q.notify({ message: t('shop.bought', { name: t(`shop.items.${it.id}.name`) }), color: 'positive', textColor: 'dark', icon: 'shopping_bag' })
+    $q.notify({ message: t('shop.bought', { name: it.effect === 'unlock' ? un.nameOf(it) : t(`shop.items.${it.id}.name`) }), color: 'positive', textColor: 'dark', icon: 'shopping_bag' })
     if (it.effect === 'book') openBook(it.id)
   }
 }
@@ -112,5 +115,6 @@ function buy (it) {
   background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--ic) 25%, transparent), transparent 70%); }
 .pic.rainbow { animation: hue 6s linear infinite; }
 .fx { position: absolute; top: 10px; right: 10px; }
+.lockfx { color: #e9e6ff; background: #262a55; border-radius: 50%; padding: 5px; }
 @keyframes hue { to { filter: hue-rotate(360deg) } }
 </style>
