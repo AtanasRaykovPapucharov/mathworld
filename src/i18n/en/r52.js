@@ -1,5 +1,11 @@
 // Round 52 texts. The characters { } @ $ | are special in vue-i18n.
 export default {
+  welcome: {
+    title: 'A gift for the road!',
+    msg: 'You get {n} 💎 diamonds to start your journey. In the Shop you can use them to unlock sensors, mini-games and new avatars. Would you like to visit the Shop now?',
+    shop: 'Go to the Shop',
+    later: 'Later'
+  },
   friend: {
     share: 'Challenge a friend',
     title: 'Challenge a friend',

@@ -13,8 +13,9 @@
         </div></div>
       </div>
       <q-tabs v-model="cat" dense no-caps align="left" active-color="primary" indicator-color="primary" class="q-mb-md text-grey-5">
-        <q-tab v-for="c in CATS" :key="c" :name="c" :label="$t('shop.cats.' + c)" />
+        <q-tab name="tools" :label="$t('shop.cats.tools')" />
         <q-tab name="collect" :label="$t('buy.cat')" />
+        <q-tab name="avatars" :label="$t('shop.cats.avatars')" />
       </q-tabs>
       <!-- Колекции: елемент по избор, учен по избор, пакет карти -->
       <div v-if="cat === 'collect'" class="row q-col-gutter-md">
@@ -69,7 +70,7 @@
 import { ref, computed } from 'vue'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
-import { SHOP, CATS } from 'src/data/shop'
+import { SHOP } from 'src/data/shop'
 import { useUnlocks } from 'src/composables/unlocks'
 import { useProfile, PER_STAR, PER_WORLD } from 'stores/profile'
 import { sfx } from 'src/composables/sound'

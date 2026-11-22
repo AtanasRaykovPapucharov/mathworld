@@ -105,7 +105,7 @@ import { sfx } from 'src/composables/sound'
 
 const { t, locale } = useI18n()
 const play = usePlay()
-const FILTERS = ['all', 'p', 'c', 'women', 'gallery']
+const FILTERS = ['all', 'p', 'c', 'women', 'twice', 'gallery']
 const route = useRoute()
 const filter = ref('all'); const q = ref(String(route.query.q || '')); const newest = ref(true)
 watch(() => route.query.q, v => { if (v) q.value = String(v) })
@@ -133,6 +133,7 @@ const list = computed(() => {
   const out = LAUREATES.filter(r => {
     if (filter.value === 'p' || filter.value === 'c') { if (r[1] !== filter.value) return false }
     if (filter.value === 'women' && !r[7]) return false
+    if (filter.value === 'twice' && !twice.has(r[2])) return false
     if (filter.value === 'gallery' && !r[9]) return false
     if (!n) return true
     return [r[2], nameOf(r), String(r[0]), r[5] ? t('nobel.countries.' + r[5]) : '', MOTIVATION.en[r[8]], MOTIVATION.bg[r[8]]].some(x => norm(x).includes(n))

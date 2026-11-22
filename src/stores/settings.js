@@ -21,8 +21,17 @@ export const useSettings = defineStore('settings', () => {
   const contrast = ref(!!s.contrast) // по-висок контраст
   const voiceName = ref(s.voiceName || {}) // избраният глас за всеки език: { bg: 'име', en: 'име' }; празно = автоматично
   watch(volume, v => { if (v <= 0 && typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel() })
+  // при сила 0% ефектите и звукът при натискане се изключват; при връщане на звука се връщат както са били
+  let saved = s.savedFx || null
+  if (volume.value <= 0) { sfx.value = false; clicks.value = false }
+  watch(volume, (v, old) => {
+    if (v <= 0 && old > 0) { saved = { sfx: sfx.value, clicks: clicks.value }; sfx.value = false; clicks.value = false }
+    else if (v > 0 && old <= 0) { sfx.value = saved ? saved.sfx : true; clicks.value = saved ? saved.clicks : true; saved = null }
+  })
+  // ако ефект се включи ръчно при 0%, връщаме и силата на звука
+  watch([sfx, clicks], ([a, b]) => { if ((a || b) && volume.value <= 0) { saved = null; volume.value = 0.3 } })
   watch([volume, sfx, music, clicks, bigText, calm, readAloud, voiceRate, voicePitch, voiceName, lesson, readable, contrast], () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ volume: volume.value, sfx: sfx.value, music: music.value, clicks: clicks.value, bigText: bigText.value, calm: calm.value, readAloud: readAloud.value, voiceRate: voiceRate.value, voicePitch: voicePitch.value, voiceName: voiceName.value, lesson: lesson.value, readable: readable.value, contrast: contrast.value })) } catch (e) { /* ignore */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ volume: volume.value, sfx: sfx.value, music: music.value, clicks: clicks.value, bigText: bigText.value, calm: calm.value, readAloud: readAloud.value, voiceRate: voiceRate.value, voicePitch: voicePitch.value, voiceName: voiceName.value, lesson: lesson.value, readable: readable.value, contrast: contrast.value, savedFx: saved })) } catch (e) { /* ignore */ }
   })
   return { lesson, readable, contrast, volume, sfx, music, clicks, bigText, calm, readAloud, voiceRate, voicePitch, voiceName }
 })

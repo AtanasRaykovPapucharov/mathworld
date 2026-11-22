@@ -60,7 +60,7 @@
       <g transform="translate(88 88)">
         <circle r="17" fill="url(#coin-t)" stroke="#8a6416" stroke-width="1.5" />
         <circle r="12.5" fill="none" stroke="#a87920" stroke-width="1" />
-        <text y="6" text-anchor="middle" font-size="17" font-weight="900" fill="#7a5410" font-family="Georgia, serif">$</text>
+        <text y="6" text-anchor="middle" font-size="17" font-weight="900" fill="#7a5410" font-family="Georgia, serif">€</text>
       </g>
     </template>
   </svg>

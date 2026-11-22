@@ -106,7 +106,7 @@
                         />
                     </g>
 
-                    <!-- връзки: Физиката е в центъра и е свързана с всички светове -->
+                    <!-- връзки: Върхът на Знанието е в центъра и е свързан с всички светове -->
                     <g class="links">
                         <path
                             v-for="l in links"
@@ -121,7 +121,7 @@
                             stroke-linecap="round"
                             class="route"
                         />
-                        <!-- искри в двете посоки: към Физиката и обратно към света -->
+                        <!-- искри в двете посоки: към центъра и обратно към света -->
                         <circle
                             v-for="l in links"
                             :key="'in' + l.id"
@@ -704,7 +704,10 @@ import { useProgress } from "stores/progress";
 import { usePlay as usePlayFin } from "stores/play";
 import { useProgress as useProgressFin } from "stores/progress";
 import { PLAYABLE_WORLDS as PW_FIN } from "src/data/worlds";
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
+import { useProfile } from "stores/profile";
+import { WELCOME } from "stores/profile";
+import { sfx } from "src/composables/sound";
 import { useJourney, worldNo, WORLD_COUNT } from "src/composables/journey";
 import { blobPath, blobPoints, insideWithMargin } from "src/composables/svg";
 
@@ -712,6 +715,20 @@ const router = useRouter();
 const $q = useQuasar();
 const { t } = useI18n();
 const progress = useProgress();
+const profile = useProfile();
+// подарък при първото отваряне на Атласа: 100 💎 и покана към Магазина
+onMounted(() => {
+    if (!profile.welcome()) return;
+    sfx("win");
+    $q.dialog({
+        title: t("welcome.title"),
+        message: t("welcome.msg", { n: WELCOME }),
+        cancel: { flat: true, label: t("welcome.later") },
+        ok: { color: "accent", textColor: "dark", icon: "storefront", label: t("welcome.shop") },
+        persistent: true,
+        dark: true,
+    }).onOk(() => router.push({ name: "shop" }));
+});
 const journey = useJourney();
 const resume = computed(() => journey.resume.value);
 const resumeWorld = computed(

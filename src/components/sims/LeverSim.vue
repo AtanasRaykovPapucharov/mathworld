@@ -3,6 +3,14 @@
     <svg ref="svg" viewBox="0 0 760 380" class="sim-svg no-pan" v-bind="drag.svgEvents">
       <polygon :points="`${PX},${PY + 8} ${PX - 34},${PY + 80} ${PX + 34},${PY + 80}`" fill="#62b6ff" />
       <rect x="250" :y="PY + 80" width="260" height="12" rx="6" fill="#4a4f8a" />
+      <!-- силите: тегло на товарите (надолу) и реакция в опората (нагоре), тънко и полупрозрачно -->
+      <g class="forces" pointer-events="none">
+        <g v-for="f in forces" :key="f.id" :style="{ color: f.color }">
+          <line :x1="f.x" :y1="f.y1" :x2="f.x" :y2="f.y2 - f.dir * 7" stroke="currentColor" stroke-width="2" />
+          <polygon :points="`${f.x},${f.y2} ${f.x - 5},${f.y2 - f.dir * 9} ${f.x + 5},${f.y2 - f.dir * 9}`" fill="currentColor" />
+          <text :x="f.dir > 0 ? f.x : f.x + 8" :y="f.dir > 0 ? f.y2 + 14 : f.y2 + 4" :text-anchor="f.dir > 0 ? 'middle' : 'start'" class="fl" fill="currentColor">{{ f.label }} = {{ f.n }} N</text>
+        </g>
+      </g>
       <g :transform="`rotate(${theta} ${PX} ${PY})`">
         <rect :x="PX - 310" :y="PY - 6" width="620" height="12" rx="6" fill="#ffe7a3" />
         <g v-for="k in 13" :key="k">
@@ -42,6 +50,18 @@ const svg = ref(null); const drag = useSvgDrag(svg)
 const PX = 380; const PY = 200; const U = 50
 const L = reactive({ m: 4, d: 3 }); const R = reactive({ m: 2, d: 5 })
 const sides = computed(() => [{ id: 'L', sign: -1, color: '#f5c451', ...L }, { id: 'R', sign: 1, color: '#3dd6c6', ...R }])
+const G = 9.8; const FS = 6 // px за 1 kg
+// точка от гредата (dx по гредата) след завъртането
+function onBeam (dx, dy) { const r = (theta.value * Math.PI) / 180; return { x: PX + dx * Math.cos(r) - dy * Math.sin(r), y: PY + dx * Math.sin(r) + dy * Math.cos(r) } }
+const forces = computed(() => {
+  const out = sides.value.map((s, i) => {
+    const p = onBeam(s.sign * s.d * U, 6)
+    return { id: s.id, color: s.color, x: p.x, y1: p.y + 2, y2: p.y + 34 + s.m * FS, dir: 1, label: 'F' + '₁₂'[i], n: Math.round(s.m * G) }
+  })
+  const m = L.m + R.m
+  out.push({ id: 'N', color: '#e8e6ff', x: PX, y1: PY - 9, y2: PY - 22 - m * FS, dir: -1, label: 'N', n: Math.round(m * G) })
+  return out
+})
 const balanced = computed(() => L.m * L.d === R.m * R.d)
 const target = computed(() => clamp((R.m * R.d - L.m * L.d) * 1.2, -14, 14))
 const theta = ref(0); let v = 0; let raf = 0
@@ -59,7 +79,9 @@ function reset () { Object.assign(L, { m: 4, d: 3 }); Object.assign(R, { m: 2, d
 </script>
 
 <style scoped>
-.ax { font-size: 12px; fill: #e8e6ff; font-weight: 800; }
+.ax { font-size: 12px; fill: #e8e6ff; font-weight: 800; paint-order: stroke; stroke: #141731; stroke-width: 3px; }
+.forces { opacity: 0.55; }
+.fl { font-size: 11px; font-weight: 700; paint-order: stroke; stroke: #141731; stroke-width: 3px; }
 .lbl { font-size: 14px; font-weight: 800; }
 .status { font-size: 20px; font-weight: 800; }
 </style>
