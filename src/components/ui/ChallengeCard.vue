@@ -45,14 +45,24 @@
           <div v-if="showStep && !solved && !showSolution" key="s" class="aid"><q-icon name="science" class="q-mr-sm" /><span class="formula" style="font-size:1.05rem;white-space:normal">{{ firstStep }}</span></div>
         </transition-group>
 
-        <div v-if="challenge.type === 'number'" class="row q-gutter-md items-center">
+        <!-- телефон: поле, което отваря собствената цифрова клавиатура -->
+        <div v-if="challenge.type === 'number' && usePad" class="row no-wrap items-center q-gutter-sm">
+          <button type="button" class="ans-field col" :class="{ empty: !answer, ok: solved, bad: feedback === 'bad' }" :disabled="solved" @click="padOpen = true">
+            <q-icon name="dialpad" size="20px" class="q-mr-sm" /><span class="col text-left">{{ answer || $t('ux.pad.open') }}</span>
+            <q-icon v-if="solved" name="check_circle" color="positive" size="22px" />
+          </button>
+          <q-btn unelevated rounded color="primary" text-color="dark" no-caps size="lg" icon="check" :aria-label="$t('ui.check')" :disable="solved || !answer" @click="check" />
+        </div>
+        <div v-else-if="challenge.type === 'number'" class="row q-gutter-md items-center">
           <q-input v-model="answer" outlined dark autofocus color="primary" class="answer-input" inputmode="decimal"
             :placeholder="$t('ui.yourAnswer')" :disable="solved" @keyup.enter="check" />
           <q-btn unelevated rounded color="primary" text-color="dark" no-caps size="lg" icon-right="check"
             :label="$t('ui.check')" :disable="solved || !answer" @click="check" />
         </div>
+        <AnswerPad v-if="usePad && challenge.type === 'number'" v-model="padOpen" v-model:value="answer" :question="$t(`chapters.${chapterId}.challenge.q`, qp)"
+          :hint="$t(`chapters.${chapterId}.challenge.hint`, qp)" :feedback="feedback" :attempt="attempts" :solved="solved" @check="check" />
 
-        <div v-else class="row q-gutter-md">
+        <div v-else class="row q-gutter-md choices">
           <q-btn v-for="(c, i) in challenge.choices" :key="i" outline rounded no-caps size="lg" class="choice"
             :color="picked === i ? (i === challenge.answer ? 'positive' : 'negative') : 'grey-4'"
             :label="c.key ? $t(c.key) : c.text" :disable="solved" @click="pick(i)" />
@@ -107,6 +117,8 @@ import { useProfile } from 'stores/profile'
 import { usePlay } from 'stores/play'
 import CalcPad from './CalcPad.vue'
 import SpeakButton from './SpeakButton.vue'
+import AnswerPad from './AnswerPad.vue'
+import { useQuasar } from 'quasar'
 
 const props = defineProps({ chapterId: { type: String, required: true }, fixedDice: { type: Array, default: null }, noShare: Boolean })
 const isChem = computed(() => chapterById(props.chapterId)?.worldId === 'chemistry')
@@ -119,6 +131,10 @@ const play = usePlay()
 const nulaLine = ref('')
 function joker () { if (profile.useJoker()) { showSolution.value = true; sfx('zap') } }
 
+const $q = useQuasar()
+// на телефон (или малък сензорен екран) отговорът се въвежда със собствена клавиатура
+const usePad = computed(() => $q.screen.lt.sm || ($q.platform.has.touch && $q.screen.lt.md))
+const padOpen = ref(false)
 const challenge = ref(null)
 const dice = ref([1, 1])
 const answer = ref('')
@@ -148,6 +164,7 @@ function onRolled (d) {
   challenge.value = makeChallenge(props.chapterId, d[0], d[1], nf)
   answer.value = ''; picked.value = null; feedback.value = null; showSolution.value = false
   showHint.value = false; showFormula.value = false; showStep.value = false; closeness.value = ''
+  if (usePad.value && challenge.value?.type === 'number') setTimeout(() => { padOpen.value = true }, 450)
 }
 
 function reroll () { challenge.value = null }
@@ -174,6 +191,7 @@ function verdict (ok) {
   nulaLine.value = t(`play.nula.${ok ? 'good' : 'bad'}${1 + Math.floor(Math.random() * 6)}`)
   if (ok) {
     solved.value = true; feedback.value = 'ok'; sfx('success')
+    if (padOpen.value) setTimeout(() => { padOpen.value = false }, 750)
     const stars = attempts.value === 0 ? 3 : attempts.value === 1 ? 2 : 1
     setTimeout(() => emit('solved', { stars, dice: dice.value.slice() }), 1100)
   } else {
@@ -212,5 +230,15 @@ function pick (i) { picked.value = i; verdict(i === challenge.value.answer) }
 .ladder { font-size: .8rem; }
 .rung { padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,.05); color: var(--ink-faint, #8b8fb8); }
 .rung.on { background: rgba(245,196,81,.16); color: var(--gold-hi, #ffe7a3); }
+.ans-field { display: flex; align-items: center; min-height: 52px; padding: 8px 14px; border-radius: 14px; border: 2px solid rgba(245,196,81,.5); background: rgba(0,0,0,.22); color: #fff; font: inherit; font-size: 1.35rem; font-weight: 800; cursor: pointer; text-align: left; }
+.ans-field.empty { color: var(--ink-soft); font-size: 1rem; font-weight: 700; border-style: dashed; }
+.ans-field.ok { border-color: #5be39b; }
+.ans-field.bad { border-color: #ff8fa0; }
+@media (max-width: 599px) {
+  .challenge { padding: 14px !important; }
+  .question { font-size: 1.1rem; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+  .choices > .q-btn { margin: 0 !important; min-width: 0; font-size: 1rem; }
+}
 .solution { padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.04); }
 </style>

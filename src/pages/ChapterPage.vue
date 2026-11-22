@@ -2,7 +2,7 @@
     <q-page v-if="chapter">
         <div class="page-wrap" :style="{ '--wc': world.color }">
             <!-- Заглавие и стъпки -->
-            <div class="row items-center no-wrap q-mb-md">
+            <div class="row items-center no-wrap q-mb-md ch-head">
                 <q-btn
                     flat
                     round
@@ -791,6 +791,17 @@ function replay() {
 }
 @keyframes ctaPulse {
     50% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 10px rgba(255, 77, 109, 0); }
+}
+
+@media (max-width: 599px) {
+    .ch-head { margin-bottom: 8px !important; }
+    .ch-head > .q-btn:first-child { margin-left: -8px; margin-right: 2px !important; }
+    .ch-head .text-overline { font-size: 0.6rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.08em; }
+    .ch-head h2 { font-size: 1.45rem; line-height: 1.15; }
+    .steps { gap: 6px; }
+    .step { padding: 6px 8px; gap: 6px; }
+    .goal { font-size: 0.84rem; padding: 5px 10px; margin-bottom: 12px !important; line-height: 1.35; }
+    .explore .lead { font-size: 0.95rem; margin-bottom: 10px !important; }
 }
 
 .stage-nav {

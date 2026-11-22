@@ -333,3 +333,23 @@ html, body { overflow-x: clip; } // clip (не hidden), не чупи position: 
 // Диалози
 .q-dialog__backdrop { background: rgba(6, 8, 24, .66) !important; backdrop-filter: blur(3px); }
 .q-dialog__inner > .q-card { border-radius: 20px; border: 1px solid rgba(245, 196, 81, .2); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+
+/* ── Телефон: по-плътни контроли на симулациите, отчетите се пренасят ── */
+@media (max-width: 599px) {
+  .readout { display: flex; flex-wrap: wrap; justify-content: center; max-width: 100%; white-space: normal; text-align: center; padding: 6px 12px; border-radius: 14px; gap: 4px 8px; font-size: .98rem !important; line-height: 1.35; }
+  .readout .formula, .readout.formula { white-space: normal; }
+  .sim-controls { gap: 6px 14px; }
+  .sim-controls .ctl { min-width: 132px; flex: 1 1 132px; }
+  .sim-controls .ctl-label { font-size: .72rem; letter-spacing: .04em; flex-wrap: wrap; gap: 0 6px; }
+  .sim-controls .ctl-label b { font-size: .92rem; }
+  .sim-frame .q-btn-group { flex-wrap: wrap; }
+  .sim-frame .q-btn-group > .q-btn-item { flex: 0 1 auto; }
+  /* по-голяма зона за пръста на плъзгачите */
+  .q-slider { padding-top: 6px; padding-bottom: 6px; }
+  /* полетата да не карат iOS да увеличава страницата */
+  input, textarea, select { font-size: 16px !important; }
+}
+/* място за долната навигация и „джоба“ на iPhone */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .q-footer { padding-bottom: env(safe-area-inset-bottom); }
+}

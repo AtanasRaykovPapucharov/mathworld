@@ -1,5 +1,6 @@
 // Comfort: accessibility, navigation, loading. The characters { } @ $ | are special.
 export default {
+  pad: { title: 'Your answer', open: 'Tap to enter your answer', close: 'Hide the keypad', del: 'Delete', clear: 'Clear', sign: 'Change sign' },
   vectors: { forces: 'Show forces', all: 'Show vectors', tip: 'Hides or shows the arrows in all simulations.' },
   language: 'Language',
   view: 'Display',
