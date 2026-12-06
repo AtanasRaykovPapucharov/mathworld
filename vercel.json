@@ -1,1 +1,9 @@
-{ "buildCommand": "npm run build", "outputDirectory": "dist/spa", "framework": null }
+{
+    "buildCommand": "npm run build",
+    "outputDirectory": "dist/spa",
+    "framework": null,
+    "rewrites": [
+        { "source": "/theatlasofknowledge/:path*", "destination": "/:path*" },
+        { "source": "/(.*)", "destination": "/index.html" }
+    ]
+}
