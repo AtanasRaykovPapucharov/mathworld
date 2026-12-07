@@ -8,12 +8,14 @@
         <q-btn flat dense rounded no-caps size="sm" color="accent" icon="restart_alt" :label="$t('simState.reset')" @click="resetState" />
       </div>
     </transition>
-    <component :is="is" :key="gen" ref="inner" />
+    <component :is="is" v-if="mode === '2d'" :key="'2d' + gen" ref="inner" />
+    <component :is="comp3d" v-else :key="'3d' + gen" ref="inner" />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, provide, defineAsyncComponent, watch } from 'vue'
+import { SIMS3D } from 'src/data/sims3d'
 
 // Не пипаме кода на 160-те симулации: обхождаме дървото на компонентите и четем v-model стойностите
 // на контролите на Quasar. При връщане ги задаваме чрез същото събитие update:modelValue, което използва v-model.
@@ -21,6 +23,13 @@ const props = defineProps({ is: { type: [Object, Function], required: true }, na
 const KEY = 'atlas.sims.v1'
 const CONTROLS = new Set(['QSlider', 'QRange', 'QToggle', 'QCheckbox', 'QRadio', 'QBtnToggle', 'QOptionGroup', 'QSelect', 'QKnob'])
 const inner = ref(null); const gen = ref(0); const restored = ref(false)
+// 2D ↔ 3D: бутонът е в SimFrame (inject 'sim3d'); 3D вариантът се зарежда едва при нужда
+const mode = ref('2d')
+const comp3d = computed(() => (SIMS3D[props.name] ? defineAsyncComponent(SIMS3D[props.name]) : null))
+const key = () => props.name + (mode.value === '3d' ? '·3D' : '')
+provide('sim3d', { has: computed(() => !!SIMS3D[props.name]), mode, toggle: () => { save(); mode.value = mode.value === '2d' ? '3d' : '2d' } })
+watch(() => props.name, () => { mode.value = '2d' })
+watch(mode, () => { ready = false; clearInterval(poll); restore() })
 let timer = 0; let poll = 0; let hideT = 0; let ready = false
 
 function controls () {
@@ -40,7 +49,7 @@ function save () {
   if (!ready) return
   const list = controls(); if (!list.length) return
   const vals = list.map(c => [c.type.name, plain(c.props.modelValue) ? c.props.modelValue : undefined])
-  const all = readAll(); all[props.name] = { v: vals, at: Date.now() }
+  const all = readAll(); all[key()] = { v: vals, at: Date.now() }
   // пазим най-много 40 симулации, най-старите отпадат
   const keys = Object.keys(all).sort((a, b) => all[b].at - all[a].at); for (const k of keys.slice(40)) delete all[k]
   try { localStorage.setItem(KEY, JSON.stringify(all)) } catch {}
@@ -54,7 +63,7 @@ function applySaved (vals) {
   return changed
 }
 async function restore () {
-  const saved = readAll()[props.name]
+  const saved = readAll()[key()]
   let tries = 0
   poll = setInterval(async () => {
     tries++
@@ -67,7 +76,7 @@ async function restore () {
   }, 160)
 }
 function resetState () {
-  const all = readAll(); delete all[props.name]; try { localStorage.setItem(KEY, JSON.stringify(all)) } catch {}
+  const all = readAll(); delete all[key()]; try { localStorage.setItem(KEY, JSON.stringify(all)) } catch {}
   ready = false; restored.value = false; gen.value++
   setTimeout(() => { ready = true }, 600)
 }

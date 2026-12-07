@@ -6,6 +6,10 @@
         <div class="text-overline text-accent" style="line-height:1">{{ $t('ui.simulation') }}</div>
         <h3>{{ title }}</h3>
       </div>
+      <q-btn v-if="s3d && s3d.has.value" unelevated rounded dense no-caps class="btn3d q-mr-xs" :class="{ on: s3d.mode.value === '3d' }"
+        :icon="s3d.mode.value === '3d' ? 'crop_square' : 'view_in_ar'" :label="s3d.mode.value === '3d' ? '2D' : '3D'" @click="s3d.toggle()">
+        <q-tooltip>{{ s3d.mode.value === '3d' ? $t('s3d.to2d') : $t('s3d.to3d') }}</q-tooltip>
+      </q-btn>
       <q-btn v-if="resettable" flat round dense icon="restart_alt" color="grey-5" @click="$emit('reset')">
         <q-tooltip>{{ $t('ui.reset') }}</q-tooltip>
       </q-btn>
@@ -18,12 +22,16 @@
 </template>
 
 <script setup>
+import { inject } from 'vue'
+const s3d = inject('sim3d', null)
 defineProps({ title: String, hint: String, resettable: { type: Boolean, default: true } })
 defineEmits(['reset'])
 </script>
 
 <style scoped>
 .sim-frame { overflow: hidden; }
+.btn3d { padding: 2px 12px; font-weight: 900; letter-spacing: .04em; color: #141731; background: linear-gradient(135deg, #3dd6c6, #62b6ff); box-shadow: 0 4px 14px rgba(61,214,198,.35); }
+.btn3d.on { background: rgba(255,255,255,.1); color: #fff; box-shadow: none; border: 1px solid rgba(255,255,255,.2); }
 .hint { font-size: .95rem; }
 .stage {
   margin: 0 12px; border-radius: 14px; overflow: hidden;
