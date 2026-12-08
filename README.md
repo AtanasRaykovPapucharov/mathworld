@@ -459,6 +459,12 @@ npm run build      # → dist/spa (готово за Vercel / Netlify / GitHub P
   - Геометрични тела (обем и лице, кубчета от 1 cm³), атракторът на Лоренц (две траектории, ефект на пеперудата).
 - Стрелките в 3D също се скриват с „Покажи векторите“.
 
+## Кръг 82: поправка на деплоя във Vercel (MIDDLEWARE_INVOCATION_FAILED)
+
+- Причина: `middleware.js` в корена (защитата през Game Book Hub) импортира `jose` и `@vercel/functions`, а в кръг 81 `package.json` и `package-lock.json` бяха презаписани без тях. Във Vercel middleware функцията не можеше да се зареди и всяка заявка връщаше 500 MIDDLEWARE_INVOCATION_FAILED.
+- Поправка: върнати са `jose` (^6.2.18) и `@vercel/functions` (^3.12.0) до `three` (^0.187.0). `npm ci` от новия lock файл инсталира и трите; middleware е проверен локално (без бисквитка 302 към хъба, с токен поставя `gbh_session`, със сесия пропуска заявката).
+- Внимание при следващи промени: `middleware.js`, `vercel.json`, `quasar.config.js`, `src/gbh.js`, `src/boot/gbh.js` и зависимостите `jose` и `@vercel/functions` са част от защитата и не бива да се махат.
+
 ## Покупки за колекциите
 
 С диаманти можеш да купиш:
