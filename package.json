@@ -1,7 +1,7 @@
 {
   "name": "mathworld-book",
   "version": "0.1.0",
-  "description": "Атласът на Знанието — интерактивна книга-игра по математика, физика, химия, астрономия и информатика / The Atlas of Knowledge — an interactive science gamebook",
+  "description": "Интерактивно приключение през математика, физика, химия, астрономия и информатика.",
   "productName": "Атласът на Знанието",
   "private": true,
   "type": "module",
