@@ -42,7 +42,7 @@ function step (now) {
   raf = requestAnimationFrame(step)
 }
 function reset () { vs.value = 0.5; f.value = 400; fronts = []; x = 120 }
-onMounted(() => { const d = window.devicePixelRatio || 1; cv.value.width = W * d; cv.value.height = H * d; ctx = cv.value.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0); raf = requestAnimationFrame(step) })
+onMounted(() => { const d = Math.min(2, window.devicePixelRatio || 1); cv.value.width = W * d; cv.value.height = H * d; ctx = cv.value.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0); raf = requestAnimationFrame(step) })
 onBeforeUnmount(() => cancelAnimationFrame(raf))
 </script>
 

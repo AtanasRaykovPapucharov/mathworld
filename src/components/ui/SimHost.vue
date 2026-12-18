@@ -1,6 +1,6 @@
 <template>
   <!-- Обвивка на симулация: помни плъзгачите, превключвателите и изборите, докато я няма, и ги връща при следващото отваряне -->
-  <div class="sim-host">
+  <div ref="hostEl" class="sim-host">
     <transition name="fade">
       <div v-if="restored" class="restored row items-center no-wrap">
         <q-icon name="history" size="16px" class="q-mr-xs" />
@@ -16,6 +16,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, nextTick, provide, defineAsyncComponent, watch } from 'vue'
 import { SIMS3D } from 'src/data/sims3d'
+import { registerSimHost } from 'src/composables/simClock'
 
 // Не пипаме кода на 160-те симулации: обхождаме дървото на компонентите и четем v-model стойностите
 // на контролите на Quasar. При връщане ги задаваме чрез същото събитие update:modelValue, което използва v-model.
@@ -80,6 +81,17 @@ function resetState () {
   ready = false; restored.value = false; gen.value++
   setTimeout(() => { ready = true }, 600)
 }
+// анимацията на симулацията спира, докато тя е извън екрана (телефон: по-малко батерия, по-гладко превъртане)
+const hostEl = ref(null)
+let clock = null; let io = null
+onMounted(() => {
+  clock = registerSimHost()
+  if (typeof IntersectionObserver !== 'undefined' && hostEl.value) {
+    io = new IntersectionObserver(es => clock?.set(es.some(e => e.isIntersecting)), { rootMargin: '120px 0px' })
+    io.observe(hostEl.value)
+  }
+})
+onBeforeUnmount(() => { io?.disconnect(); clock?.dispose(); clock = null })
 onMounted(() => { restore(); timer = setInterval(save, 4000); window.addEventListener('pagehide', save) })
 onBeforeUnmount(() => { save(); clearInterval(timer); clearInterval(poll); clearTimeout(hideT); window.removeEventListener('pagehide', save) })
 </script>

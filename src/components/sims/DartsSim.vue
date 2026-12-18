@@ -82,7 +82,7 @@ function move (e) {
 }
 function up () { dragH = null }
 watch(mode, () => draw())
-onMounted(() => { const d = window.devicePixelRatio || 1; cv.value.width = W * d; cv.value.height = H * d; ctx = cv.value.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0); draw() })
+onMounted(() => { const d = Math.min(2, window.devicePixelRatio || 1); cv.value.width = W * d; cv.value.height = H * d; ctx = cv.value.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0); draw() })
 </script>
 
 <style scoped>.cv { width: 100%; aspect-ratio: 760 / 400; display: block; touch-action: none; }</style>

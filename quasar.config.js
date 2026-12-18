@@ -1,3 +1,4 @@
+import { simClockPlugin } from './src/composables/simClock.js'
 // Quasar configuration — https://v2.quasar.dev/quasar-cli-vite/quasar-config-file
 // Без '#q-app/wrappers' — обвивките са само за TypeScript типове и са no-op.
 export default function () {
@@ -13,7 +14,16 @@ export default function () {
             },
             vueRouterMode: "hash",
             publicPath: "/theatlasofknowledge/",
+            // <gbh-hub-link> е уеб компонент от gamebookhub.com/embed/hub-link.js, не Vue компонент
+            vueLoaderOptions: {
+                compilerOptions: { isCustomElement: (tag) => tag.startsWith("gbh-") },
+            },
+            viteVuePluginOptions: {
+                template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith("gbh-") } },
+            },
             extendViteConf(viteConf) {
+                // симулациите спират анимацията си, докато не се виждат (src/composables/simClock.js)
+                viteConf.plugins = [simClockPlugin(), ...(viteConf.plugins || [])];
                 viteConf.define = Object.assign({}, viteConf.define, {
                     __VUE_I18N_FULL_INSTALL__: true,
                     __VUE_I18N_LEGACY_API__: false,

@@ -247,6 +247,15 @@
                             />
                         </div>
                     </div>
+                    <!-- „Любопитно“: блок най-отдолу в историята (вместо диалог) -->
+                    <CuriosityCard
+                        v-if="curiousText"
+                        class="q-mt-lg curious-block"
+                        :kicker="$t('curious.kicker')"
+                        :text="curiousText"
+                        :color="world.color"
+                        icon="lightbulb_circle"
+                    />
                 </section>
 
                 <!-- 2. Изследване -->
@@ -440,31 +449,6 @@
                 </section>
             </transition>
         </div>
-        <!-- „Любопитно“: показва се най-накрая, след решената задача -->
-        <q-dialog v-model="curiousOpen" transition-show="jump-up" transition-hide="fade">
-            <q-card class="curious-dialog" :style="{ '--wc': world.color }">
-                <q-card-section class="q-pb-sm">
-                    <CuriosityCard
-                        :kicker="$t('curious.kicker')"
-                        :text="$t(`curious.chapters.${chapterId}`)"
-                        :color="world.color"
-                        icon="lightbulb_circle"
-                    />
-                </q-card-section>
-                <q-card-actions align="right" class="q-px-md q-pb-md">
-                    <q-btn
-                        unelevated
-                        rounded
-                        no-caps
-                        color="primary"
-                        text-color="dark"
-                        icon-right="auto_awesome"
-                        :label="$t('chapterX.curiousOk')"
-                        v-close-popup
-                    />
-                </q-card-actions>
-            </q-card>
-        </q-dialog>
         <!-- на по-тесен екран бутонът към изпитанието е винаги под ръка -->
         <!-- скрива се, когато долният бутон „Готов съм за изпитанието“ се вижда, за да няма два -->
         <transition name="fade">
@@ -689,28 +673,15 @@ function lessonNext() {
     const i = order.indexOf(stage.value);
     if (i >= 0 && i < order.length - 1) next(order[i + 1]);
 }
-// „Любопитно“ се показва най-накрая: след решената задача и след анимацията на кристала
-const curiousOpen = ref(false);
-const curiousWaiting = ref(false);
-const playCur = usePlay();
-let curiousTimer = 0;
+// „Любопитно“ е блок най-отдолу в стъпка 1 (История)
+const curiousText = computed(() =>
+    te(`curious.chapters.${props.chapterId}`)
+        ? t(`curious.chapters.${props.chapterId}`)
+        : "",
+);
 function toLab() {
     next("explore");
 }
-// изчакваме и прозорците с нови карти, за да не се застъпват
-watch(
-    () => [curiousWaiting.value, playCur.pendingCards.length],
-    ([w, cards]) => {
-        clearTimeout(curiousTimer);
-        if (!w || cards) return;
-        curiousTimer = setTimeout(() => {
-            if (stage.value !== "done") return;
-            curiousWaiting.value = false;
-            curiousOpen.value = true;
-        }, 1800);
-    },
-);
-onUnmounted(() => clearTimeout(curiousTimer));
 const solvedDice = ref(null);
 function onSolved({ stars, dice }) {
     solvedDice.value = dice || null;
@@ -719,10 +690,8 @@ function onSolved({ stars, dice }) {
     progress.complete(props.chapterId, stars);
     stage.value = "done";
     usePlay().onChapterSolved(props.chapterId, stars, prevAt);
-    if (te(`curious.chapters.${props.chapterId}`)) curiousWaiting.value = true;
 }
 function replay() {
-    curiousWaiting.value = false;
     choice.value = null;
     showOther.value = false;
     stage.value = "story";
@@ -833,10 +802,10 @@ function replay() {
     border-top: 1px solid var(--line);
     padding-top: 10px;
 }
-.curious-dialog {
-    width: min(560px, 94vw);
-    max-width: 94vw;
-    background: #1b1f48;
+.curious-block {
+    max-width: 820px;
+    margin-left: auto;
+    margin-right: auto;
 }
 .story-card {
     max-width: 820px;

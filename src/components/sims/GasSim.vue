@@ -77,7 +77,7 @@ function draw (wx) {
 }
 function reset () { V.value = 70; T.value = 300; N.value = 60; history.value = []; P = []; spawn(60) }
 onMounted(() => {
-  const dpr = window.devicePixelRatio || 1; cv.value.width = W * dpr; cv.value.height = H * dpr
+  const dpr = Math.min(2, window.devicePixelRatio || 1); cv.value.width = W * dpr; cv.value.height = H * dpr
   ctx = cv.value.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   spawn(N.value); raf = requestAnimationFrame(loop); setTimeout(record, 1500)
 })

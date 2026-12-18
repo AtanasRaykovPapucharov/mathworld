@@ -181,6 +181,10 @@
             </template>
           </q-list>
         </template>
+        <!-- връзка към Game Book Hub: най-отдолу в менюто -->
+        <div class="hub-slot q-px-md q-pt-md">
+          <gbh-hub-link full :lang="locale"></gbh-hub-link>
+        </div>
       </nav>
     </q-drawer>
 
@@ -209,6 +213,10 @@
             <q-item-section>{{ $t(l.label) }}</q-item-section>
           </q-item>
         </q-list>
+        <!-- връзка към Game Book Hub: най-отдолу в менюто -->
+        <div class="hub-slot q-px-md q-pt-md">
+          <gbh-hub-link full :lang="locale"></gbh-hub-link>
+        </div>
       </nav>
     </q-drawer>
 
@@ -390,4 +398,8 @@ function confirmReset () {
 .page-leave-to { opacity: 0; transform: translateY(-8px); }
 /* бутонът „Нагоре“: по-малък и полупрозрачен на телефон, за да не закрива съдържание */
 @media (max-width: 1023px) { .to-top { width: 40px; height: 40px; min-height: 40px; opacity: .72; } .to-top:hover, .to-top:focus { opacity: 1; } }
+.hub-slot { margin-top: auto; display: flex; justify-content: center; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+.hub-slot gbh-hub-link { max-width: 100%; }
+/* докато скриптът на хъба не е зареден (или е недостъпен), мястото не заема нищо */
+.hub-slot:has(gbh-hub-link:not(:defined)) { display: none; }
 </style>

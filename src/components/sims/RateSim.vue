@@ -82,7 +82,7 @@ function draw () {
 }
 function loop () { step(); draw(); raf = requestAnimationFrame(loop) }
 onMounted(() => {
-  const dpr = window.devicePixelRatio || 1
+  const dpr = Math.min(2, window.devicePixelRatio || 1)
   cv.value.width = W * dpr; cv.value.height = H * dpr
   ctx = cv.value.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   restart(); raf = requestAnimationFrame(loop)

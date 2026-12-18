@@ -28,7 +28,9 @@ export function useThree (host, o = {}) {
   function size () {
     if (!renderer || !host.value) return
     const w = host.value.clientWidth || 600
-    const h = Math.round(Math.min(window.innerHeight * 0.62, w * (o.aspect || 0.62)))
+    // на цял екран (SimFrame) картината взима цялата свободна височина
+    const full = host.value.closest('.sim-frame.is-full')
+    const h = full ? Math.round(Math.max(220, window.innerHeight * 0.72)) : Math.round(Math.min(window.innerHeight * 0.62, w * (o.aspect || 0.62)))
     renderer.setSize(w, h, false); renderer.domElement.style.width = '100%'; renderer.domElement.style.height = h + 'px'
     camera.aspect = w / h; camera.updateProjectionMatrix()
   }
@@ -42,8 +44,11 @@ export function useThree (host, o = {}) {
   }
   onMounted(() => {
     if (!hasWebGL()) { ok.value = false; return }
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+    // телефон: по-малко пиксели (DPR ≤ 1.5) и без изглаждане при плътен екран, за да не загрява и да не накъсва
+    const coarse = matchMedia('(pointer: coarse)').matches
+    const dpr = window.devicePixelRatio || 1
+    renderer = new THREE.WebGLRenderer({ antialias: !coarse || dpr < 2, alpha: true, powerPreference: coarse ? 'default' : 'high-performance' })
+    renderer.setPixelRatio(Math.min(coarse ? 1.5 : 2, dpr))
     renderer.outputColorSpace = THREE.SRGBColorSpace
     host.value.appendChild(renderer.domElement)
     controls = new OrbitControls(camera, renderer.domElement)
@@ -57,11 +62,12 @@ export function useThree (host, o = {}) {
     controls.addEventListener('start', () => { controls.autoRotate = false })
     size()
     ro = new ResizeObserver(size); ro.observe(host.value)
+    window.addEventListener('resize', size) // завъртане на телефона, цял екран
     io = new IntersectionObserver(es => { visible = es[0].isIntersecting }); io.observe(host.value)
     raf = requestAnimationFrame(frame)
   })
   onBeforeUnmount(() => {
-    cancelAnimationFrame(raf); ro?.disconnect(); io?.disconnect(); controls?.dispose()
+    cancelAnimationFrame(raf); ro?.disconnect(); window.removeEventListener('resize', size); io?.disconnect(); controls?.dispose()
     scene.traverse(x => {
       x.geometry?.dispose?.()
       const m = x.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(mm => { mm.map?.dispose?.(); mm.dispose?.() })
