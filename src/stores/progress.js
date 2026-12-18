@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { WORLDS, ALL_CHAPTERS } from 'src/data/worlds'
+import { useProfile } from './profile'
 
 const KEY = 'atlas.progress.v1'
 
@@ -35,7 +36,17 @@ export const useProgress = defineStore('progress', () => {
 
   function isDone (chapterId) { return !!done.value[chapterId] }
 
+  /** Темата е над избрания клас (6. клас → отворени са темите до 7. клас). Завършените глави остават отворени. */
+  function isGradeLocked (worldId, index) {
+    if (freeMode.value) return false
+    const lim = useProfile().gradeLimit
+    if (lim === null || lim === undefined) return false
+    const c = WORLDS.find(x => x.id === worldId)?.chapters[index]
+    return !!c && !done.value[c.id] && c.grade > lim
+  }
+
   function isUnlocked (worldId, index) {
+    if (isGradeLocked(worldId, index)) return false
     if (freeMode.value || index === 0) return true
     const w = WORLDS.find(x => x.id === worldId)
     return !!(w && done.value[w.chapters[index - 1]?.id])
@@ -49,5 +60,5 @@ export const useProgress = defineStore('progress', () => {
 
   function reset () { done.value = {}; prologueSeen.value = false }
 
-  return { done, freeMode, prologueSeen, crystals, totalCrystals, stars, worldProgress, isDone, isUnlocked, complete, reset }
+  return { done, freeMode, prologueSeen, crystals, totalCrystals, stars, worldProgress, isDone, isUnlocked, isGradeLocked, complete, reset }
 })

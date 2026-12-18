@@ -8,7 +8,8 @@
       </div>
       <div class="timeline">
         <section v-for="g in grades" :key="g.grade" class="grade-row">
-          <div class="grade-dot font-title">{{ g.grade }}<small>{{ $t('path.gradeShort') }}</small></div>
+          <div class="grade-dot font-title" :class="{ glock: profile.gradeLimit !== null && g.grade > profile.gradeLimit }">{{ g.grade }}<small>{{ $t('path.gradeShort') }}</small>
+            <q-icon v-if="profile.gradeLimit !== null && g.grade > profile.gradeLimit" name="lock" size="14px" class="gd-lock" /></div>
           <div class="row q-col-gutter-sm col">
             <div v-for="c in g.items" :key="c.id" class="col-12 col-sm-6 col-md-4">
               <router-link :to="{ name: 'chapter', params: { worldId: c.worldId, chapterId: c.id } }" class="item glass row no-wrap items-center"
@@ -36,8 +37,10 @@ import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { ALL_CHAPTERS, getWorld } from 'src/data/worlds'
 import { useProgress } from 'stores/progress'
+import { useProfile } from 'stores/profile'
 
 const progress = useProgress()
+const profile = useProfile()
 const router = useRouter()
 const $q = useQuasar()
 const { t } = useI18n()
@@ -48,6 +51,11 @@ const grades = computed(() => {
   return [...m.entries()].sort((a, b) => a[0] - b[0]).map(([grade, items]) => ({ grade, items }))
 })
 function open (c) {
+  if (progress.isGradeLocked(c.worldId, c.index)) {
+    $q.notify({ message: t('glock.msg', { n: c.grade, lim: profile.gradeLimit }), caption: t('glock.title'), color: 'dark', icon: 'lock', timeout: 4500,
+      actions: [{ label: t('glock.toProfile'), color: 'primary', noCaps: true, handler: () => router.push({ name: 'profile', hash: '#grade' }) }] })
+    return
+  }
   if (!progress.isUnlocked(c.worldId, c.index)) { $q.notify({ message: t('path.locked'), color: 'dark', icon: 'lock' }); return }
   router.push({ name: 'chapter', params: { worldId: c.worldId, chapterId: c.id } })
 }
@@ -67,4 +75,7 @@ function open (c) {
 .item.done { border-color: color-mix(in srgb, var(--wc) 50%, transparent); }
 .t { font-weight: 800; font-size: .95rem; }
 .w { font-size: .78rem; color: var(--ink-faint); }
+.grade-dot { position: relative; }
+.grade-dot.glock { opacity: .55; }
+.gd-lock { position: absolute; right: -2px; bottom: -2px; color: #ffb86b; background: var(--bg-0); border-radius: 50%; padding: 2px; }
 </style>

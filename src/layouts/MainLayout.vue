@@ -214,7 +214,8 @@
 
     <SearchDialog v-model="searchOpen" />
     <VoiceSettings v-model="voiceOpen" />
-    <CardDropDialog v-if="!settings.lesson" />
+    <CardDropDialog v-if="!settings.lesson && profile.onboarded" />
+    <WelcomeDialog />
     <q-page-container id="main" tabindex="-1">
       <router-view v-slot="{ Component, route: r }">
         <transition name="page" mode="out-in">
@@ -255,6 +256,7 @@ import UserAvatar from 'components/avatar/UserAvatar.vue'
 import SearchDialog from 'components/ui/SearchDialog.vue'
 import JourneyBar from 'components/ui/JourneyBar.vue'
 import CardDropDialog from 'components/play/CardDropDialog.vue'
+import WelcomeDialog from 'components/ui/WelcomeDialog.vue'
 import DailyMissions from 'components/play/DailyMissions.vue'
 import VoiceSettings from 'components/ui/VoiceSettings.vue'
 import { stopSpeaking } from 'src/composables/speech'

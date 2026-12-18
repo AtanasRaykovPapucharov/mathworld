@@ -704,8 +704,9 @@ import { useProgress } from "stores/progress";
 import { usePlay as usePlayFin } from "stores/play";
 import { useProgress as useProgressFin } from "stores/progress";
 import { PLAYABLE_WORLDS as PW_FIN } from "src/data/worlds";
-import { computed, onMounted } from "vue";
+import { computed, onMounted, watch } from "vue";
 import { useProfile } from "stores/profile";
+import { useSettings } from "stores/settings";
 import { WELCOME } from "stores/profile";
 import { sfx } from "src/composables/sound";
 import { useJourney, worldNo, WORLD_COUNT } from "src/composables/journey";
@@ -717,7 +718,8 @@ const { t } = useI18n();
 const progress = useProgress();
 const profile = useProfile();
 // подарък при първото отваряне на Атласа: 100 💎 и покана към Магазина
-onMounted(() => {
+// подаръкът идва след приветствието (име, клас, аватар), за да не се застъпват два прозореца
+function giveGift() {
     if (!profile.welcome()) return;
     sfx("win");
     $q.dialog({
@@ -728,7 +730,18 @@ onMounted(() => {
         persistent: true,
         dark: true,
     }).onOk(() => router.push({ name: "shop" }));
+}
+onMounted(() => {
+    // в режим „Урок“ приветствието не се показва, затова подаръкът не го чака
+    if (profile.onboarded || useSettings().lesson) giveGift();
 });
+// при първото отваряне подаръкът чака приветствието да се затвори
+watch(
+    () => profile.onboarded,
+    (v) => {
+        if (v) setTimeout(giveGift, 700);
+    },
+);
 const journey = useJourney();
 const resume = computed(() => journey.resume.value);
 const resumeWorld = computed(

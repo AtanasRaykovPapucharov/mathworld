@@ -527,6 +527,7 @@ const world = computed(() => chapter.value?.world);
 // мисиите на деня са „пропуск“ отварят се и когато главата още е заключена
 if (
     !chapter.value ||
+    progress.isGradeLocked(props.worldId, chapter.value.index) ||
     !(
         progress.isUnlocked(props.worldId, chapter.value.index) ||
         usePlay().isDaily(props.chapterId)

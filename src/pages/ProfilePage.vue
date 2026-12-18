@@ -1,29 +1,42 @@
 <template>
   <q-page>
     <div class="page-wrap">
-      <div class="glass hero row items-center q-pa-lg q-mb-lg">
-        <button type="button" class="face-btn" :aria-label="$t('avatar.edit')" @click="editFace = true">
-          <UserAvatar :size="110" :alt="$t('avatar.preview')" />
-          <span class="face-edit"><q-icon name="edit" size="18px" /></span>
-          <q-tooltip>{{ $t('avatar.edit') }}</q-tooltip>
-        </button>
-        <AvatarBuilder v-model="editFace" />
-        <div class="col q-ml-lg">
-          <div class="text-overline text-gold">{{ $t('profile.kicker') }}</div>
-          <q-input v-model="profile.name" dark borderless :placeholder="$t('profile.namePh')" class="name" maxlength="24" />
-          <div class="text-faint">{{ $t('profile.since', { d: new Date(profile.since).toLocaleDateString(locale === 'en' ? 'en-GB' : 'bg-BG') }) }}</div>
+      <!-- Моят профил: лице, име, звание и ниво -->
+      <div class="glass hero q-pa-lg q-mb-lg">
+        <div class="hero-top">
+          <button type="button" class="face-btn" :aria-label="$t('avatar.edit')" @click="editFace = true">
+            <UserAvatar :size="faceSize" :alt="$t('avatar.preview')" />
+            <span class="face-edit"><q-icon name="edit" size="18px" /></span>
+            <q-tooltip>{{ $t('avatar.edit') }}</q-tooltip>
+          </button>
+          <AvatarBuilder v-model="editFace" />
+          <div class="hero-id">
+            <div class="text-overline text-gold">{{ $t('profile.kicker') }}</div>
+            <q-input v-model="profile.name" dark borderless dense :placeholder="$t('profile.namePh')" class="name" maxlength="24" :aria-label="$t('profileX.editName')">
+              <template #append><q-icon name="edit" size="18px" class="name-pen" /></template>
+            </q-input>
+            <!-- звание, ниво и XP -->
+            <div class="rank">
+              <q-icon name="military_tech" color="primary" size="22px" />
+              <span class="rank-title font-title">{{ $t('play.titles.' + play.title) }}</span>
+              <span class="rank-sep">·</span>
+              <span>{{ $t('play.level', { n: play.level }) }}</span>
+              <span class="rank-sep">·</span>
+              <b class="text-gold">{{ play.xp }} XP</b>
+            </div>
+            <q-linear-progress rounded size="8px" :value="play.levelProgress" color="primary" track-color="grey-9" class="rank-bar"
+              :aria-label="$t('profileX.toNext', { n: xpToNext })" />
+            <div class="text-faint hero-sub">{{ $t('profileX.toNext', { n: xpToNext }) }} · {{ $t('profile.since', { d: new Date(profile.since).toLocaleDateString(locale === 'en' ? 'en-GB' : 'bg-BG') }) }}</div>
+          </div>
         </div>
-        <div class="row q-gutter-md">
+        <div class="hero-stats">
           <div class="stat"><q-icon name="workspace_premium" color="primary" size="26px" /><b>{{ progress.crystals }}/{{ progress.totalCrystals }}</b><span>{{ $t('profile.crystals') }}</span></div>
           <div class="stat"><q-icon name="star" color="primary" size="26px" /><b>{{ progress.stars }}</b><span>{{ $t('profile.stars') }}</span></div>
           <div class="stat"><q-icon name="diamond" color="accent" size="26px" /><b>{{ profile.diamonds }}</b><span>{{ $t('profile.diamonds', { e: profile.earned, s: profile.spent }) }}</span></div>
         </div>
       </div>
 
-      <!-- мисии на деня и серия -->
-      <div id="daily" class="daily-wrap"><DailyBar /></div>
-
-      <!-- клас: мисиите на деня са от него и по-надолу -->
+      <!-- Моят клас: отваря темите до един клас над него; мисиите на деня са от него и по-надолу -->
       <div id="grade" class="glass q-pa-lg q-mb-lg grade-box">
         <div class="row items-center q-mb-xs">
           <q-icon name="school" color="primary" size="28px" class="q-mr-sm" />
@@ -38,11 +51,18 @@
           </button>
           <q-btn v-if="profile.grade !== null" flat dense rounded no-caps size="sm" color="grey-5" icon="close" :label="$t('profile.gradeClear')" @click="setGrade(null)" />
         </div>
-        <div class="q-mt-md text-gold">
+        <div v-if="profile.grade !== null" class="q-mt-md open-line">
+          <q-icon name="lock_open" class="ol-ic" />
+          <span>{{ profile.gradeLimit === null ? $t('profileX.openAll') : $t('profileX.openUpTo', { n: profile.gradeLimit }) }}</span>
+        </div>
+        <div class="q-mt-sm text-gold">
           <q-icon name="today" class="q-mr-xs" />
           {{ profile.grade === null ? $t('profile.gradeNone') : profile.grade === 0 ? $t('profile.gradeAll') : $t('profile.gradeNow', { n: profile.grade }) }}
         </div>
       </div>
+
+      <!-- мисии на деня и серия -->
+      <div id="daily" class="daily-wrap"><DailyBar /></div>
 
       <!-- теми за преговор (където е имало грешки) -->
       <div class="glass q-pa-lg q-mb-lg">
@@ -61,17 +81,13 @@
         </div>
       </div>
 
-      <!-- игрова статистика -->
+      <!-- игрова статистика (званието и нивото са горе, в „Моят профил“) -->
       <div class="glass q-pa-lg q-mb-lg">
         <div class="row items-center q-mb-md">
-          <q-icon name="military_tech" color="primary" size="30px" class="q-mr-sm" />
-          <div class="col">
-            <div class="font-title" style="font-size:1.4rem">{{ $t('play.titles.' + play.title) }}</div>
-            <div class="text-faint">{{ $t('play.level', { n: play.level }) }} · {{ play.xp }} XP</div>
-          </div>
+          <q-icon name="emoji_events" color="primary" size="28px" class="q-mr-sm" />
+          <div class="text-h6 text-weight-bold">{{ $t('profileX.statsTitle') }}</div>
         </div>
-        <q-linear-progress rounded size="10px" :value="play.levelProgress" color="primary" track-color="grey-9" class="q-mb-md" />
-        <div class="row q-gutter-md">
+        <div class="stats-grid">
           <div class="stat"><span class="em">🔥</span><b>{{ play.streak.best }}</b><span>{{ $t('play.stats.streak') }}</span></div>
           <div class="stat"><q-icon name="flag" color="positive" size="24px" /><b>{{ play.missionCount }}/{{ allMissionIds().length }}</b><span>{{ $t('play.stats.missions') }}</span></div>
           <router-link :to="{ name: 'album' }" class="stat"><q-icon name="collections_bookmark" color="accent" size="24px" /><b>{{ play.cardCount }}/118</b><span>{{ $t('play.stats.cards') }}</span></router-link>
@@ -167,6 +183,9 @@ const { t, locale } = useI18n(); const router = useRouter(); const $q = useQuasa
 const progress = useProgress(); const profile = useProfile(); const play = usePlay()
 const bag = computed(() => SHOP.filter(i => profile.has(i.id)))
 const bookOpen = ref(false); const bookId = ref(''); const editFace = ref(false)
+const faceSize = computed(() => ($q.screen.lt.sm ? 88 : 110))
+// XP до следващото ниво (ниво n започва от 60·(n−1)² XP)
+const xpToNext = computed(() => Math.max(0, 60 * play.level ** 2 - play.xp))
 function actionLabel (it) {
   if (it.effect === 'book') return t('shop.read')
   if (it.effect === 'avatar') return profile.avatar === it.id ? t('shop.wearing') : t('shop.wear')
@@ -200,13 +219,28 @@ function setGrade (g) { profile.grade = g; play.ensureDaily(); sfx('click') }
 </script>
 
 <style scoped>
-.hero { flex-wrap: wrap; gap: 16px; }
+.hero { display: flex; flex-direction: column; gap: 18px; }
+.hero-top { display: flex; align-items: center; gap: 22px; min-width: 0; }
+.hero-id { flex: 1 1 auto; min-width: 0; }
+.hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rank { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; font-weight: 700; }
+.rank-title { font-size: 1.25rem; color: var(--ink); }
+.rank-sep { color: var(--ink-faint); }
+.rank-bar { margin: 8px 0 6px; max-width: 420px; }
+.hero-sub { font-size: .85rem; }
+.name-pen { color: var(--ink-faint); }
+.name:focus-within .name-pen { color: var(--gold); }
+.open-line { display: inline-flex; align-items: flex-start; gap: 6px; padding: 6px 12px; border-radius: 12px; background: rgba(91,227,155,.1); color: #bff3d4; font-weight: 700; }
+.ol-ic { flex: none; margin-top: 4px; }
+.name { max-width: 520px; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
 .face-btn { position: relative; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; transition: transform .3s var(--ease-spring, ease); }
 .face-btn:hover, .face-btn:focus-visible { transform: scale(1.04); outline: none; }
 .face-btn:focus-visible :deep(.user-avatar) { box-shadow: 0 0 0 3px var(--gold); }
 .face-edit { position: absolute; right: 2px; bottom: 2px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
   background: var(--gold); color: #141731; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
 .name :deep(input) { font-family: 'Philosopher', serif; font-size: 2rem; font-weight: 700; color: var(--gold-hi); }
+.name :deep(.q-field__control) { height: auto; min-height: 44px; }
 .stat .em { font-size: 1.3rem; line-height: 1; }
 a.stat { text-decoration: none; color: inherit; }
 .stat { display: flex; flex-direction: column; align-items: center; min-width: 90px; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.04); }
@@ -230,4 +264,17 @@ a.stat { text-decoration: none; color: inherit; }
 .wchip { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.05); color: inherit; text-decoration: none; font-size: .9rem; }
 .wchip.due { background: rgba(255,184,107,.14); }
 .boxes { color: #7fe0a8; letter-spacing: 1px; font-size: .7rem; }
+@media (max-width: 599px) {
+  .hero-top { flex-direction: column; text-align: center; gap: 12px; }
+  .hero-id { width: 100%; }
+  .name { margin: 0 auto; }
+  .name :deep(input) { text-align: center; font-size: 1.6rem !important; }
+  .rank { justify-content: center; }
+  .rank-bar { margin-left: auto; margin-right: auto; }
+  .stat { min-width: 0; padding: 8px 6px; }
+  .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .grades { display: grid; grid-template-columns: repeat(6, 1fr); }
+  .gbtn { min-width: 0; }
+  .gbtn.wide, .grades > .q-btn { grid-column: span 3; }
+}
 </style>

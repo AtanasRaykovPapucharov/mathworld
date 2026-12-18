@@ -36,6 +36,7 @@ import derive from './derive.js'
 import units from './units.js'
 import s3d from './s3d.js'
 import home2 from './home2.js'
+import onboard from './onboard.js'
 
 const base = {
   app: {
@@ -516,7 +517,8 @@ export default {
   nav: { ...base.nav, ...extra.nav, ...shop.nav },
   ui: { ...base.ui, ...shop.ui },
   shop: { ...shop.shop, items: { ...shop.shop.items, ...prob.books } },
-  profile: shop.profile,
+  profile: { ...shop.profile, gradeIntro: onboard.profileX.gradeIntro },
+  ...onboard,
   formulas: shop.formulas,
   settings: extra.settings,
   search: extra.search,

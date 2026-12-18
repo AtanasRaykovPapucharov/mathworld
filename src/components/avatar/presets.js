@@ -1,0 +1,12 @@
+/* Готови лица за бърз избор (приветствието при първото отваряне).
+   Всяка стойност е от AVATAR_OPTIONS, а sanitizeConfig така или иначе ги проверява. */
+export const AVATAR_PRESETS = [
+  { skin: '#f2c39b', hair: 'short', hairColor: '#2f2118', eyes: 'bright', eyeColor: '#5b3a29', nose: 'soft', mouth: 'smile', brows: 'soft', browColor: '#2f2118', headwear: 'cap', facial: 'none', eyewear: 'none', ears: 'none', extras: 'none', shirt: '#2fa6c1', background: '#1f2347' },
+  { skin: '#f7d7bc', hair: 'long', hairColor: '#b36b24', eyes: 'calm', eyeColor: '#2e7d32', nose: 'soft', mouth: 'smile', brows: 'soft', browColor: '#b36b24', headwear: 'flower', facial: 'none', eyewear: 'none', ears: 'studs', extras: 'freckles', shirt: '#5b4a9e', background: '#2a2458' },
+  { skin: '#c8865d', hair: 'curly', hairColor: '#121212', eyes: 'focus', eyeColor: '#1b1b1b', nose: 'round', mouth: 'grin', brows: 'thick', browColor: '#121212', headwear: 'none', facial: 'none', eyewear: 'round', ears: 'none', extras: 'pi', shirt: '#b23a4e', background: '#0a6c80' },
+  { skin: '#d9a27a', hair: 'bun', hairColor: '#6f4e37', eyes: 'wink', eyeColor: '#5b3a29', nose: 'sharp', mouth: 'grin', brows: 'raised', browColor: '#6f4e37', headwear: 'none', facial: 'none', eyewear: 'glasses', ears: 'hoops', extras: 'none', shirt: '#2f7a52', background: '#3b3170' },
+  { skin: '#8d5524', hair: 'wave', hairColor: '#121212', eyes: 'bright', eyeColor: '#1b1b1b', nose: 'round', mouth: 'smile', brows: 'straight', browColor: '#121212', headwear: 'none', facial: 'none', eyewear: 'none', ears: 'headphones', extras: 'stars', shirt: '#1f2347', background: '#5b4a9e' },
+  { skin: '#f2c39b', hair: 'wild', hairColor: '#7b5cd6', eyes: 'bright', eyeColor: '#7e57c2', nose: 'soft', mouth: 'open', brows: 'raised', browColor: '#2f2118', headwear: 'none', facial: 'none', eyewear: 'shades', ears: 'none', extras: 'none', shirt: '#e8e6f4', background: '#141731' },
+  { skin: '#5c3a21', hair: 'side', hairColor: '#c0c0c8', eyes: 'calm', eyeColor: '#5b3a29', nose: 'round', mouth: 'smile', brows: 'thick', browColor: '#c0c0c8', headwear: 'beret', facial: 'beard', eyewear: 'round', ears: 'none', extras: 'scarf', shirt: '#5b4a9e', background: '#1f2347' },
+  { skin: '#f7d7bc', hair: 'short', hairColor: '#f0d06a', eyes: 'focus', eyeColor: '#1f5f8b', nose: 'sharp', mouth: 'grin', brows: 'soft', browColor: '#b36b24', headwear: 'beanie', facial: 'none', eyewear: 'none', ears: 'none', extras: 'freckles', shirt: '#2fa6c1', background: '#0a6c80' }
+]

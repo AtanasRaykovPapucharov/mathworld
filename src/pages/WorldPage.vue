@@ -227,6 +227,7 @@
                         state(i),
                         {
                             peek: state(i) === 'locked' && canPeek,
+                            glock: gradeLocked(i),
                             frontier: frontierId === c.id,
                             here: here && here.id === c.id,
                         },
@@ -236,7 +237,7 @@
                         top: c.node.y + '%',
                         animationDelay: Math.min(i, 14) * 0.08 + 's',
                     }"
-                    :disabled="state(i) === 'locked' && !canPeek"
+                    :disabled="state(i) === 'locked' && !canPeek && !gradeLocked(i)"
                     @click="go(c, i)"
                 >
                     <span
@@ -275,6 +276,28 @@
                 </button>
             </div>
 
+            <!-- темите над избрания клас са заключени -->
+            <div v-if="gradeLockedCount" class="glock-banner q-mt-md row items-center no-wrap">
+                <q-icon name="school" size="22px" class="q-mr-sm" />
+                <div class="col">
+                    {{
+                        $t("glock.banner", {
+                            lim: profile.gradeLimit,
+                            g: profile.grade,
+                        })
+                    }}
+                </div>
+                <q-btn
+                    flat
+                    dense
+                    rounded
+                    no-caps
+                    color="primary"
+                    icon-right="chevron_right"
+                    :label="$t('glock.change')"
+                    :to="{ name: 'profile', hash: '#grade' }"
+                />
+            </div>
             <!-- Списък с глави -->
             <div class="row q-col-gutter-md q-mt-md">
                 <div
@@ -286,7 +309,10 @@
                         class="glass chapter-card q-pa-md row no-wrap items-center"
                         :class="[
                             state(i),
-                            { peek: state(i) === 'locked' && canPeek },
+                            {
+                                peek: state(i) === 'locked' && canPeek,
+                                glock: gradeLocked(i),
+                            },
                         ]"
                         @click="go(c, i)"
                     >
@@ -417,6 +443,8 @@ import {
     nextTick,
 } from "vue";
 import { useRouter } from "vue-router";
+import { useQuasar } from "quasar";
+import { useI18n } from "vue-i18n";
 import { getWorld } from "src/data/worlds";
 import { useProgress } from "stores/progress";
 import { useProfile } from "stores/profile";
@@ -435,6 +463,8 @@ import {
 
 const props = defineProps({ worldId: String });
 const router = useRouter();
+const $q = useQuasar();
+const { t } = useI18n();
 const progress = useProgress();
 const world = computed(() => getWorld(props.worldId));
 if (!world.value || world.value.locked) router.replace({ name: "atlas" });
@@ -654,6 +684,8 @@ watch(
 function state(i) {
     const c = world.value.chapters[i];
     if (progress.isDone(c.id)) return "done";
+    // над избрания клас: видима, но заключена (и мисиите на деня не я отварят)
+    if (progress.isGradeLocked(world.value.id, i)) return "locked";
     return progress.isUnlocked(world.value.id, i) || play.isDaily(c.id)
         ? "open"
         : "locked";
@@ -671,7 +703,33 @@ const bossOpen = computed(
         progress.freeMode ||
         world.value.chapters.every((c) => progress.isDone(c.id)),
 );
+const gradeLocked = (i) => progress.isGradeLocked(world.value.id, i);
+// колко теми в този свят са заключени заради класа (за лентата над списъка)
+const gradeLockedCount = computed(
+    () => world.value.chapters.filter((c, i) => gradeLocked(i)).length,
+);
+function explainGradeLock(c) {
+    $q.notify({
+        message: t("glock.msg", { n: c.grade, lim: profile.gradeLimit }),
+        caption: t("glock.title"),
+        icon: "lock",
+        color: "dark",
+        timeout: 4500,
+        actions: [
+            {
+                label: t("glock.toProfile"),
+                color: "primary",
+                noCaps: true,
+                handler: () => router.push({ name: "profile", hash: "#grade" }),
+            },
+        ],
+    });
+}
 function go(c, i) {
+    if (gradeLocked(i) && !canPeek.value) {
+        explainGradeLock(c);
+        return;
+    }
     if (state(i) === "locked") {
         if (canPeek.value) router.push({ name: "lab", query: { sim: c.id } });
         return;
@@ -948,6 +1006,31 @@ function go(c, i) {
 .fog-badge {
     font-size: 0.75rem;
     color: #a9a6d6;
+}
+.node.glock,
+.chapter-card.glock {
+    cursor: help;
+}
+/* заключено заради класа: класът се вижда в оранжево */
+.node.glock .grade {
+    color: #ffb86b;
+    background: rgba(255, 184, 107, 0.14);
+    padding: 0 6px;
+    border-radius: 999px;
+}
+.chapter-card.glock .q-badge {
+    color: #ffb86b !important;
+    border-color: rgba(255, 184, 107, 0.6);
+}
+.glock-banner {
+    padding: 10px 12px 10px 16px;
+    border-radius: 14px;
+    background: rgba(255, 184, 107, 0.1);
+    border: 1px solid rgba(255, 184, 107, 0.3);
+    color: #ffd9b0;
+    font-weight: 700;
+    font-size: 0.95rem;
+    gap: 8px;
 }
 .chapter-card.locked.peek,
 .node.locked.peek {
