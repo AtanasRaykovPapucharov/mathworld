@@ -54,7 +54,7 @@
           <q-btn unelevated rounded color="primary" text-color="dark" no-caps size="lg" icon="check" :aria-label="$t('ui.check')" :disable="solved || !answer" @click="check" />
         </div>
         <div v-else-if="challenge.type === 'number'" class="row q-gutter-md items-center">
-          <q-input v-model="answer" outlined dark autofocus color="primary" class="answer-input" inputmode="decimal"
+          <q-input v-model="answer" outlined dark color="primary" class="answer-input" inputmode="decimal"
             :placeholder="$t('ui.yourAnswer')" :disable="solved" @keyup.enter="check" />
           <q-btn unelevated rounded color="primary" text-color="dark" no-caps size="lg" icon-right="check"
             :label="$t('ui.check')" :disable="solved || !answer" @click="check" />
@@ -164,7 +164,7 @@ function onRolled (d) {
   challenge.value = makeChallenge(props.chapterId, d[0], d[1], nf)
   answer.value = ''; picked.value = null; feedback.value = null; showSolution.value = false
   showHint.value = false; showFormula.value = false; showStep.value = false; closeness.value = ''
-  if (usePad.value && challenge.value?.type === 'number') setTimeout(() => { padOpen.value = true }, 450)
+  // без автоматичен фокус и без да отваряме клавиатурата: първо се чете задачата, после се докосва полето
 }
 
 function reroll () { challenge.value = null }

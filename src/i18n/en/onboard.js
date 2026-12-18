@@ -32,6 +32,7 @@ export default {
     banner: 'Topics above grade {lim} are locked for your grade ({g}).',
     change: 'Change'
   },
+  chapterX: { curiousOk: 'Interesting!' },
   profileX: {
     gradeIntro: 'Choose your school grade. Topics up to one grade above yours are open, and daily missions come from your grade and below.',
     openUpTo: 'Open topics: grades 1 to {n}. Higher ones are visible but locked.',

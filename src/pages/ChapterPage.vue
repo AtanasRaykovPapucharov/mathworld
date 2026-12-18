@@ -108,8 +108,8 @@
                                 </p>
                             </div>
                         </div>
-                        <!-- „Ти как мислиш?“: малко предсказание преди лабораторията -->
-                        <div class="think q-mt-lg">
+                        <!-- „Ти как мислиш?“: засега скрито (SHOW_THINK); бутонът към изследването е активен веднага -->
+                        <div v-if="SHOW_THINK" class="think q-mt-lg">
                             <div class="row items-center no-wrap q-mb-xs">
                                 <span class="think-ico" aria-hidden="true"
                                     >🤔</span
@@ -220,7 +220,7 @@
                             class="row items-center justify-end q-mt-lg q-gutter-sm"
                         >
                             <q-btn
-                                v-if="!choice"
+                                v-if="SHOW_THINK && !choice"
                                 flat
                                 rounded
                                 no-caps
@@ -241,8 +241,8 @@
                                         ? $t('chapter.checkInLab')
                                         : $t('chapter.toExplore')
                                 "
-                                :disable="!choice"
-                                :class="{ 'btn-glow': choice }"
+                                :disable="SHOW_THINK && !choice"
+                                :class="{ 'btn-glow': choice || !SHOW_THINK }"
                                 @click="toLab"
                             />
                         </div>
@@ -440,7 +440,7 @@
                 </section>
             </transition>
         </div>
-        <!-- „Любопитно“: показва се, щом тръгнеш от историята към лабораторията -->
+        <!-- „Любопитно“: показва се най-накрая, след решената задача -->
         <q-dialog v-model="curiousOpen" transition-show="jump-up" transition-hide="fade">
             <q-card class="curious-dialog" :style="{ '--wc': world.color }">
                 <q-card-section class="q-pb-sm">
@@ -458,8 +458,8 @@
                         no-caps
                         color="primary"
                         text-color="dark"
-                        icon-right="science"
-                        :label="$t('chapter.toLab')"
+                        icon-right="auto_awesome"
+                        :label="$t('chapterX.curiousOk')"
                         v-close-popup
                     />
                 </q-card-actions>
@@ -545,6 +545,8 @@ const STEPS = [
 const stage = ref("story");
 const maxStep = ref(0);
 const choice = ref(null);
+// „Ти как мислиш?“ (избор А/Б преди лабораторията) е скрит засега; true го връща
+const SHOW_THINK = false;
 const showOther = ref(false);
 const pathRef = ref(null);
 function pick(opt) {
@@ -559,12 +561,16 @@ function pick(opt) {
 const PRAISE =
     /^[„"“]?\s*(Точно|Правилно|Браво|Именно|Позна|Вярно|Чудесно|Отлично|Абсолютно|Прав си|Права си)/;
 // какво се чете на глас: историята и въпросът с двата отговора
-const storyToRead = computed(() => [
-    ...paras.value,
-    t("chapter.think"),
-    `${t("chapter.letterA")}: ${t(`chapters.${props.chapterId}.choice.a`)}`,
-    `${t("chapter.letterB")}: ${t(`chapters.${props.chapterId}.choice.b`)}`,
-]);
+const storyToRead = computed(() =>
+    SHOW_THINK
+        ? [
+              ...paras.value,
+              t("chapter.think"),
+              `${t("chapter.letterA")}: ${t(`chapters.${props.chapterId}.choice.a`)}`,
+              `${t("chapter.letterB")}: ${t(`chapters.${props.chapterId}.choice.b`)}`,
+          ]
+        : paras.value,
+);
 const speechSettings = useSettings();
 const speechProfile = useProfileForSpeech();
 // автоматично четене: ако е включено в настройките, или по подразбиране за 1.–2. клас
@@ -683,12 +689,28 @@ function lessonNext() {
     const i = order.indexOf(stage.value);
     if (i >= 0 && i < order.length - 1) next(order[i + 1]);
 }
-// от историята към лабораторията: първо малко „Любопитно“ в диалог
+// „Любопитно“ се показва най-накрая: след решената задача и след анимацията на кристала
 const curiousOpen = ref(false);
+const curiousWaiting = ref(false);
+const playCur = usePlay();
+let curiousTimer = 0;
 function toLab() {
     next("explore");
-    if (te(`curious.chapters.${props.chapterId}`)) setTimeout(() => (curiousOpen.value = true), 450);
 }
+// изчакваме и прозорците с нови карти, за да не се застъпват
+watch(
+    () => [curiousWaiting.value, playCur.pendingCards.length],
+    ([w, cards]) => {
+        clearTimeout(curiousTimer);
+        if (!w || cards) return;
+        curiousTimer = setTimeout(() => {
+            if (stage.value !== "done") return;
+            curiousWaiting.value = false;
+            curiousOpen.value = true;
+        }, 1800);
+    },
+);
+onUnmounted(() => clearTimeout(curiousTimer));
 const solvedDice = ref(null);
 function onSolved({ stars, dice }) {
     solvedDice.value = dice || null;
@@ -697,8 +719,10 @@ function onSolved({ stars, dice }) {
     progress.complete(props.chapterId, stars);
     stage.value = "done";
     usePlay().onChapterSolved(props.chapterId, stars, prevAt);
+    if (te(`curious.chapters.${props.chapterId}`)) curiousWaiting.value = true;
 }
 function replay() {
+    curiousWaiting.value = false;
     choice.value = null;
     showOther.value = false;
     stage.value = "story";

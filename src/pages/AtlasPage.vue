@@ -704,11 +704,8 @@ import { useProgress } from "stores/progress";
 import { usePlay as usePlayFin } from "stores/play";
 import { useProgress as useProgressFin } from "stores/progress";
 import { PLAYABLE_WORLDS as PW_FIN } from "src/data/worlds";
-import { computed, onMounted, watch } from "vue";
+import { computed } from "vue";
 import { useProfile } from "stores/profile";
-import { useSettings } from "stores/settings";
-import { WELCOME } from "stores/profile";
-import { sfx } from "src/composables/sound";
 import { useJourney, worldNo, WORLD_COUNT } from "src/composables/journey";
 import { blobPath, blobPoints, insideWithMargin } from "src/composables/svg";
 
@@ -717,31 +714,7 @@ const $q = useQuasar();
 const { t } = useI18n();
 const progress = useProgress();
 const profile = useProfile();
-// подарък при първото отваряне на Атласа: 100 💎 и покана към Магазина
-// подаръкът идва след приветствието (име, клас, аватар), за да не се застъпват два прозореца
-function giveGift() {
-    if (!profile.welcome()) return;
-    sfx("win");
-    $q.dialog({
-        title: t("welcome.title"),
-        message: t("welcome.msg", { n: WELCOME }),
-        cancel: { flat: true, label: t("welcome.later") },
-        ok: { color: "accent", textColor: "dark", icon: "storefront", label: t("welcome.shop") },
-        persistent: true,
-        dark: true,
-    }).onOk(() => router.push({ name: "shop" }));
-}
-onMounted(() => {
-    // в режим „Урок“ приветствието не се показва, затова подаръкът не го чака
-    if (profile.onboarded || useSettings().lesson) giveGift();
-});
-// при първото отваряне подаръкът чака приветствието да се затвори
-watch(
-    () => profile.onboarded,
-    (v) => {
-        if (v) setTimeout(giveGift, 700);
-    },
-);
+// подаръкът от 100 💎 вече се дава в приветствието (WelcomeDialog), след „Да тръгваме!“
 const journey = useJourney();
 const resume = computed(() => journey.resume.value);
 const resumeWorld = computed(

@@ -95,8 +95,8 @@
 import { ref, computed, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
-import { useRoute } from 'vue-router'
-import { useProfile, GRADE_AHEAD } from 'stores/profile'
+import { useRoute, useRouter } from 'vue-router'
+import { useProfile, GRADE_AHEAD, WELCOME } from 'stores/profile'
 import { useSettings } from 'stores/settings'
 import { usePlay } from 'stores/play'
 import { sfx } from 'src/composables/sound'
@@ -109,6 +109,7 @@ import { randomConfig } from 'components/avatar/avatar'
 const { t } = useI18n()
 const $q = useQuasar()
 const route = useRoute()
+const router = useRouter()
 const profile = useProfile()
 const settings = useSettings()
 
@@ -178,6 +179,27 @@ function finish () {
   sfx('success')
   $q.notify({ message: n ? t('onboard.greet', { name: n }) : t('onboard.greetAnon'), color: 'primary', textColor: 'dark', icon: 'waving_hand', position: 'top', timeout: 2600 })
 }
+
+/* Подарък от 100 💎: идва веднага след „Да тръгваме!“ (или „Пропусни“), а не при отваряне на Атласа.
+   Ако приветствието е минато по-рано без подарък (стари профили), подаръкът идва при следващото отваряне.
+   В режим „Урок“ изчаква, докато режимът се изключи. */
+let giftTimer = 0
+function giveGift () {
+  if (profile.onboarded !== true || settings.lesson || !profile.welcome()) return
+  sfx('win')
+  $q.dialog({
+    title: t('welcome.title'),
+    message: t('welcome.msg', { n: WELCOME }),
+    cancel: { flat: true, label: t('welcome.later') },
+    ok: { color: 'accent', textColor: 'dark', icon: 'storefront', label: t('welcome.shop') },
+    persistent: true,
+    dark: true
+  }).onOk(() => router.push({ name: 'shop' }))
+}
+watch(() => [profile.onboarded, profile.welcomed, settings.lesson], ([done, given, lesson]) => {
+  clearTimeout(giftTimer)
+  if (done === true && !given && !lesson) giftTimer = setTimeout(giveGift, 600)
+}, { immediate: true })
 </script>
 
 <style scoped>
