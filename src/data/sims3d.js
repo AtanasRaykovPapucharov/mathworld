@@ -13,5 +13,8 @@ export const SIMS3D = {
   CoulombSim: () => import('components/sims3d/Potential3D.vue'),
   MagFieldSim: () => import('components/sims3d/Field3D.vue'),
   VolumeSim: () => import('components/sims3d/Solids3D.vue'),
-  LorenzSim: () => import('components/sims3d/Lorenz3D.vue')
+  LorenzSim: () => import('components/sims3d/Lorenz3D.vue'),
+  ProjectileSim: () => import('components/sims3d/Projectile3D.vue'),
+  PendulumSim: () => import('components/sims3d/Pendulum3D.vue'),
+  TrigSim: () => import('components/sims3d/Helix3D.vue')
 }

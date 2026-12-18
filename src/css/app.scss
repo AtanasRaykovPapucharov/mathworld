@@ -51,6 +51,14 @@ h3 { font-size: 1.35rem; font-weight: 700; }
   box-shadow: 0 10px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
   backdrop-filter: blur(6px);
 }
+// телефон и таблет: размиването зад всяка стъклена карта е скъпо при превъртане; фонът е почти еднороден,
+// затова вместо него картите са малко по-плътни – изглеждат същите, но превъртането е по-гладко
+@media (max-width: 1023px), (pointer: coarse) {
+  .glass {
+    backdrop-filter: none;
+    background: linear-gradient(180deg, rgba(28, 31, 58, .9), rgba(20, 22, 47, .88));
+  }
+}
 
 .formula {
   font-family: 'Philosopher', Georgia, serif;
@@ -61,9 +69,17 @@ h3 { font-size: 1.35rem; font-weight: 700; }
 }
 
 // Бутони
-.btn-glow {
-  box-shadow: 0 0 0 0 rgba(245,196,81,.5);
-  animation: btnPulse 2.4s infinite;
+.btn-glow { position: relative; }
+// пулсът е пръстен в ::after, който само се мащабира и избледнява (без прерисуване на сянка във всеки кадър)
+.btn-glow::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  border: 2px solid rgba(245,196,81,.55);
+  animation: btnRing 2.4s infinite ease-out;
+}
+@keyframes btnRing {
+  0% { transform: scale(1); opacity: .9; }
+  70% { transform: scale(1.08, 1.4); opacity: 0; }
+  100% { transform: scale(1.08, 1.4); opacity: 0; }
 }
 @keyframes btnPulse {
   0% { box-shadow: 0 0 0 0 rgba(245,196,81,.45); }

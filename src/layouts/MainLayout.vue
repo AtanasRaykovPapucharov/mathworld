@@ -204,13 +204,15 @@
         <q-separator dark class="q-my-md q-mx-md" />
         <div class="nav-sec text-overline text-faint q-px-lg">{{ $t('ux.sections.other') }}</div>
         <q-list dense class="q-px-sm">
-          <q-item clickable v-ripple :to="{ name: 'series' }" active-class="nav-active" class="nav-item">
-            <q-item-section avatar><q-icon name="auto_stories" size="20px" /></q-item-section>
-            <q-item-section>{{ $t('series.title') }}</q-item-section>
-          </q-item>
           <q-item v-for="l in links.filter(x => x.sec === 'other')" :key="l.name" clickable v-ripple :to="{ name: l.name }" exact active-class="nav-active" class="nav-item">
             <q-item-section avatar><q-icon :name="l.icon" size="20px" /></q-item-section>
             <q-item-section>{{ $t(l.label) }}</q-item-section>
+          </q-item>
+          <!-- още книги-игри: в Game Book Hub -->
+          <q-item clickable v-ripple tag="a" href="https://gamebookhub.com" target="_blank" rel="noopener" class="nav-item">
+            <q-item-section avatar><q-icon name="auto_stories" size="20px" /></q-item-section>
+            <q-item-section>{{ $t('series.title') }}</q-item-section>
+            <q-item-section side><q-icon name="open_in_new" size="14px" class="text-faint" /></q-item-section>
           </q-item>
         </q-list>
         <!-- връзка към Game Book Hub: най-отдолу в менюто -->

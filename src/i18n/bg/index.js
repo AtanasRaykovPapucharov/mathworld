@@ -35,6 +35,7 @@ import r52 from './r52.js'
 import derive from './derive.js'
 import units from './units.js'
 import s3d from './s3d.js'
+import s3d2 from './s3d2.js'
 import home2 from './home2.js'
 import onboard from './onboard.js'
 
@@ -544,7 +545,7 @@ export default {
   ...r52,
   derive,
   un: units,
-  s3d,
+  s3d: { ...s3d, ...s3d2 },
   home: { ...extras.home, items: { ...extras.home.items, ...home2 } },
   worlds: { ...base.worlds, chemistry: chem.world, advanced: g12.world, space: space.world, cyber: cyber.world },
   chapters: { ...base.chapters, ...more.chapters, ...chem.chapters, ...extra.chapters, ...prob.chapters, ...sims2.chapters, ...g12.chapters, ...quantum.chapters, ...math2.chapters, ...junior.chapters, ...space.chapters, ...chaos.chapters, ...effects.chapters, ...effects2.chapters, ...cyber.chapters, ...electro.chapters },

@@ -8,7 +8,10 @@ self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE)
     // по един файл — ако някой липсва, останалите пак се запазват
-    await Promise.all(['./', './index.html', ...PRECACHE].map(u => c.add(u).catch(() => null)))
+    // при „Пестене на данни“ (телефон с мобилни данни) сваляме само началната страница; останалото се пази при отваряне
+    const saveData = !!(self.navigator && self.navigator.connection && self.navigator.connection.saveData)
+    const list = saveData ? ['./', './index.html'] : ['./', './index.html', ...PRECACHE]
+    await Promise.all(list.map(u => c.add(u).catch(() => null)))
     await self.skipWaiting()
   })())
 })

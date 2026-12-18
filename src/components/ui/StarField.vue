@@ -24,4 +24,11 @@ const stars = Array.from({ length: 90 }, (_, id) => ({
 .n1 { width: 520px; height: 520px; background: #7c6cf2; top: 10%; right: -160px; animation: drift 26s infinite alternate ease-in-out; }
 .n2 { width: 420px; height: 420px; background: #3dd6c6; bottom: -120px; left: 10%; opacity: .12; animation: drift 32s infinite alternate-reverse ease-in-out; }
 @keyframes drift { from { transform: translate(0, 0) } to { transform: translate(-60px, 40px) } }
+/* телефон: по-малко звезди и без движещи се мъглявини (размитите петна се прерисуват всеки кадър) */
+.starfield { contain: strict; }
+@media (max-width: 1023px), (pointer: coarse) {
+  .star:nth-child(n + 41) { display: none; }
+  .star { box-shadow: none; }
+  .nebula { animation: none; filter: blur(50px); }
+}
 </style>
