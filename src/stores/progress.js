@@ -60,5 +60,16 @@ export const useProgress = defineStore('progress', () => {
 
   function reset () { done.value = {}; prologueSeen.value = false }
 
-  return { done, freeMode, prologueSeen, crystals, totalCrystals, stars, worldProgress, isDone, isUnlocked, isGradeLocked, complete, reset }
+  /** Главите в света, отворени за избрания клас (с вече решените). */
+  function openChapters (worldId) {
+    const w = WORLDS.find(x => x.id === worldId)
+    return w ? w.chapters.filter((c, k) => !isGradeLocked(worldId, k)) : []
+  }
+  /** Светът е „завършен“ за ученика: решени са всички глави, отворени за неговия клас (поне една). */
+  function isWorldComplete (worldId) {
+    const open = openChapters(worldId)
+    return open.length > 0 && open.every(c => done.value[c.id])
+  }
+
+  return { openChapters, isWorldComplete, done, freeMode, prologueSeen, crystals, totalCrystals, stars, worldProgress, isDone, isUnlocked, isGradeLocked, complete, reset }
 })

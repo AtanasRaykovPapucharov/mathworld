@@ -43,7 +43,7 @@
           <div class="text-overline" :style="{ color: world.color }">{{ $t(`chapters.${q.chapter}.title`) }}</div>
           <p class="question">{{ $t(`chapters.${q.chapter}.challenge.q`, q.params) }}</p>
           <div v-if="q.c.type === 'number'" class="row q-gutter-md items-center">
-            <q-input v-model="answer" outlined dark autofocus color="primary" class="answer-input" inputmode="decimal" :placeholder="$t('ui.yourAnswer')" @keyup.enter="check" />
+            <q-input v-model="answer" outlined dark :autofocus="$q.platform.is.desktop" color="primary" class="answer-input" inputmode="decimal" :placeholder="$t('ui.yourAnswer')" @keyup.enter="check" />
             <q-btn unelevated rounded color="primary" text-color="dark" no-caps size="lg" icon-right="bolt" :label="$t('play.boss.strike')" :disable="!answer" @click="check" />
           </div>
           <div v-else class="row q-gutter-md">
@@ -89,7 +89,9 @@ const afterWin = computed(() => journey.afterBoss(props.worldId))
 const { t, locale } = useI18n()
 const progress = useProgress(); const play = usePlay()
 const world = computed(() => getWorld(props.worldId))
-const unlocked = computed(() => progress.freeMode || world.value.chapters.every(c => progress.isDone(c.id)))
+// отключва се, когато са решени всички глави, отворени за класа на ученика; задачите са само от тях
+const unlocked = computed(() => progress.freeMode || progress.isWorldComplete(props.worldId))
+const pool = computed(() => { const o = progress.openChapters(props.worldId); return o.length ? o : world.value.chapters })
 const HP = 5; const LIVES = 3
 const hp = ref(HP); const lives = ref(LIVES); const phase = ref('intro'); const q = ref(null); const answer = ref(''); const reveal = ref(''); const shake = ref(false); const hitAnim = ref(false)
 const line = ref(t(`play.boss.taunts.${props.worldId}`))
@@ -98,7 +100,7 @@ const eye = ref(0); const eyeT = setInterval(() => { eye.value = Math.sin(Date.n
 onBeforeUnmount(() => clearInterval(eyeT))
 const nf = (x, d = 2) => new Intl.NumberFormat(locale.value === 'en' ? 'en-US' : 'bg-BG', { maximumFractionDigits: d }).format(x)
 function newQuestion () {
-  const chs = world.value.chapters
+  const chs = pool.value
   const ch = chs[Math.floor(Math.random() * chs.length)]
   const c = makeChallenge(ch.id, 1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6), nf)
   const params = Object.fromEntries(Object.entries(c.params || {}).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('t:') ? t(v.slice(2)) : v]))

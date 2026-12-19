@@ -51,7 +51,7 @@
           <div class="text-overline" :style="{ color: PLAYABLE_WORLDS[stage].color }">{{ $t(`worlds.${PLAYABLE_WORLDS[stage].id}.name`) }}<span v-if="q.chapter"> · {{ $t(`chapters.${q.chapter}.title`) }}</span></div>
           <p class="question">{{ q.text }}</p>
           <div v-if="q.kind === 'number'" class="row q-gutter-md items-center">
-            <q-input v-model="answer" outlined dark autofocus color="primary" class="answer-input" inputmode="decimal" :placeholder="$t('ui.yourAnswer')" @keyup.enter="check" />
+            <q-input v-model="answer" outlined dark :autofocus="$q.platform.is.desktop" color="primary" class="answer-input" inputmode="decimal" :placeholder="$t('ui.yourAnswer')" @keyup.enter="check" />
             <q-btn unelevated rounded color="primary" text-color="dark" no-caps size="lg" icon-right="bolt" :label="$t('play.boss.strike')" :disable="!answer" @click="check" />
           </div>
           <div v-else class="opts">

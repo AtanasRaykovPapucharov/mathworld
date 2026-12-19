@@ -701,7 +701,8 @@ const foggy = (c) => {
 const bossOpen = computed(
     () =>
         progress.freeMode ||
-        world.value.chapters.every((c) => progress.isDone(c.id)),
+        // всички глави, отворени за класа на ученика (заключените заради класа не се чакат)
+        progress.isWorldComplete(world.value.id),
 );
 const gradeLocked = (i) => progress.isGradeLocked(world.value.id, i);
 // колко теми в този свят са заключени заради класа (за лентата над списъка)

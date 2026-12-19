@@ -33,7 +33,10 @@ export function useJourney () {
     const i = w.chapters.findIndex((c, k) => !progress.isDone(c.id) && progress.isUnlocked(worldId, k))
     return i < 0 ? null : BY_ID[w.chapters[i].id]
   }
-  const worldComplete = worldId => getWorld(worldId)?.chapters.every(c => progress.isDone(c.id))
+  // „завършен“ според класа: заключените заради класа глави не се броят (иначе Пазителят никога не се отключва)
+  const worldComplete = worldId => progress.isWorldComplete(worldId)
+  // свят без нито една отворена глава за класа (напр. 12. клас при 6. клас) се прескача в пътешествието
+  const worldOpen = worldId => progress.openChapters(worldId).length > 0
   /** Къде е „ти си тук“ в даден свят: последната посетена (нерешена) глава, иначе фронтът. */
   const hereIn = worldId => {
     const r = profile.recent.map(x => BY_ID[x.c]).find(c => c && c.worldId === worldId && !progress.isDone(c.id) && progress.isUnlocked(worldId, c.index))
@@ -43,7 +46,7 @@ export function useJourney () {
   const focusWorldId = computed(() => {
     const r = profile.recent[0]
     if (r && BY_ID[r.c]) return r.w
-    return (PLAYABLE_WORLDS.find(w => !worldComplete(w.id)) || PLAYABLE_WORLDS[0]).id
+    return (PLAYABLE_WORLDS.find(w => worldOpen(w.id) && !worldComplete(w.id)) || PLAYABLE_WORLDS[0]).id
   })
   /**
    * Следващата крачка в пътешествието:
@@ -55,8 +58,8 @@ export function useJourney () {
   }
   /** След Пазителя на света, към следващия недовършен свят. */
   const afterBoss = worldId => {
-    for (let w = nextWorld(worldId); w; w = nextWorld(w.id)) if (!worldComplete(w.id)) return { kind: 'world', worldId: w.id, chapter: frontier(w.id) }
-    const any = PLAYABLE_WORLDS.find(w => !worldComplete(w.id))
+    for (let w = nextWorld(worldId); w; w = nextWorld(w.id)) if (worldOpen(w.id) && !worldComplete(w.id)) return { kind: 'world', worldId: w.id, chapter: frontier(w.id) }
+    const any = PLAYABLE_WORLDS.find(w => worldOpen(w.id) && !worldComplete(w.id))
     return any ? { kind: 'world', worldId: any.id, chapter: frontier(any.id) } : { kind: 'end' }
   }
   const resume = computed(() => {
@@ -68,7 +71,8 @@ export function useJourney () {
   /** Какво следва след дадена глава (за финала на главата). */
   const after = c => {
     const n = nextChapter(c)
-    if (n) return { kind: 'chapter', chapter: n }
+    // следващата глава е над класа → за ученика светът свършва тук
+    if (n && !progress.isGradeLocked(n.worldId, n.index)) return { kind: 'chapter', chapter: n }
     return worldComplete(c.worldId) ? stepAfterWorld(c.worldId) : { kind: 'chapter', chapter: frontier(c.worldId) }
   }
   const routeOf = s => {
