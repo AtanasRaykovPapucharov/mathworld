@@ -147,4 +147,6 @@ onBeforeUnmount(() => leave(true))
 <style>
 /* докато симулация е на цял екран, страницата отдолу не се превърта */
 html.sim-full-open, html.sim-full-open body { overflow: hidden !important; }
+/* бутоните за превъртане (ScrollNudge) не трябват на цял екран */
+html.sim-full-open .scroll-nudge { display: none !important; }
 </style>

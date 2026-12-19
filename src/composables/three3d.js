@@ -58,7 +58,11 @@ export function useThree (host, o = {}) {
     controls.autoRotate = !!o.autoRotate; controls.autoRotateSpeed = 0.8
     // телефон: един пръст превърта страницата, два пръста въртят и приближават
     touch.value = matchMedia('(pointer: coarse)').matches
-    if (touch.value) { controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_ROTATE }; renderer.domElement.style.touchAction = 'pan-y' }
+    if (touch.value) {
+      controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_ROTATE }
+      // OrbitControls слага touch-action: none; връщаме вертикалното превъртане (и на обвивката)
+      renderer.domElement.style.touchAction = 'pan-y'; host.value.style.touchAction = 'pan-y'
+    }
     controls.addEventListener('start', () => { controls.autoRotate = false })
     size()
     ro = new ResizeObserver(size); ro.observe(host.value)

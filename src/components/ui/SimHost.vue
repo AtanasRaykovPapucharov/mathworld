@@ -14,9 +14,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, nextTick, provide, defineAsyncComponent, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, provide, defineAsyncComponent, watch, h } from 'vue'
 import { SIMS3D } from 'src/data/sims3d'
 import { registerSimHost } from 'src/composables/simClock'
+import LoadingBlock from 'components/ui/LoadingBlock.vue'
+import { i18n } from 'boot/i18n'
 
 // Не пипаме кода на 160-те симулации: обхождаме дървото на компонентите и четем v-model стойностите
 // на контролите на Quasar. При връщане ги задаваме чрез същото събитие update:modelValue, което използва v-model.
@@ -26,7 +28,11 @@ const CONTROLS = new Set(['QSlider', 'QRange', 'QToggle', 'QCheckbox', 'QRadio',
 const inner = ref(null); const gen = ref(0); const restored = ref(false)
 // 2D ↔ 3D: бутонът е в SimFrame (inject 'sim3d'); 3D вариантът се зарежда едва при нужда
 const mode = ref('2d')
-const comp3d = computed(() => (SIMS3D[props.name] ? defineAsyncComponent(SIMS3D[props.name]) : null))
+// 3D сцената (three.js) е по-голяма – докато се зарежда, показваме въртящ се знак вместо празно място
+const Loading3D = { render: () => h(LoadingBlock, { text: i18n.global.t('loading.scene3d') }) }
+const comp3d = computed(() => (SIMS3D[props.name]
+  ? defineAsyncComponent({ loader: SIMS3D[props.name], loadingComponent: Loading3D, delay: 120, timeout: 30000 })
+  : null))
 const key = () => props.name + (mode.value === '3d' ? '·3D' : '')
 provide('sim3d', { has: computed(() => !!SIMS3D[props.name]), mode, toggle: () => { save(); mode.value = mode.value === '2d' ? '3d' : '2d' } })
 watch(() => props.name, () => { mode.value = '2d' })

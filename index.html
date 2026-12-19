@@ -40,6 +40,36 @@
     </head>
     <body>
         <!-- връзката към Game Book Hub е в двете странични менюта (MainLayout.vue), най-отдолу -->
+        <!-- начален екран за зареждане: вижда се веднага, още преди JavaScript; маха се от App.vue -->
+        <div id="atlas-splash" role="status" aria-live="polite">
+            <style>
+                #atlas-splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+                    background: radial-gradient(900px 600px at 70% -10%, #23275a 0%, transparent 60%), radial-gradient(700px 500px at -10% 110%, #2a1a4d 0%, transparent 60%), #0e1027;
+                    color: #e8e6f4; font-family: Nunito, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transition: opacity .4s ease, visibility .4s; }
+                #atlas-splash.gone { opacity: 0; visibility: hidden; }
+                #atlas-splash .as-orb { position: relative; width: 112px; height: 112px; display: grid; place-items: center; }
+                #atlas-splash .as-orb img { width: 58px; height: 58px; animation: as-float 2.4s ease-in-out infinite; }
+                #atlas-splash .as-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(245,196,81,.18); border-top-color: #f5c451; animation: as-spin 1.3s linear infinite; }
+                #atlas-splash .as-ring.r2 { inset: 14px; border-color: rgba(61,214,198,.14); border-bottom-color: #3dd6c6; animation-duration: 1.9s; animation-direction: reverse; }
+                #atlas-splash .as-title { font-family: Philosopher, Georgia, serif; font-size: 1.35rem; font-weight: 700; color: #f8d98a; letter-spacing: .02em; }
+                #atlas-splash .as-msg { font-size: .9rem; color: #a9a6d6; min-height: 1.3em; }
+                #atlas-splash .as-msg .slow { opacity: 0; animation: as-show .4s 3.5s forwards; }
+                @keyframes as-spin { to { transform: rotate(360deg); } }
+                @keyframes as-float { 50% { transform: translateY(-4px); } }
+                @keyframes as-show { to { opacity: 1; } }
+                @media (prefers-reduced-motion: reduce) { #atlas-splash .as-ring, #atlas-splash .as-orb img { animation-duration: 4s; } }
+            </style>
+            <div class="as-orb"><span class="as-ring"></span><span class="as-ring r2"></span><img src="favicon.svg" alt="" /></div>
+            <div class="as-title" id="as-title">Атласът на знанието</div>
+            <div class="as-msg"><span id="as-load">Зареждане…</span> <span class="slow" id="as-slow">още малко</span></div>
+            <script>
+                try { if (localStorage.getItem('atlas.locale') === 'en') {
+                    document.getElementById('as-title').textContent = 'The Atlas of Knowledge'
+                    document.getElementById('as-load').textContent = 'Loading…'
+                    document.getElementById('as-slow').textContent = 'almost there'
+                } } catch (e) {}
+            </script>
+        </div>
         <!-- quasar:entry-point -->
     </body>
 </html>

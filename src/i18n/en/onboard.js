@@ -34,6 +34,9 @@ export default {
   },
   // simulation in full screen (SimFrame)
   simFull: { open: 'Full screen', close: 'Exit full screen', rotate: 'Turn your phone sideways for a bigger picture.' },
+  loading: { default: 'Loading…', scene3d: 'Loading the 3D scene…' },
+  // scroll buttons on phones (ScrollNudge)
+  nudge: { up: 'Scroll up', down: 'Scroll down' },
   profileX: {
     gradeIntro: 'Choose your school grade. Topics up to one grade above yours are open, and daily missions come from your grade and below.',
     openUpTo: 'Open topics: grades 1 to {n}. Higher ones are visible but locked.',

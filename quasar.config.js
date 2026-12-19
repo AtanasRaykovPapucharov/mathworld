@@ -51,7 +51,7 @@ export default function () {
             },
             iconSet: "material-icons",
             lang: "bg",
-            plugins: ["Notify", "LocalStorage", "Dialog"],
+            plugins: ["Notify", "LocalStorage", "Dialog", "LoadingBar"],
         },
 
         animations: [

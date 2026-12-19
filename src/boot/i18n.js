@@ -49,7 +49,12 @@ export async function setLocale (loc) {
   Quasar.lang.set(loc === 'en' ? langEn : langBg)
 }
 
+// Текстовете започват да се свалят веднага щом се зареди този файл (Quasar внася всички boot файлове
+// наведнъж), а не чак след като Game Book Hub (boot/gbh.js) провери връзката – стартът е по-бърз.
+const early = loadLocale(i18n.global.locale.value).catch(() => null)
+
 export default async ({ app }) => {
+  await early
   await loadLocale(i18n.global.locale.value)
   app.use(i18n)
   applyHead(i18n.global.locale.value)
