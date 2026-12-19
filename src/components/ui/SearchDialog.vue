@@ -68,7 +68,7 @@ const PAGES = [
   ['cover', 'home', 'nav.home'], ['atlas', 'map', 'nav.atlas'], ['path', 'route', 'nav.path'], ['finale', 'auto_awesome', 'fin.nav'],
   ['lab', 'science', 'nav.lab'], ['sensors', 'sensors', 'sens.nav'], ['experiments', 'home_work', 'home.nav'], ['notebook', 'edit_note', 'nb.nav'], ['units', 'straighten', 'un.nav'],
   ['arcade', 'sports_esports', 'play.arcade.title'], ['quick', 'timer', 'quick.title'], ['album', 'collections_bookmark', 'play.album.title'], ['scientists', 'school', 'sci.nav'],
-  ['nobel', 'military_tech', 'nobel.nav'], ['map', 'travel_explore', 'map.nav'], ['films', 'movie', 'films.nav'], ['series', 'auto_stories', 'series.title'],
+  ['nobel', 'military_tech', 'nobel.nav'], ['map', 'travel_explore', 'map.nav'], ['films', 'movie', 'films.nav'],
   ['shop', 'storefront', 'nav.shop'], ['profile', 'person', 'nav.profile'], ['report', 'summarize', 'rep.nav'], ['teachers', 'cast_for_education', 'teach.nav']
 ]
 const SENSOR_TABS = ['motion', 'sound', 'compass', 'level', 'gyro', 'light', 'gps', 'tone', 'pend', 'sky']

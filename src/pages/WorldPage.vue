@@ -233,8 +233,8 @@
                         },
                     ]"
                     :style="{
-                        left: c.node.x + '%',
-                        top: c.node.y + '%',
+                        left: layout[i].x + '%',
+                        top: layout[i].y + '%',
                         animationDelay: Math.min(i, 14) * 0.08 + 's',
                     }"
                     :disabled="state(i) === 'locked' && !canPeek && !gradeLocked(i)"
@@ -445,7 +445,7 @@ import {
 import { useRouter } from "vue-router";
 import { useQuasar } from "quasar";
 import { useI18n } from "vue-i18n";
-import { getWorld } from "src/data/worlds";
+import { getWorld, nodeLayout } from "src/data/worlds";
 import { useProgress } from "stores/progress";
 import { useProfile } from "stores/profile";
 import { usePlay } from "stores/play";
@@ -486,8 +486,12 @@ const frontierId = computed(() => journey.frontier(props.worldId)?.id);
 const pWorld = computed(() => prevWorld(props.worldId));
 const nWorld = computed(() => nextWorld(props.worldId));
 const glyphs = computed(() => GLYPHS[props.worldId] || []);
-const rows = computed(() => Math.ceil(world.value.chapters.length / 4));
-const H = computed(() => Math.max(420, rows.value * 200));
+// Телефон: по 2 глави на ред (змийски), за да има място за имената им; компютър: по 4
+const perRow = computed(() => ($q.screen.lt.sm ? 2 : 4));
+const layout = computed(() => nodeLayout(world.value.chapters.length, perRow.value));
+const rows = computed(() => Math.ceil(world.value.chapters.length / perRow.value));
+// височината на картата в единици на SVG (ширината е 1000): на телефон по-висок ред
+const H = computed(() => Math.max(420, rows.value * (perRow.value === 2 ? 540 : 200)));
 const hills = computed(() => [
     { seed: 2, o: 0.22, d: blobPath(180, H.value + 40, 330, 2, 8, 0.2, 0.55) },
     { seed: 5, o: 0.16, d: blobPath(620, H.value + 80, 420, 5, 8, 0.2, 0.5) },
@@ -495,10 +499,7 @@ const hills = computed(() => [
 ]);
 
 const pts = computed(() =>
-    world.value.chapters.map((c) => [
-        c.node.x * 10,
-        (c.node.y / 100) * H.value,
-    ]),
+    layout.value.map((n) => [n.x * 10, (n.y / 100) * H.value]),
 );
 // „Ти си тук“: балончето е над главата, но картата е с overflow: hidden и на тесен екран
 // първият ред е съвсем близо до горния ръб, затова там балончето се отрязваше.
@@ -677,8 +678,8 @@ function layoutTrail() {
     trailDots.value = out;
 }
 watch(
-    () => [props.worldId, progress.worldProgress(props.worldId).done],
-    () => nextTick(layoutTrail),
+    () => [props.worldId, progress.worldProgress(props.worldId).done, perRow.value],
+    () => nextTick(() => { placePin(); layoutTrail(); }),
 );
 
 function state(i) {
@@ -1066,14 +1067,24 @@ function go(c, i) {
         transform: translateY(-16px);
     }
 }
-@media (max-width: 640px) {
+/* телефон: по 2 глави на ред, затова имената се побират */
+@media (max-width: 599px) {
     .node .disc {
-        width: 50px;
-        height: 50px;
+        width: 58px;
+        height: 58px;
     }
-    .node .label,
-    .node .grade {
-        display: none;
+    .node .disc .q-icon {
+        font-size: 26px !important;
+    }
+    /* фиксирана ширина: иначе главата до десния ръб се свива и името ѝ се чупи на много редове */
+    .node {
+        width: 46%;
+        max-width: 170px;
+    }
+    .node .label {
+        font-size: 0.78rem;
+        max-width: 100%;
+        padding: 2px 8px;
     }
 }
 </style>

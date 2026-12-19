@@ -244,13 +244,15 @@ export const WORLDS = [
 
 /** Позиции на възлите по картата на свят, змиевидна пътека, по 4 на ред (в проценти). */
 export const PER_ROW = 4
-export function nodeLayout (n) {
-  const rows = Math.ceil(n / PER_ROW)
+/** Змийска подредба на главите по картата: perRow на ред (4 на компютър, 2 на телефон). */
+export function nodeLayout (n, perRow = PER_ROW) {
+  const rows = Math.ceil(n / perRow)
+  const left = perRow === 2 ? 27 : 13; const span = perRow === 2 ? 46 : 74
   return Array.from({ length: n }, (_, i) => {
-    const r = Math.floor(i / PER_ROW); const c = i % PER_ROW
-    const col = r % 2 ? PER_ROW - 1 - c : c
+    const r = Math.floor(i / perRow); const c = i % perRow
+    const col = r % 2 ? perRow - 1 - c : c
     const wobble = ((i * 37) % 11) - 5
-    return { x: 13 + col * (74 / (PER_ROW - 1)), y: ((r + 0.5) / rows) * 100 + wobble * 0.6 / rows, row: r }
+    return { x: left + col * (span / (perRow - 1)), y: ((r + 0.5) / rows) * 100 + wobble * 0.6 / rows, row: r }
   })
 }
 

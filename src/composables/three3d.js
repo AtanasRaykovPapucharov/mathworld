@@ -64,6 +64,8 @@ export function useThree (host, o = {}) {
       renderer.domElement.style.touchAction = 'pan-y'; host.value.style.touchAction = 'pan-y'
     }
     controls.addEventListener('start', () => { controls.autoRotate = false })
+    // приближаваме от мястото, където сцената вече е сложила камерата (някои я местят при създаване)
+    if (narrow()) { const tg = new THREE.Vector3(...(o.target || [0, 0, 0])); camera.position.sub(tg).multiplyScalar(o.narrowZoom ?? 0.85).add(tg) }
     size()
     ro = new ResizeObserver(size); ro.observe(host.value)
     window.addEventListener('resize', size) // завъртане на телефона, цял екран
@@ -78,12 +80,22 @@ export function useThree (host, o = {}) {
     })
     renderer?.dispose(); renderer?.domElement?.remove()
   })
-  const reset = () => { camera.position.set(...(o.cam || [0, 6, 12])); controls?.target.set(...(o.target || [0, 0, 0])) }
+  // телефон (тясна сцена): камерата е с ~15 % по-близо до центъра, за да не изглежда всичко далечно и дребно
+  const narrow = () => (host.value?.clientWidth || 999) < 600
+  const startCam = () => {
+    const c = new THREE.Vector3(...(o.cam || [0, 6, 12]))
+    if (!narrow()) return c
+    const tg = new THREE.Vector3(...(o.target || [0, 0, 0]))
+    return c.sub(tg).multiplyScalar(o.narrowZoom ?? 0.85).add(tg)
+  }
+  const reset = () => { camera.position.copy(startCam()); controls?.target.set(...(o.target || [0, 0, 0])) }
   return { scene, camera, ok, touch, reset, get controls () { return controls }, get renderer () { return renderer } }
 }
 
 /** Надпис, който винаги гледа към камерата. */
 export function label (text, { color = '#ffffff', size = 0.5, bg = 'rgba(11,13,34,.72)', bold = 800 } = {}) {
+  // телефон: надписите са по-едри, иначе на малкия екран не се четат
+  if (typeof matchMedia !== 'undefined' && matchMedia('(max-width: 599px)').matches) size *= 1.35
   const c = document.createElement('canvas'); const g = c.getContext('2d'); const fs = 64
   g.font = `${bold} ${fs}px Nunito, sans-serif`
   const w = Math.ceil(g.measureText(text).width) + 36; c.width = w; c.height = fs + 28

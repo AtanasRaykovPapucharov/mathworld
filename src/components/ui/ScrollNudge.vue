@@ -1,5 +1,5 @@
 <template>
-  <!-- Телефон/малък екран: едва видими бутони „нагоре/надолу“ вдясно, малко над средата.
+  <!-- Телефон/малък екран, само на страници с 3D сцена: едва видими бутони „нагоре/надолу“ вдясно, малко над средата.
        Нужни са, защото върху 3D сцена пръстът понякога върти сцената вместо да превърта страницата. -->
   <div v-show="show" class="scroll-nudge" :class="{ active }" aria-hidden="false">
     <button type="button" class="sn-btn" :class="{ off: atTop }" :disabled="atTop" :aria-label="$t('nudge.up')" @click="go(-1)">
@@ -19,9 +19,10 @@ const $q = useQuasar()
 const atTop = ref(true)
 const atBottom = ref(false)
 const scrollable = ref(false)
+const has3d = ref(false) // на страницата има 3D сцена (тогава пръстът може да „заседне“ в нея)
 const active = ref(false) // за миг по-видими след докосване
 const small = computed(() => $q.screen.lt.md)
-const show = computed(() => small.value && scrollable.value)
+const show = computed(() => small.value && scrollable.value && has3d.value)
 
 let raf = 0; let activeT = 0
 function measure () {
@@ -29,6 +30,7 @@ function measure () {
   const el = document.scrollingElement || document.documentElement
   const max = el.scrollHeight - window.innerHeight
   scrollable.value = max > 40
+  has3d.value = !!document.querySelector('.s3d-host canvas')
   atTop.value = window.scrollY < 8
   atBottom.value = window.scrollY > max - 8
 }
@@ -40,17 +42,19 @@ function go (dir) {
   active.value = true; clearTimeout(activeT); activeT = setTimeout(() => { active.value = false }, 900)
 }
 
-let ro = null
+let ro = null; let mo = null
 onMounted(() => {
   measure()
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onScroll, { passive: true })
   // съдържанието расте при зареждане на страница/симулация, без да има превъртане
   if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(onScroll); ro.observe(document.body) }
+  // 3D сцената се появява/изчезва (бутон 2D ↔ 3D, смяна на страница), без непременно да мени височината
+  if (typeof MutationObserver !== 'undefined') { mo = new MutationObserver(onScroll); mo.observe(document.body, { childList: true, subtree: true }) }
 })
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll)
-  ro?.disconnect(); cancelAnimationFrame(raf); clearTimeout(activeT)
+  ro?.disconnect(); mo?.disconnect(); cancelAnimationFrame(raf); clearTimeout(activeT)
 })
 </script>
 
